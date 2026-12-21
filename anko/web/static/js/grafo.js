@@ -1,31 +1,74 @@
-// Grafo interativo (force-graph). Setas: pai -> filho. Cores: ilhas.
+// Grafo interativo (force-graph) no centro da página única.
+// Setas: pai -> filho. Cores: as 3 maiores ilhas têm cor própria; as demais, cinza ("outras").
+// Os controles ficam no painel direito (#direita). API: window.AnkoGrafo.init() / .destroy().
 (function () {
   "use strict";
 
-  document.addEventListener("DOMContentLoaded", function () {
+  // Paleta categórica validada (3 primeiras posições: passam todos os pares, claro e escuro).
+  var PALETA = {
+    claro: ["#257de0", "#f47230", "#00b894"],
+    escuro: ["#338ced", "#e76624", "#00a888"],
+  };
+  var OUTRAS = { claro: "#8a8f96", escuro: "#6c7178" };
+  var MAX_CORES = 3;
+
+  var graph = null;
+  var elAtual = null;
+  var observer = null;
+  var highlight = new Set();
+  var fitPending = true;
+
+  function tema() {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+  }
+
+  function corIlha(group) {
+    var t = tema();
+    return group < MAX_CORES ? PALETA[t][group] : OUTRAS[t];
+  }
+
+  function destroy() {
+    if (observer) { observer.disconnect(); observer = null; }
+    if (graph) {
+      try { graph.pauseAnimation(); if (graph._destructor) graph._destructor(); } catch (e) { /* ignora */ }
+    }
+    graph = null;
+    elAtual = null;
+    highlight.clear();
+  }
+
+  function init() {
     var el = document.getElementById("grafo");
     if (!el || !window.ForceGraph) return;
+    if (graph && elAtual === el) return;
+    destroy();
+    elAtual = el;
+
     var tagSel = document.getElementById("grafo-tag");
     var orfas = document.getElementById("grafo-orfas");
     var busca = document.getElementById("grafo-busca");
     var info = document.getElementById("grafo-info");
+    var lista = document.getElementById("grafo-ilhas");
     var styles = getComputedStyle(document.documentElement);
     var textColor = styles.getPropertyValue("--texto").trim() || "#222";
     var linkColor = styles.getPropertyValue("--linha").trim() || "#999";
-    var highlight = new Set();
-    var fitPending = true;
+    fitPending = true;
 
-    var graph = window.ForceGraph()(el)
+    graph = window.ForceGraph()(el)
       .backgroundColor("rgba(0,0,0,0)")
       .nodeId("id")
       .nodeLabel(function (n) { return n.title + (n.tags.length ? "  #" + n.tags.join(" #") : ""); })
-      .nodeAutoColorBy("group")
+      .nodeColor(function (n) { return corIlha(n.group); })
       .nodeVal(function (n) { return 1 + (n.deg || 0); })
       .linkColor(function () { return linkColor; })
       .linkDirectionalArrowLength(4)
       .linkDirectionalArrowRelPos(1)
-      .onNodeClick(function (n) { window.location.href = "/nota/" + encodeURIComponent(n.slug); })
       .cooldownTime(4000)
+      .onNodeClick(function (n) {
+        window.htmx.ajax("GET", "/nota/" + encodeURIComponent(n.slug), {
+          target: "#centro", swap: "innerHTML scroll:#centro:top",
+        });
+      })
       .onEngineStop(function () {
         if (fitPending && !highlight.size) graph.zoomToFit(400, 60);
         fitPending = false;
@@ -33,54 +76,103 @@
       .nodeCanvasObjectMode(function () { return "after"; })
       .nodeCanvasObject(function (n, ctx, scale) {
         var hit = highlight.has(n.id);
+        var r = Math.sqrt(1 + (n.deg || 0)) * 4;
         if (hit) {
           ctx.beginPath();
-          ctx.arc(n.x, n.y, 4 + Math.sqrt(1 + (n.deg || 0)) * 4, 0, 2 * Math.PI);
+          ctx.arc(n.x, n.y, r + 4, 0, 2 * Math.PI);
           ctx.strokeStyle = "#e5484d";
           ctx.lineWidth = 2 / scale;
           ctx.stroke();
         }
         if (scale < 1.6 && !hit) return;
-        var size = 12 / scale;
-        ctx.font = size + "px system-ui, sans-serif";
+        ctx.font = 12 / scale + "px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.fillStyle = textColor;
-        ctx.fillText(n.title, n.x, n.y + 4 + Math.sqrt(1 + (n.deg || 0)) * 2);
+        ctx.fillText(n.title, n.x, n.y + r / 2 + 4);
       });
 
     function resize() {
-      graph.width(el.clientWidth).height(el.clientHeight);
+      if (graph && el.clientWidth) graph.width(el.clientWidth).height(el.clientHeight);
     }
-    window.addEventListener("resize", resize);
+    if (window.ResizeObserver) {
+      observer = new ResizeObserver(resize);
+      observer.observe(el);
+    }
+
+    function legenda(nodes) {
+      if (!lista) return;
+      var grupos = new Map();
+      nodes.forEach(function (n) {
+        var g = grupos.get(n.group) || { group: n.group, total: 0, exemplo: n };
+        g.total += 1;
+        if ((n.deg || 0) > (g.exemplo.deg || 0)) g.exemplo = n;
+        grupos.set(n.group, g);
+      });
+      var ordenados = Array.from(grupos.values()).sort(function (a, b) { return a.group - b.group; });
+      var principais = ordenados.filter(function (g) { return g.group < MAX_CORES; });
+      var outras = ordenados.filter(function (g) { return g.group >= MAX_CORES; });
+      lista.innerHTML = "";
+      function item(cor, texto, sub, alvo) {
+        var li = document.createElement("li");
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "ilha";
+        var dot = document.createElement("span");
+        dot.className = "ilha-cor";
+        dot.style.background = cor;
+        var t = document.createElement("span");
+        t.className = "ilha-texto";
+        t.textContent = texto;
+        var s = document.createElement("small");
+        s.textContent = sub;
+        b.append(dot, t, s);
+        b.addEventListener("click", function () {
+          if (graph) graph.zoomToFit(500, 60, alvo);
+        });
+        li.appendChild(b);
+        lista.appendChild(li);
+      }
+      principais.forEach(function (g) {
+        item(corIlha(g.group), g.exemplo.title, g.total + (g.total === 1 ? " nota" : " notas"),
+          function (n) { return n.group === g.group; });
+      });
+      if (outras.length) {
+        var total = outras.reduce(function (s, g) { return s + g.total; }, 0);
+        item(OUTRAS[tema()], "Outras ilhas", outras.length + " ilhas · " + total + " notas",
+          function (n) { return n.group >= MAX_CORES; });
+      }
+    }
 
     function load() {
       var params = new URLSearchParams();
-      if (tagSel.value) params.set("tag", tagSel.value);
-      params.set("orfas", orfas.checked ? "1" : "0");
+      if (tagSel && tagSel.value) params.set("tag", tagSel.value);
+      params.set("orfas", !orfas || orfas.checked ? "1" : "0");
       fetch("/api/grafo?" + params.toString(), { credentials: "same-origin" })
         .then(function (r) { return r.json(); })
         .then(function (data) {
+          if (!graph || elAtual !== el) return;
           var deg = {};
           data.links.forEach(function (l) {
             deg[l.source] = (deg[l.source] || 0) + 1;
             deg[l.target] = (deg[l.target] || 0) + 1;
           });
           data.nodes.forEach(function (n) { n.deg = deg[n.id] || 0; });
-          var groups = new Set(data.nodes.map(function (n) { return n.group; }));
-          info.textContent = data.nodes.length + " notas · " + data.links.length + " links · " + groups.size + " ilhas";
+          var grupos = new Set(data.nodes.map(function (n) { return n.group; }));
+          if (info) info.textContent = data.nodes.length + " notas · " + data.links.length + " links · " + grupos.size + " ilhas";
           fitPending = true;
           graph.graphData(data);
           resize();
+          legenda(data.nodes);
           applySearch();
-          setTimeout(function () { if (fitPending && !highlight.size) graph.zoomToFit(400, 60); }, 1200);
+          setTimeout(function () { if (graph && fitPending && !highlight.size) graph.zoomToFit(400, 60); }, 1200);
         });
     }
 
     function applySearch() {
-      var q = (busca.value || "").trim().toLowerCase();
+      var q = ((busca && busca.value) || "").trim().toLowerCase();
       highlight.clear();
-      if (!q) return;
+      if (!q || !graph) return;
       var first = null;
       graph.graphData().nodes.forEach(function (n) {
         if (n.title.toLowerCase().indexOf(q) !== -1) {
@@ -94,14 +186,18 @@
       }
     }
 
-    tagSel.addEventListener("change", function () {
+    if (tagSel) tagSel.addEventListener("change", function () {
       var url = new URL(window.location.href);
       if (tagSel.value) url.searchParams.set("tag", tagSel.value); else url.searchParams.delete("tag");
-      window.history.replaceState(null, "", url);
+      window.history.replaceState(window.history.state, "", url);
       load();
     });
-    orfas.addEventListener("change", load);
-    busca.addEventListener("input", applySearch);
+    if (orfas) orfas.addEventListener("change", load);
+    if (busca) busca.addEventListener("input", applySearch);
+    var form = document.getElementById("grafo-filtros");
+    if (form) form.addEventListener("submit", function (e) { e.preventDefault(); });
     load();
-  });
+  }
+
+  window.AnkoGrafo = { init: init, destroy: destroy };
 })();

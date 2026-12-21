@@ -111,3 +111,51 @@ def test_local_mode_requires_loopback(settings):
 def test_missing_password_fails_fast(tmp_path, vault_dir):
     with pytest.raises(RuntimeError):
         create_app(Settings(vault=vault_dir, data=tmp_path / "d2", watch=False))
+
+
+HX_CENTRO = {"HX-Request": "true", "HX-Target": "centro"}
+
+
+def test_shell_layout(client):
+    login(client)
+    r = client.get("/nota/Cálculo")
+    assert 'class="atividades"' in r.text and 'id="explorador"' in r.text
+    assert 'data-path="notas/Cálculo.md"' in r.text  # item no explorador + centro
+    assert "Tópicos" in r.text and "Filtros do grafo" not in r.text
+    g = client.get("/grafo").text
+    assert 'id="grafo-filtros"' in g and 'id="grafo"' in g
+
+
+def test_center_partial_with_oob_right_panel(client):
+    login(client)
+    r = client.get("/nota/Cálculo", headers=HX_CENTRO)
+    assert r.status_code == 200
+    assert 'id="explorador"' not in r.text and 'class="atividades"' not in r.text
+    assert 'hx-swap-oob="true"' in r.text and "<title>" in r.text
+    assert r.headers["HX-Push-Url"] == "/nota/C%C3%A1lculo"
+    g = client.get("/grafo", headers=HX_CENTRO)
+    assert 'id="grafo-filtros"' in g.text and 'id="explorador"' not in g.text
+    # restauração de histórico pede a página inteira
+    full = client.get("/grafo", headers={**HX_CENTRO, "HX-History-Restore-Request": "true"})
+    assert 'id="explorador"' in full.text
+
+
+def test_explorer_partial(client):
+    login(client)
+    arvore = client.get("/p/explorador")
+    assert arvore.status_code == 200 and "Transformada de Fourier" in arvore.text
+    busca = client.get("/p/explorador?q=fourier")
+    assert "resultado(s)" in busca.text and "Transformada de Fourier" in busca.text
+    assert "Receitas" not in client.get("/p/explorador?q=%23mat").text
+    v = re.search(r'id="arvore-v" value="([^"]+)"', arvore.text).group(1)
+    assert client.get(f"/p/explorador?poll=1&v={v}").status_code == 204
+    assert client.get("/p/explorador?poll=1&v=-1").status_code == 200
+
+
+def test_create_note_via_htmx(client):
+    login(client)
+    r = client.post("/nova", data={"titulo": "Limites", "tags": "", "pai": ""}, headers=HX_CENTRO)
+    assert r.status_code == 200 and "/nota/Limites" in r.headers["HX-Location"]
+    assert r.headers["HX-Trigger"] == "arvore-mudou"
+    dup = client.post("/nova", data={"titulo": "Limites"}, headers=HX_CENTRO)
+    assert dup.status_code == 200 and "Já existe" in dup.text and 'id="explorador"' not in dup.text

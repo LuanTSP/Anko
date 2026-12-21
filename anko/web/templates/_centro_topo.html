@@ -1,0 +1,7 @@
+<div class="centro-topo">
+  <button type="button" class="icone-botao so-celular" data-gaveta="esq" aria-label="Abrir explorador">☰</button>
+  <nav class="trilha" aria-label="Caminho">{{ trilha|safe }}</nav>
+  <span class="centro-topo-espaco"></span>
+  {% if acoes is defined %}{{ acoes|safe }}{% endif %}
+  <button type="button" class="icone-botao" data-gaveta="dir" aria-label="Abrir painel direito" title="Mostrar/ocultar painel direito">⋮</button>
+</div>
