@@ -19,6 +19,7 @@ from urllib.parse import quote, urlsplit
 from fastapi import APIRouter, Form, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 
 from ..auth import COOKIE, SESSION_MAX_AGE
 from ..cards import ESTADOS, RATING_LABELS, build_queue, due_label, forecast, list_cards
@@ -59,6 +60,15 @@ def asset(path: str) -> str:
 
 
 templates.env.globals["asset"] = asset
+
+
+def icone(nome: str, classe: str = "") -> Markup:
+    """Ícone simbólico do sprite de ``_icones.html`` (incluído uma vez em cada página)."""
+    cls = f"icone {classe}".strip()
+    return Markup(f'<svg class="{escape(cls)}" aria-hidden="true"><use href="#i-{escape(nome)}"/></svg>')
+
+
+templates.env.globals["icone"] = icone
 
 
 def S(request: Request):

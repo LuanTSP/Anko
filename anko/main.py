@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import mimetypes
 import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -21,6 +22,10 @@ from .core.vault import Vault
 from .core.watcher import VaultWatcher
 from .graph import Graph, build_graph
 from .render import Renderer
+
+# a imagem slim não tem /etc/mime.types: sem isto a fonte sai como octet-stream
+mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("image/svg+xml", ".svg")
 
 log = logging.getLogger("anko")
 WEB_DIR = Path(__file__).parent / "web"

@@ -14,6 +14,7 @@
   {% if dev %}<script src="{{ asset('js/dev.js') }}" defer></script>{% endif %}
 </head>
 <body>
+{% include "_icones.html" %}
   <header class="topo">
     <a class="logo" href="/">Anko</a>
     <nav>
@@ -27,7 +28,7 @@
       <form class="busca-rapida" action="/notas" method="get" role="search">
         <input type="search" name="q" placeholder="Buscar…" aria-label="Buscar notas">
       </form>
-      <a class="botao primario" href="/nova">+ Nova</a>
+      <a class="botao primario" href="/nova">{{ icone("adicionar") }}<span>Nova</span></a>
       {% if auth_enabled %}
       <form action="/sair" method="post"><button class="botao fantasma" title="Sair">Sair</button></form>
       {% endif %}

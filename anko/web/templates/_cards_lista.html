@@ -23,7 +23,8 @@
 </ul>
 {% elif contagem.todos == 0 and not q %}
 <div class="flashcard vazio">
-  <p>Nenhum flashcard aqui.</p>
+  {{ icone("cards", "status-icone") }}
+  <p class="title-2">Nenhum flashcard aqui.</p>
   <p class="sutil">Numa nota, escreva <code>pergunta :: resposta</code>, ou a pergunta, uma linha com <code>?</code> e a resposta.</p>
 </div>
 {% else %}

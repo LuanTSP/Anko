@@ -33,6 +33,24 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
 - `app.js` – KaTeX após cada troca e a sessão de revisão (Espaço, teclas 1–4).
 - `dev.js` – só no modo dev: recarrega a página quando `/dev/versao` muda.
 
+## Visual (GNOME / libadwaita, destaque laranja Ubuntu)
+- Tokens no topo do `app.css`, com os nomes da libadwaita 1.10 (`--window-bg`, `--view-bg`,
+  `--headerbar-*`, `--sidebar-bg`, `--card-*`, `--accent-bg #e95420`, `--accent` = laranja
+  para texto, `--destructive`, `--success`, `--warning`). Claro/escuro segue o sistema.
+  **Nada de hex nem raio solto fora do `:root`.**
+- Grade de 6px (`--s1`..`--s5`). Raios: `--r-check` 6 · `--r` 9 (botões, entradas, linhas,
+  abas) · `--r-card` 12 · `--r-popover` 15 · `--r-pilula`. Botão/entrada 34px, headerbar 47px.
+- Botões: `.botao` (cinza 10%), `.fantasma`/`.plano` (flat), `.primario` (suggested,
+  laranja), `.perigo`/`.destrutivo`, `.pilula`, `.pequeno`; `.icone-botao` (34×34, flat);
+  `.ligados` (linked). Superfícies: `.cartao`, `.lista-caixa` (boxed list), `.status`
+  (status page), `.estado-*` (pílulas de estado dos cards), `.tag`, `.chip`.
+- Ícones: sprite em `_icones.html` (incluído no `shell.html` e no `base.html`), desenhados
+  no estilo simbólico (16×16, traço 1.5, `currentColor`). Nos templates `{{ icone('nome') }}`;
+  no JS, `icone(nome)` do `shell.js`. Novo ícone = novo `<symbol id="i-nome">`.
+- Fonte: Inter variável embutida (`static/fonts`, subset Latin, licença OFL ao lado).
+- Grafo: cores das ilhas da paleta GNOME, validadas (dataviz) em claro/escuro; o resto vem
+  dos tokens `--grafo-texto`, `--grafo-link`, `--accent-bg`.
+
 ## Armadilhas já encontradas
 - Âncoras acentuadas (`#s%C3%A9rie`) quebram o `querySelector` do htmx: o shell tira a
   âncora da URL pedida e rola por conta própria (depois do `scroll:top` do htmx).

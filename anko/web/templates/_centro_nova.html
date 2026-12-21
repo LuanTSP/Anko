@@ -16,7 +16,7 @@
       <input name="pai" value="{{ pai }}" list="lista-notas" placeholder="Nome da nota pai">
       <datalist id="lista-notas">{% for n in notas %}<option value="{{ n.slug }}">{{ n.title }}</option>{% endfor %}</datalist>
     </label>
-    <button class="botao primario" type="submit">Criar nota</button>
+    <button class="botao primario pilula" type="submit">Criar nota</button>
     <p class="sutil">A nota é criada em <code>notas/</code> a partir de <code>templates/nota.md</code>. Depois, escreva no Obsidian.</p>
   </form>
   </div>

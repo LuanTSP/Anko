@@ -4,12 +4,13 @@
 (function () {
   "use strict";
 
-  // Paleta categórica validada (3 primeiras posições: passam todos os pares, claro e escuro).
+  // Paleta categórica da paleta GNOME, validada (validate_palette.js da skill dataviz) sobre
+  // --view-bg claro (#fff) e escuro (#1d1d20). Sem laranja nem vermelho: são destaque e erro.
   var PALETA = {
-    claro: ["#257de0", "#f47230", "#00b894"],
-    escuro: ["#338ced", "#e76624", "#00a888"],
+    claro: ["#1c71d8", "#26a269", "#9141ac"],   // blue_4, green_5, purple_3
+    escuro: ["#62a0ea", "#26a269", "#c061cb"],  // blue_2, green_5, purple_2
   };
-  var OUTRAS = { claro: "#8a8f96", escuro: "#6c7178" };
+  var OUTRAS = { claro: "#9a9996", escuro: "#77767b" };  // light_5 / dark_1
   var MAX_CORES = 3;
 
   var graph = null;
@@ -50,8 +51,10 @@
     var info = document.getElementById("grafo-info");
     var lista = document.getElementById("grafo-ilhas");
     var styles = getComputedStyle(document.documentElement);
-    var textColor = styles.getPropertyValue("--texto").trim() || "#222";
-    var linkColor = styles.getPropertyValue("--linha").trim() || "#999";
+    var textColor = styles.getPropertyValue("--grafo-texto").trim() || "#333";
+    var linkColor = styles.getPropertyValue("--grafo-link").trim() || "#999";
+    var accent = styles.getPropertyValue("--accent-bg").trim() || "#e95420";
+    var fonte = styles.getPropertyValue("--fonte").trim() || "system-ui, sans-serif";
     fitPending = true;
 
     graph = window.ForceGraph()(el)
@@ -80,12 +83,12 @@
         if (hit) {
           ctx.beginPath();
           ctx.arc(n.x, n.y, r + 4, 0, 2 * Math.PI);
-          ctx.strokeStyle = "#e5484d";
+          ctx.strokeStyle = accent;
           ctx.lineWidth = 2 / scale;
           ctx.stroke();
         }
         if (scale < 1.6 && !hit) return;
-        ctx.font = 12 / scale + "px system-ui, sans-serif";
+        ctx.font = 12 / scale + "px " + fonte;
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.fillStyle = textColor;
