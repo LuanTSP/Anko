@@ -38,7 +38,7 @@
   <aside class="painel painel-esq" id="explorador" aria-label="Explorador">
     <header class="painel-cab">
       <span>Explorador</span>
-      <a class="icone-botao" href="/nova" title="Nova nota" aria-label="Nova nota" hx-boost="true" hx-target="#centro">+</a>
+      <a class="icone-botao" href="/nova" data-nova-aba title="Nova nota" aria-label="Nova nota" hx-boost="true" hx-target="#centro">+</a>
     </header>
     <form id="explorador-busca" class="explorador-busca" hx-get="/p/explorador" hx-target="#arvore"
           hx-trigger="input changed delay:250ms from:#filtro, search from:#filtro">
@@ -53,9 +53,12 @@
   </aside>
   <div class="divisoria" data-lado="esq" role="separator" aria-orientation="vertical" title="Arraste para redimensionar"></div>
 
-  <main id="centro" class="centro" hx-boost="true" hx-target="#centro" hx-swap="innerHTML scroll:#centro:top">
-    {% include centro %}
-  </main>
+  <div class="coluna-centro">
+    <div id="abas" class="abas" role="tablist" aria-label="Notas abertas"></div>
+    <main id="centro" class="centro" hx-boost="true" hx-target="#centro" hx-swap="innerHTML scroll:#centro:top">
+      {% include centro %}
+    </main>
+  </div>
 
   <div class="divisoria" data-lado="dir" role="separator" aria-orientation="vertical" title="Arraste para redimensionar"></div>
   <aside id="direita" class="painel painel-dir" hx-boost="true" hx-target="#centro" hx-swap="innerHTML scroll:#centro:top">

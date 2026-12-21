@@ -65,9 +65,9 @@
       .linkDirectionalArrowRelPos(1)
       .cooldownTime(4000)
       .onNodeClick(function (n) {
-        window.htmx.ajax("GET", "/nota/" + encodeURIComponent(n.slug), {
-          target: "#centro", swap: "innerHTML scroll:#centro:top",
-        });
+        var url = "/nota/" + encodeURIComponent(n.slug);
+        if (window.AnkoAbas) window.AnkoAbas.abrir(url, n.title, "nota");  // o grafo fica na aba dele
+        else window.htmx.ajax("GET", url, { target: "#centro", swap: "innerHTML scroll:#centro:top" });
       })
       .onEngineStop(function () {
         if (fitPending && !highlight.size) graph.zoomToFit(400, 60);

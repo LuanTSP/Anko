@@ -1,6 +1,7 @@
-// Página única estilo VS Code: barra de atividades, painéis redimensionáveis/recolhíveis,
-// explorador sincronizado com a nota aberta, tópicos com destaque da seção atual e
-// gavetas no celular. Depende de htmx (navegação) e de window.AnkoGrafo (grafo.js).
+// Página única estilo VS Code: barra de atividades, abas no centro, painéis
+// redimensionáveis/recolhíveis, explorador sincronizado com a nota aberta, tópicos com
+// destaque da seção atual e gavetas no celular.
+// Depende de htmx (navegação) e de window.AnkoGrafo (grafo.js).
 (function () {
   "use strict";
 
@@ -42,6 +43,10 @@
     document.body.classList.remove("gaveta-esq", "gaveta-dir");
   }
 
+  function centro() {
+    return document.getElementById("centro");
+  }
+
   function conteudo() {
     return document.querySelector("#centro .centro-conteudo");
   }
@@ -52,8 +57,17 @@
   }
 
   // ------------------------------------------------------------------ navegação
+  // O htmx tenta querySelector("#ancora") depois da troca e falha com âncoras como
+  // "#s%C3%A9rie"; por isso a âncora sai da URL pedida e a rolagem até ela é nossa.
+  var hashManual = "";
+  function ajaxCentro(url, swap) {
+    var i = url.indexOf("#");
+    hashManual = i === -1 ? "" : url.slice(i);
+    window.htmx.ajax("GET", i === -1 ? url : url.slice(0, i), { target: "#centro", swap: swap });
+  }
+
   function navegar(url) {
-    window.htmx.ajax("GET", url, { target: "#centro", swap: "innerHTML scroll:#centro:top" });
+    ajaxCentro(url, "innerHTML scroll:#centro:top");
   }
 
   function filtrarTag(tag) {
@@ -64,6 +78,194 @@
     else if (document.body.classList.contains("sem-esq")) toggleRecolher("esq");
     window.htmx.trigger(input, "search");
     input.focus();
+  }
+
+  // ------------------------------------------------------------------ abas
+  // Cada aba guarda a URL do que mostra; trocar de aba busca o conteúdo de novo no
+  // servidor (rápido) e devolve a posição de rolagem. Links dentro da nota navegam na
+  // aba atual; o explorador e o Ctrl+clique abrem abas novas.
+  var ICONES = {
+    nota: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6z M14 2v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    grafo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 7.2l7.4.6M7 8.3l1.4 7.3M16.2 9.9l-5.5 6.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    inicio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  };
+  var abas = { lista: [], ativa: null };
+  var restaurarScroll = null;
+  var seq = 0;
+
+  function carregarAbas() {
+    try {
+      var s = JSON.parse(get("abas", "null"));
+      if (s && Array.isArray(s.lista)) abas = s;
+    } catch (e) { /* estado corrompido: começa vazio */ }
+    abas.lista = abas.lista.filter(function (a) {
+      return a && typeof a.url === "string" && a.url.charAt(0) === "/" && a.url.charAt(1) !== "/";
+    });
+    if (!abaAtiva()) abas.ativa = abas.lista.length ? abas.lista[0].id : null;
+  }
+
+  function salvarAbas() { set("abas", JSON.stringify(abas)); }
+
+  function abaAtiva() {
+    for (var i = 0; i < abas.lista.length; i++) if (abas.lista[i].id === abas.ativa) return abas.lista[i];
+    return null;
+  }
+
+  function abaPorId(id) {
+    for (var i = 0; i < abas.lista.length; i++) if (abas.lista[i].id === id) return abas.lista[i];
+    return null;
+  }
+
+  function chave(url) {
+    var u = new URL(url, window.location.origin);
+    return u.pathname + u.search;  // a âncora (#seção) não distingue abas
+  }
+
+  function acharAba(url) {
+    var k = chave(url);
+    for (var i = 0; i < abas.lista.length; i++) if (chave(abas.lista[i].url) === k) return abas.lista[i];
+    return null;
+  }
+
+  function urlAtual() { return window.location.pathname + window.location.search + window.location.hash; }
+  function tituloAtual() { return document.title.replace(/\s*·\s*Anko\s*$/, "") || "Sem título"; }
+
+  function guardarAtual() {
+    var a = abaAtiva();
+    if (!a) return;
+    a.url = urlAtual();
+    a.scroll = centro().scrollTop;
+  }
+
+  function abrirNovaAba(url, titulo, modo) {
+    var a = { id: Date.now().toString(36) + (seq++).toString(36), url: url, titulo: titulo || url,
+      modo: modo || "nota", path: "", scroll: 0, uso: Date.now() };
+    var i = abas.lista.indexOf(abaAtiva());
+    abas.lista.splice(i === -1 ? abas.lista.length : i + 1, 0, a);  // ao lado da atual, como no VS Code
+    abas.ativa = a.id;
+    salvarAbas();
+    renderAbas();
+    return a;
+  }
+
+  function carregarAba(a) {
+    restaurarScroll = a.scroll || 0;
+    ajaxCentro(a.url, "innerHTML");
+  }
+
+  function ativarAba(id) {
+    var a = abaPorId(id);
+    if (!a) return;
+    if (a.id === abas.ativa) { if (MOBILE.matches) fecharGavetas(); return; }
+    guardarAtual();
+    abas.ativa = a.id;
+    a.uso = Date.now();
+    salvarAbas();
+    renderAbas();
+    carregarAba(a);
+  }
+
+  function fecharAba(id) {
+    var i = -1;
+    for (var k = 0; k < abas.lista.length; k++) if (abas.lista[k].id === id) i = k;
+    if (i === -1) return;
+    var eraAtiva = id === abas.ativa;
+    abas.lista.splice(i, 1);
+    if (!abas.lista.length) {
+      abas.ativa = null;
+      abrirNovaAba("/", "Início", "inicio");
+      navegar("/");
+      return;
+    }
+    if (eraAtiva) {
+      abas.ativa = null;  // a aba fechada não guarda rolagem
+      ativarAba(abas.lista[Math.min(i, abas.lista.length - 1)].id);
+    } else {
+      salvarAbas();
+      renderAbas();
+    }
+  }
+
+  // Abre a URL numa aba nova, ou foca a aba que já a mostra.
+  function abrirEmAba(url, titulo, modo) {
+    var ja = acharAba(url);
+    if (ja) { ativarAba(ja.id); return; }
+    guardarAtual();
+    abrirNovaAba(url, titulo, modo || "nota");
+    navegar(url);
+  }
+  window.AnkoAbas = { abrir: abrirEmAba };
+
+  // Depois de cada troca do centro: a aba ativa passa a mostrar o que está na tela.
+  function atualizarAbaAtiva() {
+    var a = abaAtiva() || abrirNovaAba(urlAtual(), tituloAtual(), modoAtual());
+    var c = conteudo();
+    a.url = urlAtual();
+    a.titulo = tituloAtual();
+    a.modo = modoAtual();
+    a.path = (c && c.dataset.path) || "";
+    salvarAbas();
+    renderAbas();
+  }
+
+  function renderAbas() {
+    var bar = document.getElementById("abas");
+    if (!bar) return;
+    bar.textContent = "";
+    abas.lista.forEach(function (a) {
+      var ativa = a.id === abas.ativa;
+      var el = document.createElement("div");
+      el.className = "aba" + (ativa ? " ativa" : "");
+      el.dataset.id = a.id;
+      el.title = a.path || a.titulo;
+      el.tabIndex = 0;
+      el.setAttribute("role", "tab");
+      el.setAttribute("aria-selected", ativa ? "true" : "false");
+      var ic = document.createElement("span");
+      ic.className = "aba-icone";
+      ic.innerHTML = ICONES[a.modo] || ICONES.nota;  // SVG fixo, sem dado do usuário
+      var t = document.createElement("span");
+      t.className = "aba-titulo";
+      t.textContent = a.titulo;
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "aba-fechar";
+      x.title = "Fechar aba";
+      x.setAttribute("aria-label", "Fechar aba " + a.titulo);
+      x.textContent = "×";
+      el.append(ic, t, x);
+      bar.appendChild(el);
+    });
+    var at = bar.querySelector(".aba.ativa");
+    if (at) {
+      if (at.offsetLeft < bar.scrollLeft) bar.scrollLeft = at.offsetLeft;
+      else if (at.offsetLeft + at.offsetWidth > bar.scrollLeft + bar.clientWidth) {
+        bar.scrollLeft = at.offsetLeft + at.offsetWidth - bar.clientWidth;
+      }
+    }
+  }
+
+  // Ao carregar a página: decide qual aba representa a URL aberta.
+  // Devolve true se uma aba salva vai ser carregada (o conteúdo atual será trocado).
+  function iniciarAbas() {
+    carregarAbas();
+    var nav = window.performance && window.performance.getEntriesByType
+      ? window.performance.getEntriesByType("navigation")[0] : null;
+    var tipo = nav ? nav.type : "navigate";
+    var achada = acharAba(urlAtual());
+    if (achada) {
+      abas.ativa = achada.id;
+      achada.uso = Date.now();
+    } else if (tipo === "navigate" && window.location.pathname === "/" && !window.location.search && abaAtiva()) {
+      // abrir o app (ou logo depois do login) reabre a última aba, como o VS Code
+      renderAbas();
+      carregarAba(abaAtiva());
+      return true;
+    } else if (tipo === "navigate" || !abaAtiva()) {
+      abrirNovaAba(urlAtual(), tituloAtual(), modoAtual());
+    }
+    // recarregar/voltar para uma URL sem aba: a aba ativa passa a mostrá-la
+    return false;
   }
 
   // ------------------------------------------------------------------ sincronização
@@ -91,16 +293,23 @@
       b.classList.toggle("ativo", b.dataset.atividade === atividade);
       b.setAttribute("aria-pressed", b.dataset.atividade === atividade ? "true" : "false");
     });
-    var c = conteudo();
-    if (c && c.dataset.path) set("ultima", window.location.pathname);
     syncExplorador();
     if (MOBILE.matches) fecharGavetas();
     if (pendingHash) {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + pendingHash);
       pendingHash = "";
     }
+    atualizarAbaAtiva();
     prepararTopicos();
-    irParaHash();
+    // O htmx aplica o "scroll:#centro:top" logo depois do afterSettle; a rolagem
+    // (posição salva da aba ou âncora) vem depois dele.
+    var rolar = restaurarScroll;
+    restaurarScroll = null;
+    window.setTimeout(function () {
+      if (rolar) centro().scrollTop = rolar;
+      else if (rolar === null) irParaHash();
+      atualizarTopico();
+    }, 0);
     if (modo === "grafo" && window.AnkoGrafo) window.AnkoGrafo.init();
   }
 
@@ -108,7 +317,7 @@
     if (!window.location.hash) return;
     var id = decodeURIComponent(window.location.hash.slice(1));
     var alvo = document.getElementById(id);
-    if (alvo && document.getElementById("centro").contains(alvo)) alvo.scrollIntoView();
+    if (alvo && centro().contains(alvo)) alvo.scrollIntoView();
   }
 
   // ------------------------------------------------------------------ pastas do explorador
@@ -144,8 +353,7 @@
   function atualizarTopico() {
     spyFrame = 0;
     if (!spyHeads.length) return;
-    var centro = document.getElementById("centro");
-    var limite = centro.getBoundingClientRect().top + 96;
+    var limite = centro().getBoundingClientRect().top + 96;
     var atual = spyHeads[0];
     for (var i = 0; i < spyHeads.length; i++) {
       if (spyHeads[i].getBoundingClientRect().top <= limite) atual = spyHeads[i]; else break;
@@ -187,18 +395,107 @@
     });
   }
 
+  function iniciarBarraAbas() {
+    var bar = document.getElementById("abas");
+    if (!bar) return;
+    // roda do mouse rola as abas na horizontal
+    bar.addEventListener("wheel", function (e) {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { bar.scrollLeft += e.deltaY; e.preventDefault(); }
+    }, { passive: false });
+    // botão do meio fecha a aba (e não ativa a rolagem automática do navegador)
+    bar.addEventListener("mousedown", function (e) { if (e.button === 1 && e.target.closest(".aba")) e.preventDefault(); });
+    bar.addEventListener("auxclick", function (e) {
+      var aba = e.target.closest(".aba");
+      if (aba && e.button === 1) { e.preventDefault(); fecharAba(aba.dataset.id); }
+    });
+    bar.addEventListener("keydown", function (e) {
+      var aba = e.target.closest(".aba");
+      if (!aba) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ativarAba(aba.dataset.id); }
+      else if (e.key === "Delete") { e.preventDefault(); fecharAba(aba.dataset.id); }
+    });
+  }
+
   // ------------------------------------------------------------------ eventos
   document.addEventListener("click", function (evt) {
+    if (evt.button !== 0) return;
+    var fechar = evt.target.closest("#abas .aba-fechar");
+    if (fechar) { fecharAba(fechar.closest(".aba").dataset.id); return; }
+    var aba = evt.target.closest("#abas .aba");
+    if (aba) { ativarAba(aba.dataset.id); return; }
+
+    // Ctrl/Cmd+clique num link de nota (ou do grafo): abre numa aba nova
+    var link = evt.target.closest('a[href^="/nota/"], a[href="/grafo"]');
+    if (link && (evt.ctrlKey || evt.metaKey) && link.closest("#shell")) {
+      evt.preventDefault();
+      evt.stopPropagation();
+      var destino = link.getAttribute("href");
+      abrirEmAba(destino, link.textContent.trim(), destino === "/grafo" ? "grafo" : "nota");
+      return;
+    }
+    // Link para uma nota já aberta em outra aba: foca aquela aba (como o VS Code)
+    if (link && !evt.shiftKey && !evt.altKey && link.closest("#centro, #direita")) {
+      var outra = acharAba(link.getAttribute("href"));
+      if (outra && outra.id !== abas.ativa) {
+        evt.preventDefault();
+        evt.stopPropagation();
+        ativarAba(outra.id);
+        return;
+      }
+    }
+
+    // Link interno com âncora (ex.: [[Nota#Seção]]): mesma nota só rola; outra nota navega
+    if (link && link.getAttribute("href").indexOf("#") !== -1 && !evt.ctrlKey && !evt.metaKey
+        && !evt.shiftKey && !evt.altKey && link.closest("#centro, #direita, #arvore")) {
+      evt.preventDefault();
+      evt.stopPropagation();
+      var alvoUrl = link.getAttribute("href");
+      if (chave(alvoUrl) === chave(urlAtual())) {
+        window.history.pushState(window.history.state, "", alvoUrl);
+        irParaHash();
+      } else {
+        navegar(alvoUrl);
+      }
+      return;
+    }
+
+    // Explorador: foca a aba da nota se já estiver aberta; senão abre outra (a navegação é do htmx)
+    var item = evt.target.closest("#arvore a.arvore-item, [data-nova-aba]");
+    if (item && !evt.shiftKey && !evt.altKey) {
+      var href = item.getAttribute("href");
+      var existente = item.matches("[data-nova-aba]") ? null : acharAba(href);
+      if (existente) {
+        evt.preventDefault();
+        evt.stopPropagation();
+        ativarAba(existente.id);
+        return;
+      }
+      var atual = abaAtiva();
+      if (!atual || atual.modo !== "inicio") {  // a aba "Início" é reaproveitada
+        guardarAtual();
+        abrirNovaAba(href, item.textContent.trim() || "Nova nota", item.matches("[data-nova-aba]") ? "nova" : "nota");
+      }
+      return;
+    }
+
     var atv = evt.target.closest(".atividade[data-atividade]");
     if (atv) {
       evt.preventDefault();
       var alvo = atv.dataset.atividade;
-      var atual = modoAtual() === "grafo" ? "grafo" : "nota";
-      if (alvo === atual) {
+      var modo = modoAtual() === "grafo" ? "grafo" : "nota";
+      if (alvo === modo) {
         if (MOBILE.matches) toggleGaveta("esq"); else toggleRecolher("esq");
         return;
       }
-      navegar(alvo === "grafo" ? "/grafo" : get("ultima", "/"));
+      var candidata = null;
+      abas.lista.forEach(function (a) {
+        var ok = alvo === "grafo" ? a.modo === "grafo" : a.modo !== "grafo";
+        if (ok && (!candidata || (a.uso || 0) > (candidata.uso || 0))) candidata = a;
+      });
+      if (candidata) { ativarAba(candidata.id); return; }
+      guardarAtual();
+      if (alvo === "grafo") { abrirNovaAba("/grafo", "Grafo", "grafo"); navegar("/grafo"); }
+      else { abrirNovaAba("/", "Início", "inicio"); navegar("/"); }
       return;
     }
     var gav = evt.target.closest("[data-gaveta]");
@@ -235,7 +532,8 @@
     if (!cfg || !cfg.target || cfg.target.id !== "centro") return;
     var path = cfg.path || "";
     var i = path.indexOf("#");
-    pendingHash = i === -1 ? "" : path.slice(i);
+    pendingHash = i === -1 ? hashManual : path.slice(i);
+    hashManual = "";
   });
 
   document.addEventListener("htmx:beforeSwap", function (evt) {
@@ -249,15 +547,22 @@
     else if (t.id === "arvore") syncExplorador();
   });
 
+  window.addEventListener("pagehide", function () {
+    if (!shell) return;
+    guardarAtual();
+    salvarAbas();
+  });
+
   document.addEventListener("DOMContentLoaded", function () {
     shell = document.getElementById("shell");
     if (!shell) return;
     applyLayout();
     iniciarDivisorias();
-    document.getElementById("centro").addEventListener("scroll", function () {
+    iniciarBarraAbas();
+    centro().addEventListener("scroll", function () {
       if (!spyFrame) spyFrame = window.requestAnimationFrame(atualizarTopico);
     }, { passive: true });
     MOBILE.addEventListener("change", fecharGavetas);
-    sync();
+    if (!iniciarAbas()) sync();
   });
 })();
