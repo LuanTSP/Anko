@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Painel{% endblock %}
+{% block content %}
+{% if msg %}<p class="aviso ok">{{ msg }}</p>{% endif %}
+
+<section class="metricas" aria-label="Teia de conhecimento">
+  <div class="metrica"><span class="valor">{{ stats.notes }}</span><span class="rotulo">notas</span></div>
+  <div class="metrica"><span class="valor">{{ stats.links }}</span><span class="rotulo">links</span></div>
+  <div class="metrica"><span class="valor">{{ stats.islands }}</span><span class="rotulo">ilhas</span></div>
+  <div class="metrica"><span class="valor">{{ stats.orphans|length }}</span><span class="rotulo">órfãs</span></div>
+  <div class="metrica {% if stats.broken %}alerta{% endif %}"><span class="valor">{{ stats.broken|length }}</span><span class="rotulo">links quebrados</span></div>
+</section>
+
+<div class="grade">
+  <section class="cartao">
+    <h2>Revisão de hoje</h2>
+    {% if queue.due or queue.new %}
+      <p class="grande"><strong>{{ queue.due }}</strong> para revisar · <strong>{{ queue.new }}</strong> novos</p>
+      <a class="botao primario" href="/revisar">Começar revisão</a>
+    {% elif queue.total_cards %}
+      <p>Tudo em dia. 🎉{% if queue.learning_ahead %} ({{ queue.learning_ahead }} em aprendizado nos próximos minutos){% endif %}</p>
+    {% else %}
+      <p class="sutil">Nenhum flashcard ainda. Escreva <code>pergunta :: resposta</code> numa nota.</p>
+    {% endif %}
+    <p class="sutil">{{ queue.reviewed_today }} revisões hoje · {{ queue.total_cards }} cartões no total</p>
+  </section>
+
+  <section class="cartao">
+    <h2>Estrutura</h2>
+    <dl class="pares">
+      <dt>Maior ilha</dt><dd>{{ stats.largest_island }} notas</dd>
+      <dt>Raízes (só pais)</dt><dd>{{ stats.roots|length }}</dd>
+      <dt>Folhas (só filhos)</dt><dd>{{ stats.leaves|length }}</dd>
+    </dl>
+    <a href="/grafo">Ver grafo →</a>
+  </section>
+
+  <section class="cartao">
+    <h2>Editadas recentemente</h2>
+    <ul class="lista-simples">
+      {% for n in recentes %}
+        <li><a href="{{ n.slug|note_url }}">{{ n.title }}</a> <span class="sutil">{{ n.mtime|dt }}</span></li>
+      {% else %}
+        <li class="sutil">Nenhuma nota. <a href="/nova">Criar a primeira</a>.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="cartao">
+    <h2>Tags mais usadas</h2>
+    <p class="nuvem">
+      {% for t, n in tags %}<a class="tag" href="/notas?tag={{ t|q }}">#{{ t }} <small>{{ n }}</small></a> {% else %}<span class="sutil">Nenhuma tag.</span>{% endfor %}
+    </p>
+  </section>
+
+  {% if stats.broken %}
+  <section class="cartao">
+    <h2>Links quebrados</h2>
+    <ul class="lista-simples">
+      {% for src, target in stats.broken[:30] %}
+        <li><a href="{{ src|slug|note_url }}">{{ graph.nodes[src].title }}</a> → <a class="quebrado" href="/nova?titulo={{ target|q }}">{{ target }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if stats.orphans %}
+  <section class="cartao">
+    <h2>Notas órfãs</h2>
+    <ul class="lista-simples">
+      {% for p in stats.orphans[:30] %}<li><a href="{{ p|slug|note_url }}">{{ graph.nodes[p].title }}</a></li>{% endfor %}
+    </ul>
+    {% if stats.orphans|length > 30 %}<p class="sutil">… e mais {{ stats.orphans|length - 30 }}.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if conflitos or com_erro %}
+  <section class="cartao alerta">
+    <h2>Atenção</h2>
+    {% if conflitos %}
+      <p>Conflitos do Syncthing (resolva no Obsidian e apague a cópia):</p>
+      <ul class="lista-simples">{% for c in conflitos %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+    {% endif %}
+    {% if com_erro %}
+      <p>Notas com frontmatter inválido:</p>
+      <ul class="lista-simples">{% for n in com_erro %}<li><a href="{{ n.slug|note_url }}">{{ n.title }}</a></li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+
+<form method="post" action="/reindexar" class="rodape-acoes">
+  <span class="sutil">Dispositivo: {{ device }}</span>
+  <button class="botao fantasma">Reindexar agora</button>
+</form>
+{% endblock %}

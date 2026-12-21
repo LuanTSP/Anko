@@ -1,0 +1,42 @@
+<section id="carta" class="carta-area">
+  <p class="contadores">
+    <span title="Para revisar">🔁 {{ queue.due }}</span>
+    <span title="Novos (limite diário)">🆕 {{ queue.new }}</span>
+    <span title="Revisões feitas hoje" class="sutil">✓ {{ queue.reviewed_today }} hoje</span>
+  </p>
+  {% if card %}
+  <article class="flashcard" data-inicio>
+    <p class="sutil pequeno">
+      <span class="tipo tipo-{{ card.kind }}">{{ card.kind }}</span>
+      <a href="{{ card.path|slug|note_url }}">{{ card.title }}</a>
+    </p>
+    <div class="frente markdown">{{ front|safe }}</div>
+    <div class="verso markdown" hidden>
+      <hr>
+      {{ back|safe }}
+    </div>
+    <button type="button" class="botao primario mostrar" data-mostrar>Mostrar resposta</button>
+    <form class="respostas" hidden hx-post="/revisar/responder" hx-target="#carta" hx-swap="outerHTML" hx-sync="this:drop">
+      <input type="hidden" name="card_id" value="{{ card.id }}">
+      <input type="hidden" name="tags" value="{{ tags_sel|join(' ') }}">
+      <input type="hidden" name="ms" value="">
+      {% for r, label in labels.items() %}
+        <button type="submit" name="rating" value="{{ r }}" class="botao nota-{{ r }}" data-tecla="{{ r }}">
+          {{ label }}<small>{{ intervals[r] }}</small>
+        </button>
+      {% endfor %}
+    </form>
+  </article>
+  {% elif queue.total_cards %}
+    <div class="flashcard vazio">
+      <p class="grande">Revisão concluída por hoje. 🎉</p>
+      {% if queue.learning_ahead %}<p class="sutil">{{ queue.learning_ahead }} cartão(ões) em aprendizado voltam em alguns minutos.</p>{% endif %}
+      {% if not queue.new_limit_left %}<p class="sutil">Limite diário de cartões novos atingido.</p>{% endif %}
+    </div>
+  {% else %}
+    <div class="flashcard vazio">
+      <p>Nenhum flashcard{% if tags_sel %} com essas tags{% endif %}.</p>
+      <p class="sutil">Numa nota, escreva <code>pergunta :: resposta</code>, ou a pergunta, uma linha com <code>?</code> e a resposta.</p>
+    </div>
+  {% endif %}
+</section>

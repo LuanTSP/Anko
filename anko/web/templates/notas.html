@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Notas{% endblock %}
+{% block content %}
+<h1>Notas <span class="sutil">({{ total }})</span></h1>
+<form class="filtros" action="/notas" method="get"
+      hx-get="/notas" hx-target="#resultados" hx-trigger="input changed delay:300ms from:input[name=q], change" hx-push-url="true">
+  <input type="search" name="q" value="{{ q }}" placeholder="Título (aproximado) ou texto…" autofocus aria-label="Buscar">
+  <select name="ordem" aria-label="Ordenar">
+    <option value="title" {% if ordem == 'title' %}selected{% endif %}>Título</option>
+    <option value="recent" {% if ordem == 'recent' %}selected{% endif %}>Recentes</option>
+  </select>
+  <details class="seletor-tags" {% if tags_sel %}open{% endif %}>
+    <summary>Tags{% if tags_sel %} ({{ tags_sel|length }}){% endif %}</summary>
+    <div class="opcoes-tags">
+      {% for t, n in todas_tags %}
+        <label class="chip"><input type="checkbox" name="tag" value="{{ t }}" {% if t in tags_sel %}checked{% endif %}> #{{ t }} <small>{{ n }}</small></label>
+      {% else %}<span class="sutil">Nenhuma tag.</span>{% endfor %}
+    </div>
+  </details>
+  <noscript><button class="botao">Buscar</button></noscript>
+</form>
+<div id="resultados">{% include "_notas_lista.html" %}</div>
+{% endblock %}

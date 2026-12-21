@@ -1,0 +1,11 @@
+# dados de execução (só na raiz; tests/fixtures/vault é versionado)
+.env
+/vault/
+/data/
+/data-local/
+/syncthing/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/

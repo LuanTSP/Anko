@@ -1,0 +1,11 @@
+.git
+.env
+vault
+data
+data-local
+syncthing
+tests
+**/__pycache__
+*.pyc
+.venv
+.pytest_cache

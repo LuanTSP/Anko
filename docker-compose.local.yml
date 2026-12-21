@@ -1,0 +1,23 @@
+# PC (opcional, offline): só o Anko, sobre a pasta do vault que o Syncthing do PC já sincroniza.
+# Sem login, mas escutando apenas em 127.0.0.1 (o app recusa outra configuração).
+#   ANKO_VAULT_PATH=~/Obsidian/vault docker compose -f docker-compose.local.yml up -d --build
+#   abra http://127.0.0.1:8080
+services:
+  anko:
+    build: .
+    image: anko:latest
+    container_name: anko-local
+    restart: unless-stopped
+    network_mode: host
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      ANKO_DEVICE: ${ANKO_LOCAL_DEVICE:-pc}
+      ANKO_AUTH: "false"
+      ANKO_HOST: 127.0.0.1
+      ANKO_PORT: ${ANKO_HOST_PORT:-8080}
+      ANKO_OBSIDIAN_VAULT: ${ANKO_OBSIDIAN_VAULT:-vault}
+      ANKO_NEW_CARDS_PER_DAY: ${ANKO_NEW_CARDS_PER_DAY:-20}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - ${ANKO_VAULT_PATH:?Defina ANKO_VAULT_PATH com o caminho do vault no PC}:/vault
+      - ./data-local:/data

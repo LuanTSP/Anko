@@ -1,0 +1,136 @@
+"""Montagem do app FastAPI."""
+
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
+from pathlib import Path
+from urllib.parse import quote
+
+from fastapi import FastAPI, Request
+from fastapi.responses import PlainTextResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
+
+from .auth import COOKIE, Auth
+from .cards import ReviewStore
+from .config import Settings
+from .core.index import Index
+from .core.vault import Vault
+from .core.watcher import VaultWatcher
+from .graph import Graph, build_graph
+from .render import Renderer
+
+log = logging.getLogger("anko")
+WEB_DIR = Path(__file__).parent / "web"
+LOCAL_CLIENTS = {"127.0.0.1", "::1", "testclient"}
+
+CSP = (
+    "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
+    "script-src 'self'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+    "base-uri 'self'; form-action 'self'"
+)
+
+
+@dataclass
+class AppState:
+    settings: Settings
+    vault: Vault
+    index: Index
+    store: ReviewStore
+    renderer: Renderer
+    auth: Auth
+    watcher: VaultWatcher | None = None
+    _graph: tuple[int, Graph] | None = field(default=None, repr=False)
+
+    def graph(self) -> Graph:
+        if self._graph is None or self._graph[0] != self.index.version:
+            self._graph = (self.index.version, build_graph(self.index))
+        return self._graph[1]
+
+    def resolver(self):
+        smap = self.index.slug_map()
+
+        def resolve(name: str) -> str | None:
+            path = smap.get(name.rsplit("/", 1)[-1].lower())
+            return path.rsplit("/", 1)[-1][:-3] if path else None
+
+        return resolve
+
+
+def _check_writable(path: Path) -> None:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".write-test.anko-tmp"
+        probe.write_text("ok")
+        probe.unlink()
+    except OSError as exc:
+        raise RuntimeError(
+            f"Sem permissão de escrita em {path} ({exc.strerror}). Ajuste PUID/PGID no .env "
+            f"ou o dono da pasta no host (ex.: sudo chown -R $(id -u):$(id -g) vault data)."
+        ) from exc
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    settings = settings or Settings.from_env()
+    settings.validate()
+    for d in (settings.data, settings.vault):
+        _check_writable(d)
+
+    vault = Vault(settings.vault)
+    vault.ensure_layout()
+    index = Index(settings.data / "cache.db", vault)
+    changes = index.full_sync()
+    log.info("Vault %s indexado: %d notas (%d alterações)", vault.root, index.note_count(), changes)
+
+    state = AppState(
+        settings=settings,
+        vault=vault,
+        index=index,
+        store=ReviewStore(vault, settings.device),
+        renderer=Renderer(),
+        auth=Auth(settings),
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        if settings.watch:
+            state.watcher = VaultWatcher(index, rescan_seconds=settings.rescan_seconds)
+            state.watcher.start()
+        try:
+            yield
+        finally:
+            if state.watcher:
+                state.watcher.stop()
+            index.close()
+
+    app = FastAPI(title="Anko", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.anko = state
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        path = request.url.path
+        if not settings.auth:
+            client = request.client.host if request.client else ""
+            if client not in LOCAL_CLIENTS:
+                return PlainTextResponse("Instância local: acesso permitido só a partir desta máquina.", 403)
+        elif not (state.auth.is_public(path) or state.auth.valid_token(request.cookies.get(COOKIE))):
+            if request.headers.get("HX-Request"):
+                return Response(status_code=401, headers={"HX-Redirect": "/login"})
+            if request.method != "GET":
+                return PlainTextResponse("Não autenticado.", 401)
+            nxt = path + (f"?{request.url.query}" if request.url.query else "")
+            return RedirectResponse(f"/login?next={quote(nxt)}", status_code=303)
+        response = await call_next(request)
+        response.headers.setdefault("Content-Security-Policy", CSP)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        return response
+
+    app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
+
+    from .web.routes import router
+
+    app.include_router(router)
+    return app

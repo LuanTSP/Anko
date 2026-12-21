@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Não encontrada{% endblock %}
+{% block content %}
+<h1>Nota não encontrada</h1>
+<p>Não existe nenhuma nota chamada <strong>{{ slug }}</strong>.</p>
+<a class="botao primario" href="/nova?titulo={{ slug|q }}">Criar “{{ slug }}”</a>
+{% endblock %}

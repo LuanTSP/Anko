@@ -1,0 +1,42 @@
+# Servidor (Ubuntu Server): Anko + Syncthing compartilhando ./vault
+#   mkdir -p vault data syncthing
+#   cp .env.example .env   (ajuste PUID/PGID com `id -u` / `id -g`)
+#   docker compose build
+#   docker compose run --rm anko python -m anko.hashpw   # define a senha
+#   docker compose up -d
+services:
+  anko:
+    build: .
+    image: anko:latest
+    container_name: anko
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    env_file: .env
+    environment:
+      ANKO_DEVICE: ${ANKO_DEVICE:-servidor}
+      ANKO_HOST: 0.0.0.0
+      ANKO_PORT: "8080"
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - ./vault:/vault
+      - ./data:/data
+    ports:
+      - "${ANKO_BIND:-0.0.0.0}:${ANKO_HOST_PORT:-8080}:8080"
+
+  syncthing:
+    image: syncthing/syncthing:latest
+    container_name: anko-syncthing
+    hostname: anko-servidor
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - ./syncthing:/var/syncthing/config
+      - ./vault:/var/syncthing/vault
+    ports:
+      - "${SYNCTHING_GUI_BIND:-0.0.0.0}:8384:8384"  # interface web do Syncthing
+      - "22000:22000/tcp"                            # sincronização
+      - "22000:22000/udp"
+      - "21027:21027/udp"                            # descoberta na rede local

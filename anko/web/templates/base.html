@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Anko{% endblock %} · Anko</title>
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
+  <script src="/static/vendor/katex/katex.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="/">Anko</a>
+    <nav>
+      <a href="/" {% if request.url.path == '/' %}aria-current="page"{% endif %}>Painel</a>
+      <a href="/notas" {% if request.url.path.startswith('/nota') %}aria-current="page"{% endif %}>Notas</a>
+      <a href="/grafo" {% if request.url.path == '/grafo' %}aria-current="page"{% endif %}>Grafo</a>
+      <a href="/tags" {% if request.url.path == '/tags' %}aria-current="page"{% endif %}>Tags</a>
+      <a href="/revisar" {% if request.url.path == '/revisar' %}aria-current="page"{% endif %}>Revisar</a>
+    </nav>
+    <div class="topo-acoes">
+      <form class="busca-rapida" action="/notas" method="get" role="search">
+        <input type="search" name="q" placeholder="Buscar…" aria-label="Buscar notas">
+      </form>
+      <a class="botao primario" href="/nova">+ Nova</a>
+      {% if auth_enabled %}
+      <form action="/sair" method="post"><button class="botao fantasma" title="Sair">Sair</button></form>
+      {% endif %}
+    </div>
+  </header>
+  <main class="{% block main_class %}conteudo{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
