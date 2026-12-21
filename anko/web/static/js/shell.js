@@ -368,6 +368,10 @@
   }
 
   // ------------------------------------------------------------------ redimensionar
+  var PAINEL_MIN = 160;
+  var PAINEL_MAX = 640;
+  var PAINEL_FECHA = 110;  // abaixo disto, arrastar fecha o painel
+
   function iniciarDivisorias() {
     document.querySelectorAll(".divisoria[data-lado]").forEach(function (div) {
       div.addEventListener("pointerdown", function (evt) {
@@ -375,13 +379,21 @@
         evt.preventDefault();
         var lado = div.dataset.lado;
         var barra = document.querySelector(".atividades").getBoundingClientRect().width;
+        var largura0 = get("w-" + lado, lado === "esq" ? "260" : "240");  // reabrir volta a esta
         div.setPointerCapture(evt.pointerId);
         document.body.classList.add("redimensionando");
         function mover(e) {
-          var w = lado === "esq" ? e.clientX - barra : window.innerWidth - e.clientX;
-          w = Math.max(160, Math.min(640, Math.round(w)));
+          var w = Math.round(lado === "esq" ? e.clientX - barra : window.innerWidth - e.clientX);
+          var fechado = get(lado + "-oculto", "0") === "1";
+          if (w < PAINEL_FECHA) {
+            // arrastou até perto da borda: fecha o painel (a largura salva fica para reabrir)
+            if (!fechado) { set(lado + "-oculto", "1"); set("w-" + lado, largura0); applyLayout(); }
+            return;
+          }
+          w = Math.max(PAINEL_MIN, Math.min(PAINEL_MAX, w));  // entre FECHA e MIN, encaixa no mínimo
           shell.style.setProperty("--w-" + lado, w + "px");
           set("w-" + lado, String(w));
+          if (fechado) { set(lado + "-oculto", "0"); applyLayout(); }
         }
         function soltar() {
           div.removeEventListener("pointermove", mover);

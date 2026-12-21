@@ -205,10 +205,10 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 .divisoria[data-lado="dir"] { grid-column: 5; grid-row: 1; }
 .painel-dir { grid-column: 6; grid-row: 1; }
 @media (min-width: 900px) {
-  body.sem-esq .shell { --c-esq: 0px; --c-div-esq: 0px; }
-  body.sem-dir .shell { --c-dir: 0px; --c-div-dir: 0px; }
-  body.sem-esq .painel-esq, body.sem-esq .divisoria[data-lado="esq"],
-  body.sem-dir .painel-dir, body.sem-dir .divisoria[data-lado="dir"] { display: none; }
+  /* painel fechado: some por completo; a divisória (4px) fica para puxá-lo de volta */
+  body.sem-esq .shell { --c-esq: 0px; }
+  body.sem-dir .shell { --c-dir: 0px; }
+  body.sem-esq .painel-esq, body.sem-dir .painel-dir { display: none; }
 }
 
 /* barra de atividades */
@@ -381,3 +381,21 @@ body.arrastando-aba, body.arrastando-aba * { cursor: grabbing !important; user-s
   .explorador-busca { top: 40px; }
 }
 .centro-topo .botao { white-space: nowrap; flex-shrink: 0; }
+
+/* ---------------------------------------------------------------------- */
+/* Rolagem: nativas escondidas nos painéis; indicador flutuante (rolagem.js) */
+.shell-body * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--texto) 22%, transparent) transparent; }
+.shell-body .centro, .shell-body .painel, .shell-body .abas { scrollbar-width: none; }
+.centro::-webkit-scrollbar, .painel::-webkit-scrollbar, .abas::-webkit-scrollbar { display: none; }
+.rolagem-polegar {
+  position: fixed; z-index: 50; border-radius: 6px; pointer-events: none; opacity: 0;
+  background: color-mix(in srgb, var(--texto) 30%, transparent);
+  transition: opacity .25s ease, transform .12s ease, background-color .12s ease;
+}
+.rolagem-y { width: 6px; transform-origin: right center; }
+.rolagem-x { height: 4px; transform-origin: center bottom; }
+.rolagem-polegar.visivel { opacity: 1; pointer-events: auto; }
+.rolagem-polegar:hover, .rolagem-polegar.arrastando { background: color-mix(in srgb, var(--texto) 48%, transparent); }
+.rolagem-y:hover, .rolagem-y.arrastando { transform: scaleX(1.6); }
+.rolagem-x:hover, .rolagem-x.arrastando { transform: scaleY(1.5); }
+body.arrastando-rolagem { user-select: none; }
