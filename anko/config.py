@@ -30,6 +30,7 @@ class Settings:
     new_cards_per_day: int = 20
     rescan_seconds: int = 300
     watch: bool = True
+    dev: bool = False  # recarga automática (servidor e navegador); só local
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
@@ -49,12 +50,15 @@ class Settings:
             new_cards_per_day=int(g("NEW_CARDS_PER_DAY", "20") or 20),
             rescan_seconds=int(g("RESCAN_SECONDS", "300") or 300),
             watch=_bool(g("WATCH"), True),
+            dev=_bool(g("DEV"), False),
         )
 
     def validate(self) -> None:
         """Falha cedo em configurações inseguras ou incoerentes."""
         if not self.device.replace("-", "").replace("_", "").isalnum():
             raise ValueError("ANKO_DEVICE deve conter apenas letras, números, '-' ou '_'.")
+        if self.dev and self.host not in LOOPBACK_HOSTS:
+            raise ValueError("ANKO_DEV=true só é permitido com ANKO_HOST=127.0.0.1.")
         if not self.auth and self.host not in LOOPBACK_HOSTS:
             raise ValueError(
                 "ANKO_AUTH=false só é permitido com ANKO_HOST=127.0.0.1 "

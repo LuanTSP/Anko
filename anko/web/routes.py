@@ -69,6 +69,7 @@ def page(request: Request, name: str, status: int = 200, **ctx) -> HTMLResponse:
     st = S(request)
     ctx.setdefault("auth_enabled", st.settings.auth)
     ctx.setdefault("device", st.settings.device)
+    ctx.setdefault("dev", st.settings.dev)
     return templates.TemplateResponse(request, name, ctx, status_code=status)
 
 

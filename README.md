@@ -99,9 +99,14 @@ Tudo dentro de blocos de código é ignorado. Cada cartão herda as tags da nota
 ## Desenvolvimento
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -e '.[dev]'
-pytest
+scripts/dev.sh                 # cria o .venv e sobe http://127.0.0.1:8000 com recarga automática
+.venv/bin/python -m pytest -q  # testes
+node scripts/e2e/smoke.mjs     # fumaça no navegador (com o dev.sh rodando; Node 22+ e Chrome)
 ```
+
+O `dev.sh` usa um vault de exemplo em `dev/vault` (cópia de `tests/fixtures/vault`; `--limpar`
+recria) ou `DEV_VAULT=<cópia do seu vault>`. Mudanças em Python reiniciam o servidor, e mudanças
+em templates, CSS ou JS recarregam o navegador. Notas para agentes e detalhes da arquitetura:
+`CLAUDE.md` (raiz, `anko/`, `anko/web/` e `tests/`).
 
 Estrutura do código: `anko/core` (vault, parser, índice, watcher), `graph.py`, `tags.py`, `search.py`, `cards.py` (FSRS), `render.py` (markdown → HTML), `auth.py` e `web/` (rotas FastAPI, templates Jinja2 + htmx, JS e CSS sem etapa de build; htmx, KaTeX e force-graph estão em `web/static/vendor`).

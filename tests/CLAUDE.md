@@ -1,0 +1,20 @@
+# Testes
+
+- `pytest -q` na raiz. `conftest.py` copia `fixtures/vault` para um diretório temporário
+  a cada teste (fixtures `vault_dir`, `vault`, `index`, `settings`); nunca altere a fixture
+  durante um teste.
+- `test_web.py` usa `TestClient(create_app(settings))` com login (`senha-de-teste`).
+  Para simular o htmx: `headers={"HX-Request": "true", "HX-Target": "centro"}` (ou o alvo
+  parcial, ex.: `cards-lista`).
+- Datas nos testes de cards são fixas (`T0`); passe `now=` às funções de `cards.py`.
+
+## O que há no vault de exemplo (`fixtures/vault`)
+- 7 notas: Álgebra Linear, Cálculo, Farinha, Isolada, Matemática, Receitas,
+  Transformada de Fourier. `api/grafo` → 7 nós e 5 links; `Cálculo` tem `[[Limites]]` quebrado.
+- 3 cards: 2 em Cálculo (`O que é uma derivada? :: ...` e um multilinha com `?`) e 1 em
+  Transformada de Fourier (tag `sinais`). O `x :: y` dentro de bloco de código não conta.
+- Tags com hierarquia (`mat`, `mat/calculo`), um comentário no YAML de Cálculo (deve ser
+  preservado em edições) e o anexo `anexos/espectro.png`.
+
+Mudou a fixture? Ajuste os números acima e os testes que dependem deles.
+Comportamento no navegador vai em `scripts/e2e/` (ver `anko/web/CLAUDE.md`).

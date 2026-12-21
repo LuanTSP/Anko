@@ -215,3 +215,22 @@ def test_static_assets_are_versioned(client):
     assert "immutable" in client.get(m.group(1)).headers["Cache-Control"]
     assert client.get("/static/css/app.css").headers["Cache-Control"] == "no-cache"
     assert re.search(r'/static/css/app\.css\?v=', client.get("/login").text)
+
+
+def test_dev_mode_live_reload(settings):
+    settings.dev = True
+    settings.host = "0.0.0.0"
+    with pytest.raises(ValueError):
+        create_app(settings)  # recarga automática só local
+    settings.host = "127.0.0.1"
+    settings.auth = False
+    with TestClient(create_app(settings)) as c:
+        v = c.get("/dev/versao")
+        assert v.status_code == 200 and v.text and v.headers["Cache-Control"] == "no-store"
+        assert "/static/js/dev.js?v=" in c.get("/").text
+
+
+def test_no_dev_endpoints_in_production(client):
+    login(client)
+    assert client.get("/dev/versao").status_code == 404
+    assert "dev.js" not in client.get("/").text

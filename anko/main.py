@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -134,6 +135,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
+
+    if settings.dev:
+        boot = f"{time.time_ns():x}"  # muda a cada reinício (código Python alterado)
+
+        @app.get("/dev/versao", include_in_schema=False)
+        def dev_version():
+            """Versão dos arquivos do cliente web; o js/dev.js recarrega a página quando muda."""
+            mtimes = [p.stat().st_mtime_ns for p in WEB_DIR.rglob("*") if p.is_file()]
+            return PlainTextResponse(f"{boot}-{max(mtimes, default=0):x}", headers={"Cache-Control": "no-store"})
 
     from .web.routes import router
 

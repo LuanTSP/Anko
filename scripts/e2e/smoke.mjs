@@ -1,0 +1,61 @@
+// Fumaça do cliente web sobre o vault de exemplo (tests/fixtures/vault, o padrão do
+// scripts/dev.sh): abas, grafo, Cards, rolagem flutuante e painéis.
+//   scripts/dev.sh --limpar   (em outro terminal)
+//   node scripts/e2e/smoke.mjs
+import { abrir, sleep } from "./h.mjs";
+const { send, ev, check, ir, foto, abas, fim } = await abrir();
+const explorar = (nome) => ev(`[...document.querySelectorAll('#arvore .arvore-item')].find(a => a.textContent.trim() === ${JSON.stringify(nome)}).click()`);
+const atividade = (nome) => ev(`document.querySelector('.atividade[data-atividade=${nome}]').click()`);
+
+await ir("/"); await ev(`localStorage.clear()`); await ir("/");
+let s = await abas();
+check("início: 1 aba e 3 atividades", s.t.length === 1 && (await ev(`document.querySelectorAll('.atividade[data-atividade]').length`)) === 3, JSON.stringify(s));
+
+// abas
+await explorar("Cálculo"); await sleep(1000);
+s = await abas(); check("explorador reaproveita a aba Início", s.t.join("|") === "Cálculo" && s.conteudo === "Cálculo", JSON.stringify(s));
+await explorar("Matemática"); await sleep(1000);
+await explorar("Cálculo"); await sleep(1000);
+s = await abas(); check("explorador abre outra aba e foca a já aberta", s.t.join("|") === "Cálculo|Matemática" && s.ativa === "Cálculo", JSON.stringify(s));
+check("tópicos no painel direito", (await ev(`document.querySelectorAll('#direita .topicos a').length`)) > 0);
+
+// grafo
+await atividade("grafo"); await sleep(1800);
+s = await abas(); check("grafo abre na aba dele", s.ativa === "Grafo" && s.atividade === "grafo" && (await ev(`!!document.querySelector('#grafo canvas')`)), JSON.stringify(s));
+
+// cards: revisão
+await atividade("cards"); await sleep(1200);
+s = await abas(); check("Cards abre na aba dele", s.ativa === "Cards" && s.modo === "cards", JSON.stringify(s));
+const id1 = await ev(`document.querySelector('#carta input[name=card_id]')?.value`);
+const feitas = () => ev(`[...document.querySelectorAll('#cards-resumo dd')][2].textContent`).then(Number);
+const f0 = await feitas();
+await ev(`document.querySelector('[data-mostrar]').click()`); await sleep(200);
+await ev(`document.querySelector('form.respostas button[data-tecla="3"]').click()`); await sleep(1000);
+const id2 = await ev(`document.querySelector('#carta input[name=card_id]')?.value`);
+check("responder traz outro card e atualiza o resumo", id1 && id1 !== id2 && (await feitas()) === f0 + 1, `${id1} -> ${id2}`);
+await foto("smoke-cards");
+
+// cards: todos, busca e filtro por nota a partir do rodapé
+await ev(`document.querySelector('.segmentos a[href^="/cards/todos"]').click()`); await sleep(1200);
+check("todos os cards", (await ev(`document.querySelector('.cards-total').textContent`)) === "3 card(s)");
+await ev(`(() => { const i = document.getElementById('cards-q'); i.value = 'derivada'; i.dispatchEvent(new Event('input', {bubbles: true})); })()`); await sleep(900);
+check("busca na lista", (await ev(`document.querySelector('.cards-total').textContent`)) === "1 card(s)");
+await ev(`[...document.querySelectorAll('#abas .aba')].find(a => a.textContent.includes('Cálculo')).click()`); await sleep(1000);
+await ev(`document.querySelector('.rodape-cartoes a[href^="/cards/todos"]').click()`); await sleep(1200);
+s = await abas();
+check("rodapé da nota usa a aba Cards, filtrada", s.ativa === "Cards" && s.url.includes("nota=") && (await ev(`document.querySelector('.cards-total').textContent`)) === "2 card(s)", JSON.stringify(s));
+
+// rolagem flutuante e painéis
+check("sem barra de rolagem nativa no centro", (await ev(`(() => { const c = document.getElementById('centro'); return c.offsetWidth - c.clientWidth; })()`)) === 0);
+const div = await ev(`(() => { const r = document.querySelector('.divisoria[data-lado=esq]').getBoundingClientRect(); return JSON.stringify({x: r.left + 2, y: 400}); })()`).then(JSON.parse);
+const mouse = (type, x, y, buttons = 0) => send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" && !buttons ? "none" : "left", clickCount: 1, buttons });
+await mouse("mouseMoved", div.x, div.y); await mouse("mousePressed", div.x, div.y, 1);
+for (let i = 1; i <= 8; i++) { await mouse("mouseMoved", div.x - (div.x - 60) * i / 8, div.y, 1); await sleep(20); }
+await mouse("mouseReleased", 60, div.y); await sleep(300);
+check("arrastar a divisória até a borda fecha o explorador", await ev(`document.body.classList.contains('sem-esq') && document.getElementById('explorador').offsetWidth === 0`));
+await ev(`document.querySelector('.divisoria[data-lado=esq]').dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))`); await sleep(200);
+
+// persistência
+await send("Page.reload"); await sleep(1500);
+s = await abas(); check("recarregar mantém as abas", s.t.length === 4 && s.ativa === "Cards", JSON.stringify(s));
+fim();

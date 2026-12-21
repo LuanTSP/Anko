@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <title>Entrar · Anko</title>
   <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+  {% if dev %}<script src="{{ asset('js/dev.js') }}" defer></script>{% endif %}
 </head>
 <body class="tela-login">
   <form class="cartao login" method="post" action="/login">
