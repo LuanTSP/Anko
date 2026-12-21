@@ -169,6 +169,7 @@ def test_static_assets_are_versioned(client):
     m = re.search(r'href="(/static/css/app\.css\?v=[0-9a-f]{12})"', page)
     assert m, "app.css sem versão na URL"
     assert re.search(r'src="/static/js/shell\.js\?v=[0-9a-f]{12}"', page)
+    assert re.search(r'src="/static/js/rolagem\.js\?v=[0-9a-f]{12}"', page)
     assert "immutable" in client.get(m.group(1)).headers["Cache-Control"]
     assert client.get("/static/css/app.css").headers["Cache-Control"] == "no-cache"
     assert re.search(r'/static/css/app\.css\?v=', client.get("/login").text)
