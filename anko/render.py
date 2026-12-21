@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 from pathlib import PurePosixPath
 from typing import Callable
 from urllib.parse import quote, unquote
@@ -20,6 +21,19 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp", ".avif"}
 SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.\-]*:", re.I)
 
 Resolver = Callable[[str], str | None]  # nome do link -> slug da nota (ou None)
+Outline = list[tuple[int, str, str]]  # (nível, texto, id)
+
+
+def heading_slug(text: str) -> str:
+    """Id de âncora de um cabeçalho (o mesmo cálculo serve para [[#Seção]])."""
+    s = unicodedata.normalize("NFKC", text).strip().lower()
+    s = re.sub(r"[^\w\s-]", "", s, flags=re.UNICODE)
+    s = re.sub(r"[\s_]+", "-", s).strip("-")
+    return s or "secao"
+
+
+def anchor_href(section: str) -> str:
+    return "#" + quote(heading_slug(section), safe="")
 
 
 def note_url(slug: str) -> str:
@@ -74,24 +88,63 @@ def _render_wikilink(self, tokens, idx, options, env) -> str:
             width = f' width="{int(alias)}"' if alias and alias.isdigit() else ""
             alt = html.escape(alias if alias and not alias.isdigit() else PurePosixPath(target).name)
             return f'<img src="{url}" alt="{alt}" loading="lazy"{width}>'
-        return f'<a class="anexo" href="{url}">{html.escape(alias or PurePosixPath(target).name)}</a>'
+        return f'<a class="anexo" hx-boost="false" href="{url}">{html.escape(alias or PurePosixPath(target).name)}</a>'
 
-    resolve: Resolver = env.get("resolve") or (lambda _n: None)
+    head = inner.split("|", 1)[0]
+    section = head.split("#", 1)[1].strip() if "#" in head else ""
     if not target:  # [[#seção]] na própria nota
-        return html.escape(alias or inner.lstrip("#"))
-    section = inner.split("|", 1)[0].split("#", 1)[1].strip() if "#" in inner.split("|", 1)[0] else ""
+        label = alias or section
+        if not section:
+            return html.escape(label)
+        return f'<a class="wikilink secao" href="{anchor_href(section)}">{html.escape(label)}</a>'
     label = alias or (f"{target} › {section}" if section else target)
+    resolve: Resolver = env.get("resolve") or (lambda _n: None)
     slug = resolve(target)
     cls = "wikilink embed" if embed else "wikilink"
     if slug is None:
         return (f'<a class="{cls} quebrado" title="Nota não existe: criar" '
                 f'href="/nova?titulo={quote(PurePosixPath(target).name)}">{html.escape(label)}</a>')
-    return f'<a class="{cls}" href="{note_url(slug)}">{html.escape(label)}</a>'
+    href = note_url(slug) + (anchor_href(section) if section else "")
+    return f'<a class="{cls}" href="{href}">{html.escape(label)}</a>'
+
+
+def _inline_text(inline) -> str:
+    parts = []
+    for child in inline.children or []:
+        if child.type in ("text", "code_inline", "math_inline"):
+            parts.append(child.content)
+        elif child.type == "wikilink":
+            inner = child.meta["inner"]
+            parts.append(inner.split("|", 1)[1] if "|" in inner else link_target(inner))
+        elif child.type == "hashtag":
+            parts.append("#" + child.meta["tag"])
+        elif child.type in ("softbreak", "hardbreak"):
+            parts.append(" ")
+    return "".join(parts).strip() or inline.content.strip()
+
+
+def _heading_ids(state) -> None:
+    """Regra de core: id único em cada cabeçalho + lista de tópicos em env['outline']."""
+    seen: dict[str, int] = {}
+    outline: Outline = []
+    tokens = state.tokens
+    for i, tok in enumerate(tokens):
+        if tok.type != "heading_open" or i + 1 >= len(tokens):
+            continue
+        text = _inline_text(tokens[i + 1])
+        base = heading_slug(text)
+        seen[base] = seen.get(base, 0) + 1
+        hid = base if seen[base] == 1 else f"{base}-{seen[base]}"
+        tok.attrSet("id", hid)
+        outline.append((int(tok.tag[1]), text, hid))
+    if isinstance(state.env, dict):
+        state.env["outline"] = outline
 
 
 def _render_hashtag(self, tokens, idx, options, env) -> str:
     tag = tokens[idx].meta["tag"]
-    return f'<a class="tag" href="/notas?tag={quote(tag.lower())}">#{html.escape(tag)}</a>'
+    return (f'<a class="tag" hx-boost="false" data-tag="{html.escape(tag.lower())}" '
+            f'href="/notas?tag={quote(tag.lower())}">#{html.escape(tag)}</a>')
 
 
 def _local(src: str) -> bool:
@@ -109,6 +162,7 @@ class Renderer:
         md.inline.ruler.before("link", "hashtag", _hashtag_rule)
         md.add_render_rule("wikilink", _render_wikilink)
         md.add_render_rule("hashtag", _render_hashtag)
+        md.core.ruler.push("heading_ids", _heading_ids)
 
         default_image = md.renderer.rules["image"]
         default_link_open = md.renderer.rules.get("link_open")
@@ -145,3 +199,9 @@ class Renderer:
 
     def render(self, text: str, resolve: Resolver | None = None) -> str:
         return self.md.render(text, {"resolve": resolve})
+
+    def render_note(self, text: str, resolve: Resolver | None = None) -> tuple[str, Outline]:
+        """Renderiza uma nota e devolve também os tópicos (cabeçalhos com âncoras)."""
+        env: dict = {"resolve": resolve}
+        out = self.md.render(text, env)
+        return out, env.get("outline", [])

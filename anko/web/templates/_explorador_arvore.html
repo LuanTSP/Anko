@@ -1,0 +1,13 @@
+{% macro no(itens) -%}
+<ul class="arvore-lista">
+  {%- for it in itens %}
+  {%- if it.tipo == 'pasta' %}
+  <li><details data-pasta="{{ it.path }}" open><summary>{{ it.nome }}</summary>{{ no(it.filhos) }}</details></li>
+  {%- else %}
+  <li><a class="arvore-item" href="{{ it.nota.slug|note_url }}" data-path="{{ it.nota.path }}" title="{{ it.nota.title }}">{{ it.nota.slug }}</a></li>
+  {%- endif %}
+  {%- endfor %}
+</ul>
+{%- endmacro %}
+{% if arvore %}{{ no(arvore) }}{% else %}<p class="sutil pequeno vazio-arvore">O vault está vazio. <a href="/nova">Criar a primeira nota</a>.</p>{% endif %}
+{% if q is defined %}<input type="hidden" name="v" id="arvore-v" value="{{ versao }}" hx-swap-oob="true">{% endif %}

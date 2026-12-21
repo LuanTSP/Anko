@@ -1,0 +1,15 @@
+<header class="painel-cab">
+  <span>Tópicos</span>
+  <button type="button" class="icone-botao" data-recolher="dir" title="Ocultar painel" aria-label="Ocultar painel">×</button>
+</header>
+{% if topicos %}
+<nav class="topicos" aria-label="Tópicos da nota">
+  <ul>
+    {% for nivel, texto, hid in topicos %}
+    <li class="nivel-{{ nivel - nivel_min }}"><a href="#{{ hid|q }}" data-alvo="{{ hid }}" title="{{ texto }}">{{ texto }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% else %}
+<p class="sutil pequeno painel-vazio">Esta nota não tem cabeçalhos.</p>
+{% endif %}
