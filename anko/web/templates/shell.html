@@ -6,14 +6,14 @@
   <meta name="color-scheme" content="light dark">
   <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
   <title>{{ titulo_pagina }} · Anko</title>
-  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="/static/css/app.css">
-  <script src="/static/vendor/htmx.min.js" defer></script>
-  <script src="/static/vendor/katex/katex.min.js" defer></script>
-  <script src="/static/vendor/force-graph.min.js" defer></script>
-  <script src="/static/js/app.js" defer></script>
-  <script src="/static/js/grafo.js" defer></script>
-  <script src="/static/js/shell.js" defer></script>
+  <link rel="stylesheet" href="{{ asset('vendor/katex/katex.min.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+  <script src="{{ asset('vendor/htmx.min.js') }}" defer></script>
+  <script src="{{ asset('vendor/katex/katex.min.js') }}" defer></script>
+  <script src="{{ asset('vendor/force-graph.min.js') }}" defer></script>
+  <script src="{{ asset('js/app.js') }}" defer></script>
+  <script src="{{ asset('js/grafo.js') }}" defer></script>
+  <script src="{{ asset('js/shell.js') }}" defer></script>
 </head>
 <body class="shell-body">
 <div class="shell" id="shell">

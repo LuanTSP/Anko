@@ -159,3 +159,14 @@ def test_create_note_via_htmx(client):
     assert r.headers["HX-Trigger"] == "arvore-mudou"
     dup = client.post("/nova", data={"titulo": "Limites"}, headers=HX_CENTRO)
     assert dup.status_code == 200 and "Já existe" in dup.text and 'id="explorador"' not in dup.text
+
+
+def test_static_assets_are_versioned(client):
+    login(client)
+    page = client.get("/").text
+    m = re.search(r'href="(/static/css/app\.css\?v=[0-9a-f]{12})"', page)
+    assert m, "app.css sem versão na URL"
+    assert re.search(r'src="/static/js/shell\.js\?v=[0-9a-f]{12}"', page)
+    assert "immutable" in client.get(m.group(1)).headers["Cache-Control"]
+    assert client.get("/static/css/app.css").headers["Cache-Control"] == "no-cache"
+    assert re.search(r'/static/css/app\.css\?v=', client.get("/login").text)
