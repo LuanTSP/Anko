@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.templating import Jinja2Templates
 
 from ..auth import COOKIE, SESSION_MAX_AGE
-from ..cards import RATING_LABELS, build_queue
+from ..cards import ESTADOS, RATING_LABELS, build_queue, due_label, forecast, list_cards
 from ..core.index import NoteRow
 from ..core.parser import first_heading, is_attachment, mask_code, normalize_tag, parse_note
 from ..core.vault import VaultError
@@ -241,13 +241,6 @@ def note_view(request: Request, slug: str, criada: int = 0):
     text = st.vault.read_text(note.path)
     parsed = parse_note(text, note.slug)
     resolve = st.resolver()
-    states = st.store.states()
-    cards = [
-        {"row": c, "state": states.get(c["id"]),
-         "front": st.renderer.render(c["front"], resolve),
-         "back": st.renderer.render(c["back"], resolve)}
-        for c in st.index.cards_for(note.path)
-    ]
     corpo, topicos = st.renderer.render_note(parsed.body, resolve)
     obsidian = (f"obsidian://open?vault={quote(st.settings.obsidian_vault, safe='')}"
                 f"&file={quote(note.path[:-3], safe='')}")
@@ -258,7 +251,7 @@ def note_view(request: Request, slug: str, criada: int = 0):
         tem_titulo=first_heading(mask_code(parsed.body)) is not None,
         pais=st.index.incoming(note.path),
         filhos=st.index.outgoing(note.path),
-        cartoes=cards,
+        n_cartoes=len(st.index.cards_for(note.path)),
         obsidian_url=obsidian,
         criada=bool(criada),
     )
@@ -367,13 +360,29 @@ def tag_delete(request: Request, tag: str = Form(...)):
 
 
 # --------------------------------------------------------------------------- #
-# Revisão
+# Cards (aba própria: revisão + todos os cartões)
 # --------------------------------------------------------------------------- #
-def _card_ctx(request: Request, tags: list[str]) -> dict:
+def _card_filters(st, tag: list[str], nota: str):
+    """Tags normalizadas e a nota do filtro (aceita slug ou caminho)."""
+    tags = [normalize_tag(t) for t in tag if normalize_tag(t)]
+    note = (st.index.get_by_path(nota) or st.index.resolve(nota)) if nota else None
+    return tags, note
+
+
+def _filters_qs(tags: list[str], nota: str | None, **extra) -> str:
+    """Querystring que preserva os filtros ao trocar de visão."""
+    pairs = [("tag", t) for t in tags] + ([("nota", nota)] if nota else [])
+    pairs += [(k, v) for k, v in extra.items() if v]
+    return "&".join(f"{k}={quote(str(v), safe='')}" for k, v in pairs)
+
+
+def _card_ctx(request: Request, tags: list[str], note=None) -> dict:
     st = S(request)
-    queue = build_queue(st.index, st.store, st.settings.new_cards_per_day, tags=tags)
+    queue = build_queue(st.index, st.store, st.settings.new_cards_per_day, tags=tags,
+                        nota=note.path if note else None)
     card = queue.cards[0] if queue.cards else None
-    ctx = {"queue": queue, "card": card, "tags_sel": tags, "labels": RATING_LABELS}
+    ctx = {"queue": queue, "card": card, "tags_sel": tags, "nota_sel": note.slug if note else "",
+           "labels": RATING_LABELS}
     if card:
         resolve = st.resolver()
         ctx["front"] = st.renderer.render(card.front, resolve)
@@ -382,18 +391,66 @@ def _card_ctx(request: Request, tags: list[str]) -> dict:
     return ctx
 
 
-@router.get("/revisar", response_class=HTMLResponse)
-def review_page(request: Request, tag: list[str] = Query(default=[])):
-    tags = [normalize_tag(t) for t in tag if normalize_tag(t)]
-    return page(request, "revisar.html", todas_tags=S(request).index.tag_counts(), **_card_ctx(request, tags))
+def _cards_panel(request: Request, visao: str, tags: list[str], note) -> dict:
+    """Contexto do painel direito e da navegação da aba Cards (resumo, previsão, filtros)."""
+    st = S(request)
+    slug = note.slug if note else None
+    return {
+        "visao": visao,
+        "todas_tags": st.index.tag_counts(),
+        "tags_sel": tags,
+        "nota_filtro": note,
+        "previsao": forecast(st.index, st.store, tags=tags, nota=note.path if note else None),
+        "qs_filtros": _filters_qs(tags, slug),
+        "qs_sem_nota": _filters_qs(tags, None),
+    }
 
 
-@router.post("/revisar/responder", response_class=HTMLResponse)
-def review_answer(request: Request, card_id: str = Form(...), rating: int = Form(...),
-                  tags: str = Form(""), ms: str = Form("")):
+@router.get("/cards", response_class=HTMLResponse)
+def cards_review(request: Request, tag: list[str] = Query(default=[]), nota: str = ""):
+    st = S(request)
+    tags, note = _card_filters(st, tag, nota)
+    ctx = _card_ctx(request, tags, note)
+    return shell(request, "_centro_cards_revisar.html", "_direita_cards.html", "cards", "Cards",
+                 **{**ctx, **_cards_panel(request, "revisar", tags, note)})
+
+
+@router.get("/cards/todos", response_class=HTMLResponse)
+def cards_all(request: Request, tag: list[str] = Query(default=[]), nota: str = "",
+              q: str = "", estado: str = ""):
+    st = S(request)
+    tags, note = _card_filters(st, tag, nota)
+    path = note.path if note else None
+    estado = estado if estado in ESTADOS else ""
+    cards, contagem = list_cards(st.index, st.store, tags=tags, nota=path, q=q.strip(), estado=estado)
+    resolve = st.resolver()
+    itens = [{"c": c, "front": st.renderer.render(c.front, resolve), "back": st.renderer.render(c.back, resolve),
+              "quando": due_label(c.due)} for c in cards]
+    ctx = dict(itens=itens, contagem=contagem, estados=ESTADOS, q=q, estado=estado)
+    if is_htmx(request) and request.headers.get("HX-Target") == "cards-lista":
+        return page(request, "_cards_lista.html", oob=True, **ctx)  # + seletor de estado com as contagens
+    queue = build_queue(st.index, st.store, st.settings.new_cards_per_day, tags=tags, nota=path)
+    return shell(request, "_centro_cards_todos.html", "_direita_cards.html", "cards", "Cards",
+                 **{**ctx, "queue": queue, **_cards_panel(request, "todos", tags, note)})
+
+
+@router.post("/cards/responder", response_class=HTMLResponse)
+@router.post("/revisar/responder", response_class=HTMLResponse, include_in_schema=False)
+def cards_answer(request: Request, card_id: str = Form(...), rating: int = Form(...),
+                 tags: str = Form(""), nota: str = Form(""), ms: str = Form("")):
     st = S(request)
     known = {c["id"] for c in st.index.cards()}
     if card_id in known and rating in RATING_LABELS:
         duration = int(ms) if ms.isdigit() else None
         st.store.record(card_id, rating, duration_ms=duration)
-    return page(request, "_carta.html", **_card_ctx(request, split_tags(tags)))
+    tag_list, note = _card_filters(st, split_tags(tags), nota)
+    ctx = _card_ctx(request, tag_list, note)
+    # a carta seguinte + o resumo e a previsão do painel direito (fora de banda)
+    return page(request, "_cards_resposta.html", oob=True, **ctx,
+                previsao=forecast(st.index, st.store, tags=tag_list, nota=note.path if note else None))
+
+
+@router.get("/revisar", include_in_schema=False)
+def review_redirect(request: Request):
+    q = request.url.query
+    return RedirectResponse("/cards" + (f"?{q}" if q else ""), 303)

@@ -17,13 +17,13 @@
       <h2>Revisão de hoje</h2>
       {% if queue.due or queue.new %}
         <p class="grande"><strong>{{ queue.due }}</strong> para revisar · <strong>{{ queue.new }}</strong> novos</p>
-        <a class="botao primario" hx-boost="false" href="/revisar">Começar revisão</a>
+        <a class="botao primario" data-abrir-atividade="cards" href="/cards">Começar revisão</a>
       {% elif queue.total_cards %}
         <p>Tudo em dia. 🎉{% if queue.learning_ahead %} ({{ queue.learning_ahead }} em aprendizado nos próximos minutos){% endif %}</p>
       {% else %}
         <p class="sutil">Nenhum flashcard ainda. Escreva <code>pergunta :: resposta</code> numa nota.</p>
       {% endif %}
-      <p class="sutil">{{ queue.reviewed_today }} revisões hoje · {{ queue.total_cards }} cartões no total</p>
+      <p class="sutil">{{ queue.reviewed_today }} revisões hoje · <a data-abrir-atividade="cards" href="/cards/todos">{{ queue.total_cards }} cartões no total</a></p>
     </section>
 
     <section class="cartao">

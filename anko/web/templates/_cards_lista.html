@@ -1,0 +1,32 @@
+<p class="sutil pequeno cards-total">{{ itens|length }} card(s)</p>
+{% if itens %}
+<ul class="cards-lista">
+  {% for it in itens %}{% set c = it.c %}
+  <li>
+    <details class="card-item">
+      <summary>
+        <div class="card-frente markdown">{{ it.front|safe }}</div>
+        <div class="card-meta">
+          {% if c.pendente %}<span class="estado estado-pendente">pendente</span>
+          {% elif c.estado == 'novo' %}<span class="estado estado-novo">novo</span>
+          {% elif c.estado == 'aprendendo' %}<span class="estado estado-aprendendo">aprendendo</span>
+          {% else %}<span class="estado estado-revisao">em revisão</span>{% endif %}
+          <a class="card-nota" href="{{ c.path|slug|note_url }}" title="{{ c.path }}">{{ c.title }}</a>
+          {% if c.due %}<span title="Próxima revisão: {{ c.due.astimezone().strftime('%d/%m/%Y %H:%M') }}">{{ it.quando }}</span>{% endif %}
+          {% if c.reps %}<span>{{ c.reps }} revis{{ 'ão' if c.reps == 1 else 'ões' }}{% if c.lapses %} · {{ c.lapses }} erro{{ '' if c.lapses == 1 else 's' }}{% endif %}</span>{% endif %}
+        </div>
+      </summary>
+      <div class="card-verso markdown">{{ it.back|safe }}</div>
+    </details>
+  </li>
+  {% endfor %}
+</ul>
+{% elif contagem.todos == 0 and not q %}
+<div class="flashcard vazio">
+  <p>Nenhum flashcard aqui.</p>
+  <p class="sutil">Numa nota, escreva <code>pergunta :: resposta</code>, ou a pergunta, uma linha com <code>?</code> e a resposta.</p>
+</div>
+{% else %}
+<p class="sutil">Nenhum card com esses filtros.</p>
+{% endif %}
+{% if oob %}{% include "_cards_estado.html" %}{% endif %}

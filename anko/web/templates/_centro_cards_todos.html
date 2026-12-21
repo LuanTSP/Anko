@@ -1,0 +1,14 @@
+<div class="centro-conteudo" data-modo="cards" data-visao="todos">
+  {% set trilha %}<span>Cards</span><span class="sep">›</span><strong>Todos os cards</strong>{% if nota_filtro %}<span class="sep">·</span><span>{{ nota_filtro.title }}</span>{% endif %}{% endset %}
+  {% set acoes %}{% include "_cards_nav.html" %}{% endset %}
+  {% include "_centro_topo.html" %}
+  <div class="centro-pagina cards-pagina">
+    <form id="cards-busca" class="cards-busca" hx-get="/cards/todos" hx-target="#cards-lista"
+          hx-trigger="input changed delay:250ms from:#cards-q, search from:#cards-q, change"
+          hx-include="#cards-filtros" hx-replace-url="true">
+      <input id="cards-q" type="search" name="q" value="{{ q }}" placeholder="Buscar na pergunta, na resposta ou no título da nota…" aria-label="Buscar cards" autocomplete="off">
+      {% include "_cards_estado.html" %}
+    </form>
+    <div id="cards-lista">{% include "_cards_lista.html" %}</div>
+  </div>
+</div>

@@ -20,7 +20,7 @@
       <a href="/notas" {% if request.url.path.startswith('/nota') %}aria-current="page"{% endif %}>Notas</a>
       <a href="/grafo" {% if request.url.path == '/grafo' %}aria-current="page"{% endif %}>Grafo</a>
       <a href="/tags" {% if request.url.path == '/tags' %}aria-current="page"{% endif %}>Tags</a>
-      <a href="/revisar" {% if request.url.path == '/revisar' %}aria-current="page"{% endif %}>Revisar</a>
+      <a href="/cards">Cards</a>
     </nav>
     <div class="topo-acoes">
       <form class="busca-rapida" action="/notas" method="get" role="search">

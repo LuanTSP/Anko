@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timedelta, timezone
 
-from anko.cards import ReviewStore, build_queue, format_interval
+from anko.cards import ReviewStore, build_queue, due_label, forecast, format_interval, list_cards
 from anko.core.parser import card_id
 
 T0 = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
@@ -82,3 +82,37 @@ def test_preview_intervals_and_format(vault):
     assert format_interval(timedelta(minutes=10)) == "10 min"
     assert format_interval(timedelta(days=3)) == "3 d"
     assert format_interval(timedelta(days=60)) == "2 m"
+
+
+def test_note_filter(index, vault):
+    store = ReviewStore(vault, "servidor")
+    q = build_queue(index, store, 20, nota="notas/Cálculo.md", now=T0)
+    assert DERIVADA in [c.id for c in q.cards] and FT not in [c.id for c in q.cards] and q.total_cards == 2
+    # tag e nota juntas: interseção
+    assert build_queue(index, store, 20, tags=["sinais"], nota="notas/Cálculo.md", now=T0).total_cards == 0
+
+
+def test_list_cards_states_search_and_counts(index, vault):
+    store = ReviewStore(vault, "servidor")
+    store.record(DERIVADA, 3, ts=T0)
+    later = T0 + timedelta(days=30)  # a derivada já venceu
+    todos, contagem = list_cards(index, store, now=later)
+    assert contagem == {"todos": 3, "pendentes": 1, "novos": 2, "aprendendo": 1, "revisao": 0}
+    assert [c.path for c in todos] == sorted(c.path for c in todos)  # ordem das notas
+    pend, _ = list_cards(index, store, estado="pendentes", now=later)
+    assert [c.id for c in pend] == [DERIVADA] and pend[0].reps == 1 and pend[0].pendente
+    novos, cont = list_cards(index, store, q="frequências", estado="novos", now=later)
+    assert [c.id for c in novos] == [FT] and cont["todos"] == 1  # contagem respeita a busca
+    assert [c.id for c in list_cards(index, store, q="fourier", now=later)[0]] == [FT]  # busca no título da nota
+
+
+def test_due_label_and_forecast(index, vault):
+    assert due_label(None) == "—"
+    assert due_label(T0 + timedelta(hours=2), now=T0) == "em 2 h"
+    assert due_label(T0 - timedelta(days=3), now=T0) == "atrasado 3 d"
+    assert due_label(T0 + timedelta(seconds=20), now=T0) == "agora"
+    store = ReviewStore(vault, "servidor")
+    store.record(DERIVADA, 3, ts=T0)
+    prev = forecast(index, store, days=7, now=T0)
+    assert len(prev) == 7 and prev[0][0] == "hoje" and prev[1][0] == "amanhã"
+    assert sum(n for _, n in prev) == 1  # só a derivada tem data; novos ficam de fora
