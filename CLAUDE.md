@@ -15,8 +15,10 @@ mensagens e commits.
 ## Git (regra do usuário)
 - Desenvolver na `develop`. Cada feature ou bugfix é uma branch da `develop`
   (`feature/<nome>`, `bugfix/<nome>`), mergeada de volta com `--no-ff`.
+- **Merge na `develop` e push no GitHub só com autorização explícita do usuário, a cada vez.**
+  Criar a branch e commitar nela pode; depois, parar e perguntar.
 - **A `master` é sagrada: nunca commitar, mergear nem dar push nela.**
-- O servidor de teste roda a `develop`.
+- O servidor de teste roda a `develop` (puxada do GitHub): sem push autorizado, sem deploy.
 
 ## Comandos
 ```bash
@@ -53,7 +55,8 @@ node scripts/e2e/smoke.mjs        # fumaça no navegador (Chrome headless), com 
 2. `scripts/dev.sh` num terminal; editar e ver no navegador (recarga automática).
 3. Testes pytest para regras do servidor; `scripts/e2e/` para comportamento no navegador
    (cliques, abas, teclado). Conferir visualmente com `foto()` do harness.
-4. pytest local + na imagem Docker, commit, merge `--no-ff` na `develop`, push, deploy.
+4. pytest local + na imagem Docker e commit na branch.
+5. Pedir autorização; só então merge `--no-ff` na `develop`, push e deploy.
 
 ## Cuidados
 - Nunca editar as notas originais do usuário por iniciativa própria; trabalhar em cópias.
