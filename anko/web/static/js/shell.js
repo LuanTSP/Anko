@@ -210,7 +210,7 @@
 
   function renderAbas() {
     var bar = document.getElementById("abas");
-    if (!bar) return;
+    if (!bar || (arrasto && arrasto.ativo)) return;  // no fim do arrasto a barra é redesenhada
     bar.textContent = "";
     abas.lista.forEach(function (a) {
       var ativa = a.id === abas.ativa;
@@ -413,7 +413,124 @@
       if (!aba) return;
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ativarAba(aba.dataset.id); }
       else if (e.key === "Delete") { e.preventDefault(); fecharAba(aba.dataset.id); }
+      else if (e.ctrlKey && e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        moverAba(aba.dataset.id, e.key === "ArrowLeft" ? -1 : 1);
+      }
     });
+    iniciarArrasto(bar);
+  }
+
+  // ------------------------------------------------------------------ reordenar abas
+  var arrasto = null;  // {el, pointerId, x0, pega, ativo, toque, timer}
+  var ignorarClique = false;
+
+  function moverAba(id, delta) {
+    var i = -1;
+    for (var k = 0; k < abas.lista.length; k++) if (abas.lista[k].id === id) i = k;
+    var j = i + delta;
+    if (i === -1 || j < 0 || j >= abas.lista.length) return;
+    var a = abas.lista.splice(i, 1)[0];
+    abas.lista.splice(j, 0, a);
+    salvarAbas();
+    renderAbas();
+    var el = document.querySelector('#abas .aba[data-id="' + id + '"]');  // id gerado aqui: só [0-9a-z]
+    if (el) el.focus();
+  }
+
+  // Arrastar com mouse/caneta começa ao mover 6px; no toque, depois de segurar
+  // 0,4 s (deslizar o dedo antes disso rola a barra). A aba acompanha o ponteiro e
+  // muda de lugar ao passar do meio da vizinha; perto das bordas a barra rola.
+  function iniciarArrasto(bar) {
+    function xNaBarra(clientX) {
+      return clientX - bar.getBoundingClientRect().left + bar.scrollLeft;
+    }
+
+    function comecar() {
+      arrasto.ativo = true;
+      arrasto.el.classList.add("arrastando");
+      document.body.classList.add("arrastando-aba");
+      try { bar.setPointerCapture(arrasto.pointerId); } catch (e) { /* ponteiro já solto */ }
+    }
+
+    function mover(clientX) {
+      var el = arrasto.el;
+      var r = bar.getBoundingClientRect();
+      if (clientX < r.left + 28) bar.scrollLeft -= 14;
+      else if (clientX > r.right - 28) bar.scrollLeft += 14;
+      var x = xNaBarra(clientX);
+      var antes = null;
+      var irmas = bar.querySelectorAll(".aba");
+      for (var i = 0; i < irmas.length; i++) {
+        var o = irmas[i];
+        if (o !== el && x < o.offsetLeft + o.offsetWidth / 2) { antes = o; break; }
+      }
+      if (antes) { if (el.nextElementSibling !== antes) bar.insertBefore(el, antes); }
+      else if (bar.lastElementChild !== el) bar.appendChild(el);
+      el.style.transform = "translateX(" + (x - arrasto.pega - el.offsetLeft) + "px)";
+    }
+
+    function terminar(cancelado) {
+      var d = arrasto;
+      arrasto = null;
+      if (!d) return;
+      if (d.timer) window.clearTimeout(d.timer);
+      if (!d.ativo) return;
+      d.el.classList.remove("arrastando");
+      d.el.style.transform = "";
+      document.body.classList.remove("arrastando-aba");
+      ignorarClique = true;  // o clique que segue o soltar não ativa a aba
+      window.setTimeout(function () { ignorarClique = false; }, 0);
+      if (!cancelado) {
+        var ordem = Array.prototype.map.call(bar.querySelectorAll(".aba"), function (el) { return el.dataset.id; });
+        abas.lista.sort(function (a, b) { return ordem.indexOf(a.id) - ordem.indexOf(b.id); });
+        salvarAbas();
+      }
+      renderAbas();
+    }
+
+    bar.addEventListener("pointerdown", function (e) {
+      var el = e.target.closest(".aba");
+      if (!el || e.button !== 0 || e.target.closest(".aba-fechar") || arrasto) return;
+      arrasto = { el: el, pointerId: e.pointerId, x0: e.clientX, pega: xNaBarra(e.clientX) - el.offsetLeft,
+        ativo: false, toque: e.pointerType === "touch", timer: 0 };
+      if (arrasto.toque) {
+        arrasto.timer = window.setTimeout(function () {
+          if (arrasto && !arrasto.ativo) {
+            comecar();
+            if (navigator.vibrate) navigator.vibrate(12);
+          }
+        }, 400);
+      }
+    });
+    bar.addEventListener("pointermove", function (e) {
+      if (!arrasto || e.pointerId !== arrasto.pointerId) return;
+      if (!arrasto.ativo) {
+        if (Math.abs(e.clientX - arrasto.x0) < 6) return;
+        if (arrasto.toque) { terminar(true); return; }  // deslizou antes de segurar: é rolagem
+        comecar();
+      }
+      mover(e.clientX);
+    });
+    bar.addEventListener("pointerup", function (e) {
+      if (arrasto && e.pointerId === arrasto.pointerId) terminar(false);
+    });
+    bar.addEventListener("pointercancel", function (e) {
+      if (arrasto && e.pointerId === arrasto.pointerId) terminar(true);
+    });
+    // durante o arrasto por toque o navegador não deve rolar a barra
+    bar.addEventListener("touchmove", function (e) {
+      if (arrasto && arrasto.ativo) e.preventDefault();
+    }, { passive: false });
+    bar.addEventListener("contextmenu", function (e) {
+      if (arrasto) e.preventDefault();
+    });
+    window.addEventListener("click", function (e) {
+      if (!ignorarClique) return;
+      ignorarClique = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
   }
 
   // ------------------------------------------------------------------ eventos
