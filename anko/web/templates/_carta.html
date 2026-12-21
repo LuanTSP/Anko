@@ -7,7 +7,7 @@
   {% if card %}
   <article class="flashcard" data-inicio>
     <p class="sutil pequeno">
-      <span class="tipo tipo-{{ card.kind }}">{{ card.kind }}</span>
+      <span class="estado estado-{{ {'novo': 'novo', 'aprendendo': 'aprendendo'}.get(card.kind, 'revisao') }}">{{ card.kind }}</span>
       <a href="{{ card.path|slug|note_url }}">{{ card.title }}</a>
     </p>
     <div class="frente markdown">{{ front|safe }}</div>
@@ -16,9 +16,10 @@
       {{ back|safe }}
     </div>
     <button type="button" class="botao primario mostrar" data-mostrar>Mostrar resposta</button>
-    <form class="respostas" hidden hx-post="/revisar/responder" hx-target="#carta" hx-swap="outerHTML" hx-sync="this:drop">
+    <form class="respostas" hidden hx-post="/cards/responder" hx-target="#carta" hx-swap="outerHTML" hx-sync="this:drop">
       <input type="hidden" name="card_id" value="{{ card.id }}">
       <input type="hidden" name="tags" value="{{ tags_sel|join(' ') }}">
+      <input type="hidden" name="nota" value="{{ nota_sel }}">
       <input type="hidden" name="ms" value="">
       {% for r, label in labels.items() %}
         <button type="submit" name="rating" value="{{ r }}" class="botao nota-{{ r }}" data-tecla="{{ r }}">
@@ -35,7 +36,7 @@
     </div>
   {% else %}
     <div class="flashcard vazio">
-      <p>Nenhum flashcard{% if tags_sel %} com essas tags{% endif %}.</p>
+      <p>Nenhum flashcard{% if tags_sel or nota_sel %} com esses filtros{% endif %}.</p>
       <p class="sutil">Numa nota, escreva <code>pergunta :: resposta</code>, ou a pergunta, uma linha com <code>?</code> e a resposta.</p>
     </div>
   {% endif %}

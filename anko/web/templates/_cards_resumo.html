@@ -1,0 +1,11 @@
+<section id="cards-resumo" class="painel-secao cards-resumo"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <h3>Hoje{% if tags_sel or nota_sel %} <span class="sutil">· filtrado</span>{% endif %}</h3>
+  <dl class="metricas-cards">
+    <div><dt>Para revisar</dt><dd>{{ queue.due }}</dd></div>
+    <div><dt>Novos</dt><dd>{{ queue.new }}</dd></div>
+    <div><dt>Feitas hoje</dt><dd>{{ queue.reviewed_today }}</dd></div>
+    <div><dt>Total</dt><dd>{{ queue.total_cards }}</dd></div>
+  </dl>
+  {% if queue.learning_ahead %}<p class="sutil pequeno">{{ queue.learning_ahead }} em aprendizado voltam em alguns minutos.</p>{% endif %}
+  {% if not queue.new_limit_left and queue.total_cards %}<p class="sutil pequeno">Limite diário de novos atingido.</p>{% endif %}
+</section>

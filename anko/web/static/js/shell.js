@@ -88,8 +88,16 @@
     nota: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6z M14 2v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     grafo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 7.2l7.4.6M7 8.3l1.4 7.3M16.2 9.9l-5.5 6.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
     inicio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    cards: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 7V5.2A2.2 2.2 0 0 1 9.7 3H19a2 2 0 0 1 2 2v11.3a2.2 2.2 0 0 1-2.2 2.2H16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
   };
   var abas = { lista: [], ativa: null };
+  // Atividades da barra lateral; tudo o que não é grafo nem cards conta como "notas".
+  var ATIVIDADES = {
+    nota: { url: "/", titulo: "Início", modo: "inicio" },
+    grafo: { url: "/grafo", titulo: "Grafo", modo: "grafo" },
+    cards: { url: "/cards", titulo: "Cards", modo: "cards" },
+  };
+  function atividadeDe(modo) { return modo === "grafo" || modo === "cards" ? modo : "nota"; }
   var restaurarScroll = null;
   var seq = 0;
 
@@ -253,6 +261,12 @@
       ? window.performance.getEntriesByType("navigation")[0] : null;
     var tipo = nav ? nav.type : "navigate";
     var achada = acharAba(urlAtual());
+    if (!achada && atividadeDe(modoAtual()) !== "nota") {
+      // grafo/cards abertos pelo endereço: reaproveita a aba daquela atividade
+      abas.lista.forEach(function (a) {
+        if (atividadeDe(a.modo) === atividadeDe(modoAtual()) && (!achada || (a.uso || 0) > (achada.uso || 0))) achada = a;
+      });
+    }
     if (achada) {
       abas.ativa = achada.id;
       achada.uso = Date.now();
@@ -288,7 +302,7 @@
 
   function sync() {
     var modo = modoAtual();
-    var atividade = modo === "grafo" ? "grafo" : "nota";
+    var atividade = atividadeDe(modo);
     document.querySelectorAll(".atividade[data-atividade]").forEach(function (b) {
       b.classList.toggle("ativo", b.dataset.atividade === atividade);
       b.setAttribute("aria-pressed", b.dataset.atividade === atividade ? "true" : "false");
@@ -562,13 +576,21 @@
       abrirEmAba(destino, link.textContent.trim(), destino === "/grafo" ? "grafo" : "nota");
       return;
     }
-    // Link para uma nota já aberta em outra aba: foca aquela aba (como o VS Code)
+    // Link para uma nota já aberta em outra aba: foca aquela aba (como o VS Code).
+    // Nas abas Grafo e Cards, a nota sempre abre em outra aba: a revisão não se perde.
     if (link && !evt.shiftKey && !evt.altKey && link.closest("#centro, #direita")) {
       var outra = acharAba(link.getAttribute("href"));
+      var daqui = abaAtiva();
       if (outra && outra.id !== abas.ativa) {
         evt.preventDefault();
         evt.stopPropagation();
         ativarAba(outra.id);
+        return;
+      }
+      if (!outra && daqui && atividadeDe(daqui.modo) !== "nota") {
+        evt.preventDefault();
+        evt.stopPropagation();
+        abrirEmAba(link.getAttribute("href"), link.textContent.trim(), "nota");
         return;
       }
     }
@@ -584,6 +606,34 @@
         irParaHash();
       } else {
         navegar(alvoUrl);
+      }
+      return;
+    }
+
+    // Link que pertence a uma atividade (ex.: "Revisar só esta nota" -> aba Cards):
+    // usa a aba daquela atividade, se houver, ou abre uma nova
+    var la = evt.target.closest("a[data-abrir-atividade]");
+    if (la) {
+      evt.preventDefault();
+      evt.stopPropagation();
+      var dest = la.getAttribute("href");
+      var modoLa = la.dataset.abrirAtividade;
+      var abaLa = null;
+      abas.lista.forEach(function (a) {
+        if (atividadeDe(a.modo) === modoLa && (!abaLa || (a.uso || 0) > (abaLa.uso || 0))) abaLa = a;
+      });
+      if (!abaLa) { abrirEmAba(dest, (ATIVIDADES[modoLa] || {}).titulo || dest, modoLa); return; }
+      if (abaLa.id !== abas.ativa) {
+        guardarAtual();
+        abas.ativa = abaLa.id;
+        abaLa.uso = Date.now();
+        abaLa.url = dest;
+        abaLa.scroll = 0;
+        salvarAbas();
+        renderAbas();
+        carregarAba(abaLa);
+      } else {
+        navegar(dest);
       }
       return;
     }
@@ -611,20 +661,20 @@
     if (atv) {
       evt.preventDefault();
       var alvo = atv.dataset.atividade;
-      var modo = modoAtual() === "grafo" ? "grafo" : "nota";
+      var modo = atividadeDe(modoAtual());
       if (alvo === modo) {
         if (MOBILE.matches) toggleGaveta("esq"); else toggleRecolher("esq");
         return;
       }
       var candidata = null;
       abas.lista.forEach(function (a) {
-        var ok = alvo === "grafo" ? a.modo === "grafo" : a.modo !== "grafo";
-        if (ok && (!candidata || (a.uso || 0) > (candidata.uso || 0))) candidata = a;
+        if (atividadeDe(a.modo) === alvo && (!candidata || (a.uso || 0) > (candidata.uso || 0))) candidata = a;
       });
       if (candidata) { ativarAba(candidata.id); return; }
+      var nova = ATIVIDADES[alvo] || ATIVIDADES.nota;
       guardarAtual();
-      if (alvo === "grafo") { abrirNovaAba("/grafo", "Grafo", "grafo"); navegar("/grafo"); }
-      else { abrirNovaAba("/", "Início", "inicio"); navegar("/"); }
+      abrirNovaAba(nova.url, nova.titulo, nova.modo);
+      navegar(nova.url);
       return;
     }
     var gav = evt.target.closest("[data-gaveta]");
@@ -649,7 +699,9 @@
   }, true);
 
   document.addEventListener("submit", function (evt) {
-    if (evt.target.id === "explorador-busca") evt.preventDefault();
+    // formulários tratados pelo htmx: o envio nativo (Enter) sairia da página única
+    var id = evt.target.id;
+    if (id === "explorador-busca" || id === "cards-busca" || id === "cards-filtros") evt.preventDefault();
   });
 
   document.addEventListener("keydown", function (evt) {
@@ -663,6 +715,19 @@
     var i = path.indexOf("#");
     pendingHash = i === -1 ? hashManual : path.slice(i);
     hashManual = "";
+  });
+
+  // GETs sem parâmetros vazios (ex.: "?q=&estado=" herdado de hx-include): URLs limpas
+  document.addEventListener("htmx:configRequest", function (evt) {
+    var fd = evt.detail.formData;
+    if (evt.detail.verb !== "get" || !fd || !fd.forEach) return;
+    var vazios = [];
+    fd.forEach(function (v, k) { if (v === "" && vazios.indexOf(k) === -1) vazios.push(k); });
+    vazios.forEach(function (k) {
+      var resto = fd.getAll(k).filter(function (v) { return v !== ""; });
+      fd.delete(k);
+      resto.forEach(function (v) { fd.append(k, v); });
+    });
   });
 
   document.addEventListener("htmx:beforeSwap", function (evt) {

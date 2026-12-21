@@ -32,22 +32,14 @@
       </ul>
       <a class="pequeno" href="/nova?pai={{ nota.slug|q }}">+ Nova nota filha</a>
     </section>
-    {% if cartoes %}
+    {% if n_cartoes %}
     <section class="rodape-cartoes">
-      <h2>Flashcards <span class="sutil">({{ cartoes|length }})</span></h2>
-      <ul class="lista-cartoes">
-        {% for c in cartoes %}
-        <li>
-          <details>
-            <summary class="markdown">{{ c.front|safe }}</summary>
-            <div class="markdown verso">{{ c.back|safe }}</div>
-          </details>
-          <span class="sutil pequeno">
-            {% if c.state %}próxima: {{ c.state.fsrs.due.astimezone().strftime('%d/%m %H:%M') }} · {{ c.state.reps }} revisões{% else %}novo{% endif %}
-          </span>
-        </li>
-        {% endfor %}
-      </ul>
+      <h2>Flashcards <span class="sutil">({{ n_cartoes }})</span></h2>
+      <p class="links-cartoes">
+        <a data-abrir-atividade="cards" href="/cards/todos?nota={{ nota.slug|q }}">Ver os cards desta nota</a>
+        <span class="sutil">·</span>
+        <a data-abrir-atividade="cards" href="/cards?nota={{ nota.slug|q }}">Revisar só esta nota</a>
+      </p>
     </section>
     {% endif %}
   </footer>

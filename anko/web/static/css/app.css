@@ -399,3 +399,56 @@ body.arrastando-aba, body.arrastando-aba * { cursor: grabbing !important; user-s
 .rolagem-y:hover, .rolagem-y.arrastando { transform: scaleX(1.6); }
 .rolagem-x:hover, .rolagem-x.arrastando { transform: scaleY(1.5); }
 body.arrastando-rolagem { user-select: none; }
+
+/* ---------------------------------------------------------------------- */
+/* Aba Cards                                                              */
+/* ---------------------------------------------------------------------- */
+.segmentos { display: inline-flex; flex-shrink: 0; border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; }
+.segmentos a { padding: .2rem .7rem; font-size: .82rem; color: var(--sutil); white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; }
+.segmentos a + a { border-left: 1px solid var(--linha); }
+.segmentos a:hover { color: var(--texto); background: var(--ativo); text-decoration: none; }
+.segmentos a.ativo { color: var(--texto); background: color-mix(in srgb, var(--destaque) 16%, transparent); font-weight: 600; }
+.segmentos .contagem { font-size: .72rem; font-variant-numeric: tabular-nums; padding: 0 .4rem; border-radius: 999px; background: color-mix(in srgb, var(--texto) 10%, transparent); }
+.tela-revisao { max-width: 760px; }
+.estado { display: inline-block; font-size: .72rem; font-weight: 600; padding: .05rem .5rem; border-radius: 999px; color: var(--texto); white-space: nowrap; }
+.estado-novo { background: color-mix(in srgb, var(--destaque) 18%, transparent); }
+.estado-aprendendo { background: color-mix(in srgb, #f59f00 24%, transparent); }
+.estado-revisao { background: color-mix(in srgb, var(--ok, #2f9e44) 20%, transparent); }
+.estado-pendente { background: color-mix(in srgb, var(--erro, #e03131) 20%, transparent); }
+.cards-pagina { max-width: 900px; }
+.cards-busca { display: flex; gap: .5rem; margin-bottom: .6rem; position: sticky; top: 42px; z-index: 4; padding: .5rem 0; background: var(--fundo); }
+.cards-busca input[type="search"] { flex: 1; min-width: 0; }
+.cards-total { margin: 0 0 .4rem; }
+.cards-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.card-item { border: 1px solid var(--linha); border-radius: 10px; background: var(--superficie); }
+.card-item[open] { box-shadow: var(--sombra); }
+.card-item summary { list-style: none; cursor: pointer; padding: .6rem .8rem; display: grid; gap: .3rem; }
+.card-item summary::-webkit-details-marker { display: none; }
+.card-frente > :first-child { margin-top: 0; }
+.card-frente > :last-child { margin-bottom: 0; }
+.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; font-size: .8rem; color: var(--sutil); }
+.card-nota { font-weight: 600; }
+.card-verso { padding: .6rem .8rem .8rem; border-top: 1px dashed var(--linha); }
+.card-verso > :first-child { margin-top: 0; }
+.card-verso > :last-child { margin-bottom: 0; }
+.painel-secao { padding: 0 .8rem .9rem; }
+.painel-secao + .painel-secao, .painel-secao + form.painel-secao { border-top: 1px solid var(--linha); }
+.painel-secao h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--sutil); margin: .8rem 0 .45rem; }
+.metricas-cards { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin: 0; }
+.metricas-cards div { border: 1px solid var(--linha); border-radius: 8px; padding: .35rem .55rem; }
+.metricas-cards dt { font-size: .72rem; color: var(--sutil); }
+.metricas-cards dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.previsao { list-style: none; margin: 0; padding: 0; font-size: .85rem; }
+.previsao li { display: flex; justify-content: space-between; padding: .12rem 0; font-variant-numeric: tabular-nums; }
+.lista-tags { list-style: none; margin: 0 0 .5rem; padding: 0; font-size: .84rem; }
+.lista-tags label {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .45rem;
+  padding: .18rem .35rem; border-radius: 6px; cursor: pointer;
+}
+.lista-tags label:hover { background: var(--ativo); }
+.lista-tags input { margin: 0; }
+.lista-tags span { overflow-wrap: anywhere; }
+.lista-tags small { color: var(--sutil); font-variant-numeric: tabular-nums; }
+.lista-tags label:has(input:checked) { background: color-mix(in srgb, var(--destaque) 14%, transparent); font-weight: 600; }
+.filtro-nota { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin: 0; font-size: .88rem; }
+.links-cartoes { margin: 0; }

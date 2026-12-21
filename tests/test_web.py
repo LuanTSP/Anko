@@ -86,16 +86,58 @@ def test_tag_rename_via_web(client, settings):
 
 def test_review_flow(client, settings):
     login(client)
-    page = client.get("/revisar").text
+    page = client.get("/cards").text
     card = re.search(r'name="card_id" value="(\w+)"', page).group(1)
-    r = client.post("/revisar/responder", data={"card_id": card, "rating": "3", "tags": "", "ms": "1500"},
+    r = client.post("/cards/responder", data={"card_id": card, "rating": "3", "tags": "", "ms": "1500"},
                     headers={"HX-Request": "true"})
     assert r.status_code == 200 and 'id="carta"' in r.text and "<header" not in r.text
+    assert 'id="cards-resumo" class="painel-secao cards-resumo" hx-swap-oob="true"' in r.text
+    assert 'id="cards-previsao"' in r.text
     log = (settings.vault / ".anko" / "reviews" / "teste.jsonl").read_text()
     assert card in log and '"ms": 1500' in log
     # cartão inexistente não é gravado
-    client.post("/revisar/responder", data={"card_id": "nao-existe", "rating": "3"})
+    client.post("/cards/responder", data={"card_id": "nao-existe", "rating": "3"})
     assert "nao-existe" not in (settings.vault / ".anko" / "reviews" / "teste.jsonl").read_text()
+
+
+def test_cards_tab(client):
+    login(client)
+    r = client.get("/cards")
+    assert r.status_code == 200
+    assert 'data-atividade="cards"' in r.text and 'data-modo="cards"' in r.text
+    assert 'id="cards-resumo"' in r.text and 'id="cards-previsao"' in r.text and 'id="cards-filtros"' in r.text
+    assert 'class="ativo" aria-current="page">Revisar' in r.text
+    # a página antiga redireciona, mantendo os filtros
+    old = client.get("/revisar?tag=mat", follow_redirects=False)
+    assert old.status_code == 303 and old.headers["location"] == "/cards?tag=mat"
+    # filtro por nota (slug ou caminho) mostra só os cards dela
+    so = client.get("/cards/todos?nota=Cálculo").text
+    assert "2 card(s)" in so and "derivada" in so and "Fourier" not in so.split('id="cards-lista"')[1].split("</div>")[0]
+    assert "Remover filtro de nota" in so
+    assert "2 card(s)" in client.get("/cards/todos?nota=notas/Cálculo.md").text
+    todos = client.get("/cards/todos")
+    assert "3 card(s)" in todos.text and 'class="ativo" aria-current="page">Todos os cards' in todos.text
+    assert "Novos (3)" in todos.text
+    assert "1 card(s)" in client.get("/cards/todos?tag=sinais").text
+
+
+def test_cards_list_partial(client):
+    login(client)
+    r = client.get("/cards/todos?q=frequências", headers={"HX-Request": "true", "HX-Target": "cards-lista"})
+    assert "1 card(s)" in r.text and 'id="explorador"' not in r.text and 'id="cards-resumo"' not in r.text
+    assert 'id="cards-estado" name="estado" aria-label="Estado" hx-swap-oob="true"' in r.text
+    assert "Todos (1)" in r.text
+    # dentro do centro (troca de aba/visão) vem o centro + painel direito
+    c = client.get("/cards/todos", headers={"HX-Request": "true", "HX-Target": "centro"})
+    assert 'id="cards-busca"' in c.text and 'hx-swap-oob="true"' in c.text and 'id="explorador"' not in c.text
+
+
+def test_note_and_home_link_to_cards_tab(client):
+    login(client)
+    nota = client.get("/nota/Cálculo").text
+    assert 'data-abrir-atividade="cards" href="/cards/todos?nota=C%C3%A1lculo"' in nota
+    assert 'href="/cards?nota=C%C3%A1lculo"' in nota and "lista-cartoes" not in nota
+    assert 'data-abrir-atividade="cards" href="/cards"' in client.get("/").text
 
 
 def test_local_mode_requires_loopback(settings):
