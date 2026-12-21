@@ -9,3 +9,6 @@ tests
 *.pyc
 .venv
 .pytest_cache
+dev
+scripts
+node_modules
