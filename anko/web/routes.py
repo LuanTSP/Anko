@@ -9,6 +9,7 @@ Revisão, tags e a busca antiga continuam com o layout de página separada.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from datetime import datetime
@@ -35,6 +36,29 @@ templates.env.filters["note_url"] = note_url
 templates.env.filters["q"] = lambda s: quote(str(s), safe="")
 templates.env.filters["dt"] = lambda ts: datetime.fromtimestamp(ts).astimezone().strftime("%d/%m/%Y %H:%M")
 templates.env.filters["slug"] = lambda path: PurePosixPath(path).stem
+
+STATIC_DIR = Path(__file__).parent / "static"
+_asset_hashes: dict[tuple[str, int, int], str] = {}
+
+
+def asset(path: str) -> str:
+    """URL de um arquivo estático com a versão do conteúdo (?v=hash).
+
+    Muda a cada deploy que altera o arquivo, então o navegador nunca mistura
+    HTML novo com CSS/JS antigos do cache.
+    """
+    f = STATIC_DIR / path
+    try:
+        st = f.stat()
+    except OSError:
+        return f"/static/{path}"
+    key = (path, st.st_mtime_ns, st.st_size)
+    if key not in _asset_hashes:
+        _asset_hashes[key] = hashlib.sha256(f.read_bytes()).hexdigest()[:12]
+    return f"/static/{path}?v={_asset_hashes[key]}"
+
+
+templates.env.globals["asset"] = asset
 
 
 def S(request: Request):
