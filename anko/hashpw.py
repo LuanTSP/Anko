@@ -10,7 +10,7 @@ from __future__ import annotations
 import getpass
 import sys
 
-from .auth import hash_password, password_file
+from .auth.servico import hash_password, password_file
 from .config import Settings
 
 

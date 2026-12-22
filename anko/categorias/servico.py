@@ -25,8 +25,8 @@ from functools import lru_cache
 
 from rapidfuzz import fuzz
 
-from .core.parser import normalize_tag
-from .core.vault import NOTES_DIR
+from ..core.parser import normalize_tag
+from ..core.vault import NOTES_DIR
 
 
 def categoria_de(path: str) -> str | None:

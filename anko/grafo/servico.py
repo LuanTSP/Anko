@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .categorias import categoria_de, em_todas, tem_tag
-from .core.index import Index
+from ..categorias.servico import categoria_de, em_todas, tem_tag
+from ..core.index import Index
 
 
 @dataclass

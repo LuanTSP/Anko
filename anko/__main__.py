@@ -16,7 +16,7 @@ def main() -> None:
         # recarrega sozinho pelo /dev/versao)
         dev = {"reload": True, "reload_dirs": [str(Path(__file__).parent)]}
     uvicorn.run(
-        "anko.main:create_app",
+        "anko.app:create_app",
         factory=True,
         host=settings.host,
         port=settings.port,

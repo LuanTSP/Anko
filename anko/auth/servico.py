@@ -11,7 +11,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-from .config import Settings
+from ..config import Settings
 
 COOKIE = "anko_session"
 SESSION_MAX_AGE = 30 * 24 * 3600

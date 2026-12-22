@@ -3,7 +3,7 @@ from datetime import datetime
 import pytest
 
 from anko.core.vault import VaultError
-from anko.tags import TagError, delete_tag, rename_tag
+from anko.tags.servico import TagError, delete_tag, rename_tag
 
 
 def test_rename_tag_frontmatter_inline_and_children(index, vault):

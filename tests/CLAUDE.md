@@ -6,7 +6,9 @@
 - `test_web.py` usa `TestClient(create_app(settings))` com login (`senha-de-teste`).
   Para simular o htmx: `headers={"HX-Request": "true", "HX-Target": "centro"}` (ou o alvo
   parcial, ex.: `cards-lista`).
-- Datas nos testes de cards são fixas (`T0`); passe `now=` às funções de `cards.py`.
+- Datas nos testes de cards são fixas (`T0`); passe `now=` às funções de `cards/servico.py`.
+- Regra nova se testa no serviço da fatia (`anko/<feature>/servico.py`), sem HTTP, como em
+  `test_servicos.py`; o `test_web.py` cobre só o que a rota acrescenta.
 
 ## O que há no vault de exemplo (`fixtures/vault`)
 - 7 notas: Álgebra Linear, Cálculo, Farinha, Isolada, Matemática, Receitas,

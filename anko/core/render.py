@@ -15,7 +15,7 @@ from mdit_py_plugins.dollarmath import dollarmath_plugin
 from mdit_py_plugins.footnote import footnote_plugin
 from mdit_py_plugins.tasklists import tasklists_plugin
 
-from .core.parser import TAG_RE, is_attachment, link_target
+from .parser import TAG_RE, is_attachment, link_target
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp", ".avif"}
 SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.\-]*:", re.I)

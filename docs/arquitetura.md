@@ -13,7 +13,7 @@ autorização do usuário.
 | Fase | O quê | Estado |
 |---|---|---|
 | 0 | ruff, `scripts/check.sh` e este documento | feita |
-| 1 | backend em fatias por feature, **sem mudar comportamento** | a fazer |
+| 1 | backend em fatias por feature, **sem mudar comportamento** | feita |
 | 2 | API JSON (`/api/*`, Pydantic), SSE `/api/eventos`, tipos gerados para o cliente | a fazer |
 | 3 | cliente React + TypeScript + Vite com **paridade** total, em `/` (antigo em `/legado`) | a fazer |
 | 4 | remover Jinja, htmx, `static/js` e `vendor/` antigos | a fazer |
@@ -35,8 +35,9 @@ Ao terminar uma fase, atualize a tabela no mesmo commit.
    - `api.py` só cuida de HTTP; `servico.py` não sabe nada de HTTP e é testado direto.
    - No cliente, componentes não fazem `fetch`: usam hooks da feature, que usam o cliente
      tipado.
-4. **Arquivos pequenos** (até ~300 linhas). Cada feature tem um `CLAUDE.md` curto: o que é,
-   arquivos e regras.
+4. **Arquivos pequenos** (até ~300 linhas). Cada feature ganha um `CLAUDE.md` curto (o que é,
+   arquivos, regras) quando passar a ter API e esquemas (fase 2); até lá, a docstring do
+   `servico.py` e a tabela de `anko/CLAUDE.md` bastam.
 5. **Uma fonte da verdade por regra.**
    - Markdown, wikilinks, cards e tags ficam só no Python (`anko/core/parser.py`,
      `anko/render.py`).
