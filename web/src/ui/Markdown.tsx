@@ -5,7 +5,7 @@ import "./markdown.css";
 import katex from "katex";
 import { useLayoutEffect, useRef } from "react";
 
-export function renderizarMatematica(raiz: HTMLElement): void {
+function renderizarMatematica(raiz: HTMLElement): void {
   raiz.querySelectorAll<HTMLElement>(".math.inline, .math.block").forEach((el) => {
     if (el.dataset.katex) return;
     el.dataset.katex = "1";

@@ -17,7 +17,7 @@ interface EstadoMenu {
 const useMenuStore = create<EstadoMenu>(() => ({ aberto: null }));
 
 export const abrirMenu = (x: number, y: number, itens: (ItemMenu | null)[]) => useMenuStore.setState({ aberto: { x, y, itens } });
-export const fecharMenu = () => {
+const fecharMenu = () => {
   if (useMenuStore.getState().aberto) useMenuStore.setState({ aberto: null });
 };
 

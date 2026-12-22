@@ -25,7 +25,7 @@ export function novaPasta(cat: string): void {
   });
 }
 
-export function renomearPasta(cat: string): void {
+function renomearPasta(cat: string): void {
   abrirDialogo({
     titulo: "Renomear pasta",
     valor: nomeDe(cat),
@@ -58,7 +58,7 @@ export function apagar(origem: string, rotulo: string, nNotas: number | null): v
   });
 }
 
-export function renomearNota(path: string, slug: string): void {
+function renomearNota(path: string, slug: string): void {
   abrirDialogo({
     titulo: "Renomear nota",
     valor: slug,

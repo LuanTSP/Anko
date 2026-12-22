@@ -33,7 +33,7 @@ const centro = () => document.getElementById("centro");
 export const urlAtual = () => window.location.pathname + window.location.search + window.location.hash;
 export const urlNota = (slug: string) => "/nota/" + encodeURIComponent(slug);
 
-export function tituloPadrao(pathname: string): string {
+function tituloPadrao(pathname: string): string {
   const m = modoDe(pathname);
   if (m === "nota") return decodeURIComponent(pathname.slice(6));
   return { inicio: "Início", grafo: "Grafo", cards: "Cards", nova: "Nova nota", tags: "Tags" }[m];
