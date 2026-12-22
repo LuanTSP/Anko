@@ -1,14 +1,18 @@
 # Anko
 
 Cliente web (FastAPI + Jinja2 + htmx) para aquisição e fixação de conhecimento sobre um
-vault de notas markdown (Obsidian): explorador, notas renderizadas, grafo de links,
+vault de notas markdown: explorador, notas renderizadas, grafo de links,
 flashcards com FSRS. Interface e código em **português (pt-BR)**: nomes, comentários,
 mensagens e commits.
 
 ## Decisões de escopo (não reabrir sem o usuário pedir)
-- **Escrever é no Obsidian.** O app não tem editor de notas; só cria nota pelo template
-  e faz edições pontuais: renomear/apagar tag e organizar pelo explorador (pastas =
-  categorias, mover, renomear nota com seus links, lixeira). O vault markdown é a fonte da verdade.
+- **Sem Obsidian.** Nada no app depende dele (nem botões, nem links `obsidian://`, nem
+  configuração). Um editor de notas no próprio app vai existir, mas **só quando o usuário
+  pedir**; por enquanto o app cria nota pelo template e faz edições pontuais: renomear/apagar
+  tag e organizar pelo explorador (pastas = categorias, mover, renomear nota com seus links,
+  lixeira). O vault markdown é a fonte da verdade.
+- **Sem hierarquia entre notas.** `[[X]]` é um link simples: o grafo não tem direção, não há
+  nota pai/filha, raízes nem folhas, e a nota não tem rodapé (nem links, nem atalhos de cards).
 - Sem site público e sem CLI por enquanto: toda a gestão é pelo cliente web.
 - Deploy híbrido: Docker no servidor (com login) e, opcionalmente, instância local no PC
   (sem login, só 127.0.0.1). Sincronização do vault pelo Syncthing.

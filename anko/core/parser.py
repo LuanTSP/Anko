@@ -1,8 +1,8 @@
 """Leitura de uma nota markdown: frontmatter, links, tags inline e flashcards.
 
-Regras (compatíveis com o Obsidian):
+Regras:
 - Link: ``[[alvo]]``, ``[[alvo|texto]]``, ``[[alvo#seção]]``. Se a nota A contém
-  ``[[B]]``, existe a aresta A -> B (pai -> filho).
+  ``[[B]]``, A e B estão ligadas (sem hierarquia: o grafo não tem direção).
 - Embed: ``![[imagem.png]]`` é um anexo; ``![[nota]]`` conta como link.
 - Tag inline: ``#tag`` ou ``#area/subarea`` (não pode ser só números).
 - Flashcard de uma linha: ``frente :: verso`` (espaço dos dois lados de ``::``).

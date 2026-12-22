@@ -133,7 +133,7 @@
     abrirDialogo({
       titulo: "Apagar “" + rotulo + "”?",
       texto: (pasta ? "A pasta" + (nNotas ? " e as " + nNotas + " nota(s) dentro dela vão" : " vai")
-        : "A nota vai") + " para a lixeira do vault (.trash), de onde dá para recuperar pelo Obsidian.",
+        : "A nota vai") + " para a lixeira do vault (.trash), de onde dá para recuperar.",
       semCampo: true, perigo: true, ok: "Mover para a lixeira",
       acao: function () {
         return postar("/org/apagar", { origem: origem }).then(function (r) {
@@ -171,12 +171,6 @@
 
   function urlNota(slug) { return "/nota/" + encodeURIComponent(slug); }
 
-  function obsidianUrl(path) {
-    var arv = document.getElementById("arvore");
-    var vault = (arv && arv.dataset.obsidianVault) || "";
-    return "obsidian://open?vault=" + encodeURIComponent(vault) + "&file=" + encodeURIComponent(path.replace(/\.md$/i, ""));
-  }
-
   function abrirAba(url, titulo, modo) {
     if (window.AnkoAbas) window.AnkoAbas.abrir(url, titulo, modo);
     else window.location.href = url;
@@ -207,9 +201,7 @@
         if (window.AnkoAbas && window.AnkoAbas.nova) window.AnkoAbas.nova(urlNota(slug), slug, "nota");
         else abrirAba(urlNota(slug), slug, "nota");
       }],
-      ["externo", "Abrir no Obsidian", function () { window.location.href = obsidianUrl(path); }],
       null,
-      ["nota-nova", "Nova nota filha", function () { abrirAba("/nova?pai=" + encodeURIComponent(slug), "Nova nota", "nova"); }],
       ["renomear", "Renomear…", function () { renomearNota(path, slug); }],
       null,
       ["lixeira", "Apagar…", function () { apagar(path, slug, null); }, true],

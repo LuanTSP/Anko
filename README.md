@@ -2,10 +2,9 @@
 
 Aquisição e fixação de conhecimento sobre um vault de notas markdown.
 
-- **Escreva no Obsidian** (ou em qualquer editor de markdown).
-- **Faça a gestão no cliente web do Anko:** estatísticas da teia, grafo interativo, busca, tags em massa, criação de notas pelo template e revisão de flashcards com FSRS.
+- **Tudo no cliente web do Anko:** explorador com pastas (categorias), notas renderizadas, grafo interativo, busca, tags em massa, criação de notas pelo template e revisão de flashcards com FSRS. Um editor de notas no próprio app está planejado; até lá, os arquivos `.md` podem ser editados com qualquer editor de texto.
 
-O vault (markdown puro) é a única fonte da verdade, e o Syncthing o sincroniza entre servidor, PC e celular. O Anko só lê o vault e mantém um índice SQLite descartável. As únicas escritas que ele faz no vault são criar nota, renomear ou apagar tag e registrar revisões.
+O vault (markdown puro) é a única fonte da verdade, e o Syncthing o sincroniza entre servidor, PC e celular. O Anko só lê o vault e mantém um índice SQLite descartável. As únicas escritas que ele faz no vault são criar nota, renomear ou apagar tag, organizar pastas e notas pelo explorador e registrar revisões.
 
 ```
 Ubuntu Server (docker compose)                      PC (opcional, offline)
@@ -38,7 +37,7 @@ Para aceitar conexões só pelo Tailscale, defina `ANKO_BIND` e `SYNCTHING_GUI_B
 
 1. Na GUI do Syncthing do servidor, adicione a pasta `/var/syncthing/vault`. Ela é a mesma `./vault` que o Anko usa.
 2. Instale o Syncthing no PC e no celular (no Android, use o app Syncthing-Fork) e conecte os dispositivos pelo ID.
-3. Compartilhe a pasta e aponte o Obsidian de cada dispositivo para ela.
+3. Compartilhe a pasta com os dispositivos.
 
 O Anko percebe as mudanças em segundos (watchdog). Ele também faz uma varredura completa a cada 5 minutos, por segurança.
 
@@ -72,7 +71,7 @@ vault/
 
 | O quê | Sintaxe |
 |---|---|
-| Link (pai → filho) | `[[Nota]]`, `[[Nota\|texto]]`, `[[Nota#seção]]`. Se a nota A contém `[[B]]`, A é pai de B |
+| Link | `[[Nota]]`, `[[Nota\|texto]]`, `[[Nota#seção]]`. Liga as duas notas no grafo (sem hierarquia) |
 | Imagem | `![[figura.png]]`, `![[figura.png\|300]]` |
 | Tags | `tags: [a, b]` no frontmatter ou `#tag` / `#area/subarea` no texto |
 | Flashcard de uma linha | `Pergunta :: Resposta` (com espaço dos dois lados de `::`) |
@@ -92,7 +91,6 @@ Tudo dentro de blocos de código é ignorado. Cada cartão herda as tags da nota
 | `ANKO_AUTH` | `true` | `false` só é aceito com `ANKO_HOST=127.0.0.1` |
 | `ANKO_PASSWORD_HASH` | — | alternativa ao arquivo `data/password.hash` |
 | `ANKO_COOKIE_SECURE` | `false` | `true` se o acesso for por HTTPS |
-| `ANKO_OBSIDIAN_VAULT` | `vault` | nome do vault no Obsidian (botão "Abrir no Obsidian") |
 | `ANKO_NEW_CARDS_PER_DAY` | `20` | limite diário de cartões novos |
 | `ANKO_RESCAN_SECONDS` | `300` | intervalo da varredura completa de segurança |
 

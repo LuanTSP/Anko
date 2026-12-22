@@ -35,15 +35,13 @@ const id2 = await ev(`document.querySelector('#carta input[name=card_id]')?.valu
 check("responder traz outro card e atualiza o resumo", id1 && id1 !== id2 && (await feitas()) === f0 + 1, `${id1} -> ${id2}`);
 await foto("smoke-cards");
 
-// cards: todos, busca e filtro por nota a partir do rodapé
+// cards: todos e busca; a nota não tem rodapé
 await ev(`document.querySelector('.segmentos a[href^="/cards/todos"]').click()`); await sleep(1200);
 check("todos os cards", (await ev(`document.querySelector('.cards-total').textContent`)) === "3 card(s)");
 await ev(`(() => { const i = document.getElementById('cards-q'); i.value = 'derivada'; i.dispatchEvent(new Event('input', {bubbles: true})); })()`); await sleep(900);
 check("busca na lista", (await ev(`document.querySelector('.cards-total').textContent`)) === "1 card(s)");
 await ev(`[...document.querySelectorAll('#abas .aba')].find(a => a.textContent.includes('Cálculo')).click()`); await sleep(1000);
-await ev(`document.querySelector('.rodape-cartoes a[href^="/cards/todos"]').click()`); await sleep(1200);
-s = await abas();
-check("rodapé da nota usa a aba Cards, filtrada", s.ativa === "Cards" && s.url.includes("nota=") && (await ev(`document.querySelector('.cards-total').textContent`)) === "2 card(s)", JSON.stringify(s));
+check("nota sem rodapé, sem pai/filho e sem Obsidian", await ev(`!document.querySelector('#centro .nota-rodape') && !/obsidian/i.test(document.getElementById('centro').innerHTML)`));
 
 // rolagem flutuante e painéis
 check("explorador: só a árvore rola", await ev(`getComputedStyle(document.getElementById('explorador')).overflowY === 'hidden' && getComputedStyle(document.getElementById('arvore')).overflowY === 'auto'`));
@@ -58,5 +56,5 @@ await ev(`document.querySelector('.divisoria[data-lado=esq]').dispatchEvent(new 
 
 // persistência
 await send("Page.reload"); await sleep(1500);
-s = await abas(); check("recarregar mantém as abas", s.t.length === 4 && s.ativa === "Cards", JSON.stringify(s));
+s = await abas(); check("recarregar mantém as abas", s.t.length === 4 && s.ativa === "Cálculo", JSON.stringify(s));
 fim();

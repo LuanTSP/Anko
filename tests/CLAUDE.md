@@ -10,7 +10,7 @@
 
 ## O que há no vault de exemplo (`fixtures/vault`)
 - 7 notas: Álgebra Linear, Cálculo, Farinha, Isolada, Matemática, Receitas,
-  Transformada de Fourier. `api/grafo` → 7 nós e 5 links; `Cálculo` tem `[[Limites]]` quebrado.
+  Transformada de Fourier. `api/grafo` → 7 nós e 4 links (sem direção); `Cálculo` tem `[[Limites]]` quebrado.
 - 3 cards: 2 em Cálculo (`O que é uma derivada? :: ...` e um multilinha com `?`) e 1 em
   Transformada de Fourier (tag `sinais`). O `x :: y` dentro de bloco de código não conta.
 - Tags com hierarquia (`mat`, `mat/calculo`), um comentário no YAML de Cálculo (deve ser

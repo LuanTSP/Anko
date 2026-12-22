@@ -1,7 +1,7 @@
 [project]
 name = "anko"
 version = "0.1.0"
-description = "Aquisição e fixação de conhecimento sobre um vault markdown (Obsidian), via cliente web."
+description = "Aquisição e fixação de conhecimento sobre um vault de notas markdown, via cliente web."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

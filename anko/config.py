@@ -26,7 +26,6 @@ class Settings:
     password_hash: str = ""
     secret_key: str = ""
     cookie_secure: bool = False
-    obsidian_vault: str = "vault"
     new_cards_per_day: int = 20
     rescan_seconds: int = 300
     watch: bool = True
@@ -46,7 +45,6 @@ class Settings:
             password_hash=g("PASSWORD_HASH"),
             secret_key=g("SECRET_KEY"),
             cookie_secure=_bool(g("COOKIE_SECURE"), False),
-            obsidian_vault=g("OBSIDIAN_VAULT", "vault") or "vault",
             new_cards_per_day=int(g("NEW_CARDS_PER_DAY", "20") or 20),
             rescan_seconds=int(g("RESCAN_SECONDS", "300") or 300),
             watch=_bool(g("WATCH"), True),
