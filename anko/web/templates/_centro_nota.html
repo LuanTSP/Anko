@@ -1,7 +1,7 @@
 <div class="centro-conteudo" data-modo="nota" data-path="{{ nota.path }}">
   {% set partes = nota.path.split('/') %}
   {% set trilha %}{% for p in partes[:-1] %}<span>{{ p }}</span><span class="sep">›</span>{% endfor %}<strong>{{ partes[-1] }}</strong>{% endset %}
-  {% set acoes %}<a class="botao fantasma pequeno" hx-boost="false" href="{{ obsidian_url }}">Abrir no Obsidian</a>{% endset %}
+  {% set acoes %}<a class="botao fantasma" hx-boost="false" href="{{ obsidian_url }}" title="Abrir no Obsidian">{{ icone("externo") }}<span>Abrir no Obsidian</span></a>{% endset %}
   {% include "_centro_topo.html" %}
 
   <article class="nota">

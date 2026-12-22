@@ -16,8 +16,8 @@
     <section class="cartao">
       <h2>Revisão de hoje</h2>
       {% if queue.due or queue.new %}
-        <p class="grande"><strong>{{ queue.due }}</strong> para revisar · <strong>{{ queue.new }}</strong> novos</p>
-        <a class="botao primario" data-abrir-atividade="cards" href="/cards">Começar revisão</a>
+        <p class="grande"><strong class="atencao">{{ queue.due }}</strong> para revisar · <strong>{{ queue.new }}</strong> novos</p>
+        <a class="botao primario pilula" data-abrir-atividade="cards" href="/cards">Começar revisão</a>
       {% elif queue.total_cards %}
         <p>Tudo em dia. 🎉{% if queue.learning_ahead %} ({{ queue.learning_ahead }} em aprendizado nos próximos minutos){% endif %}</p>
       {% else %}
@@ -92,7 +92,7 @@
 
   <form method="post" action="/reindexar" class="rodape-acoes" hx-boost="false">
     <span class="sutil">Dispositivo: {{ device }}</span>
-    <button class="botao fantasma">Reindexar agora</button>
+    <button class="botao">{{ icone("atualizar") }}<span>Reindexar agora</span></button>
   </form>
   </div>
 </div>

@@ -7,6 +7,7 @@
   <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
   <title>{{ titulo_pagina }} · Anko</title>
   <link rel="stylesheet" href="{{ asset('vendor/katex/katex.min.css') }}">
+  <link rel="preload" href="{{ asset('fonts/InterVariable.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ asset('css/app.css') }}">
   <script src="{{ asset('vendor/htmx.min.js') }}" defer></script>
   <script src="{{ asset('vendor/katex/katex.min.js') }}" defer></script>
@@ -18,34 +19,36 @@
   {% if dev %}<script src="{{ asset('js/dev.js') }}" defer></script>{% endif %}
 </head>
 <body class="shell-body">
+{% include "_icones.html" %}
 <div class="shell" id="shell">
-  <nav class="atividades" aria-label="Atividades">
+  <nav class="atividades barra vertical" aria-label="Atividades">
     <a class="logo-mini" href="/" title="Início" hx-boost="true" hx-target="#centro">A</a>
     <button type="button" class="atividade" data-atividade="nota" title="Notas (explorador)" aria-label="Notas">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2v6h6M9 13h8M9 17h8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      {{ icone("nota") }}
     </button>
     <button type="button" class="atividade" data-atividade="grafo" title="Grafo" aria-label="Grafo">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.3 7.2l7.4.6M7 8.3l1.4 7.3M16.2 9.9l-5.5 6.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      {{ icone("grafo") }}
     </button>
     <button type="button" class="atividade" data-atividade="cards" title="Cards (revisão e flashcards)" aria-label="Cards">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 7V5.2A2.2 2.2 0 0 1 9.7 3H19a2 2 0 0 1 2 2v11.3a2.2 2.2 0 0 1-2.2 2.2H16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 12.5h6M6.5 16h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      {{ icone("cards") }}
     </button>
     <span class="atividades-espaco"></span>
     {% if auth_enabled %}
     <form action="/sair" method="post" class="atividade-form">
       <button class="atividade" title="Sair" aria-label="Sair">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        {{ icone("sair") }}
       </button>
     </form>
     {% endif %}
   </nav>
 
   <aside class="painel painel-esq" id="explorador" aria-label="Explorador">
-    <header class="painel-cab">
-      <span>Explorador</span>
-      <a class="icone-botao" href="/nova" data-nova-aba title="Nova nota" aria-label="Nova nota" hx-boost="true" hx-target="#centro">+</a>
+    <header class="painel-cab barra">
+      <span class="barra-titulo">Explorador</span>
+      <span class="barra-espaco"></span>
+      <a class="icone-botao" href="/nova" data-nova-aba title="Nova nota" aria-label="Nova nota" hx-boost="true" hx-target="#centro">{{ icone("adicionar") }}</a>
     </header>
-    <form id="explorador-busca" class="explorador-busca" hx-get="/p/explorador" hx-target="#arvore"
+    <form id="explorador-busca" class="explorador-busca barra continua" hx-get="/p/explorador" hx-target="#arvore"
           hx-trigger="input changed delay:250ms from:#filtro, search from:#filtro">
       <input id="filtro" type="search" name="q" placeholder="Filtrar… (#tag texto)" aria-label="Filtrar notas" autocomplete="off">
       <input type="hidden" name="v" id="arvore-v" value="{{ versao }}">
@@ -59,7 +62,7 @@
   <div class="divisoria" data-lado="esq" role="separator" aria-orientation="vertical" title="Arraste para redimensionar (até a borda fecha) · duplo clique abre/fecha"></div>
 
   <div class="coluna-centro">
-    <div id="abas" class="abas" role="tablist" aria-label="Notas abertas"></div>
+    <div id="abas" class="abas barra" role="tablist" aria-label="Notas abertas"></div>
     <main id="centro" class="centro" hx-boost="true" hx-target="#centro" hx-swap="innerHTML scroll:#centro:top">
       {% include centro %}
     </main>

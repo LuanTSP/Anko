@@ -1,9 +1,10 @@
 <div class="centro-conteudo" data-modo="nota">
   {% set trilha %}<strong>Não encontrada</strong>{% endset %}
   {% include "_centro_topo.html" %}
-  <div class="centro-pagina">
+  <div class="centro-pagina status">
+    {{ icone("busca", "status-icone") }}
     <h1>Nota não encontrada</h1>
     <p>Não existe nenhuma nota chamada <strong>{{ slug }}</strong>.</p>
-    <a class="botao primario" href="/nova?titulo={{ slug|q }}">Criar “{{ slug }}”</a>
+    <a class="botao primario pilula" href="/nova?titulo={{ slug|q }}">Criar “{{ slug }}”</a>
   </div>
 </div>

@@ -33,6 +33,32 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
 - `app.js` – KaTeX após cada troca e a sessão de revisão (Espaço, teclas 1–4).
 - `dev.js` – só no modo dev: recarrega a página quando `/dev/versao` muda.
 
+## Visual (GNOME / libadwaita, destaque laranja Ubuntu)
+As regras completas estão no comentário do topo do `app.css`. Em resumo:
+- **Cores** só por tokens (`--window-bg`, `--view-bg`, `--sidebar-bg`, `--shell-bg`,
+  `--cinza-1..4` para fundos neutros, `--accent-bg #e95420`, `--accent` = laranja para
+  texto). Claro/escuro segue o sistema. Nada de hex solto fora do `:root`.
+- **Painéis flutuantes**: explorador, centro e direita têm raio `--r-painel` e um vão de
+  6px (`--vao`) sobre `--shell-bg`; as divisórias são esse vão.
+- **Raios concêntricos, só três**: `--r-painel` 15 · `--r` 9 (controles de 34px) ·
+  `--r-mini` 6 (etiquetas, contagens, botões pequenos). Encostado na borda de um contêiner
+  = raio do contêiner − distância.
+- **Barras**: toda barra usa `.barra` (padding `--barra-pad` = 6px em todos os lados, gap
+  igual, altura 46px). `.vertical` para a barra de atividades, `.continua` para uma barra
+  logo abaixo de outra sem linha, `.barra-titulo` para texto, `.barra-espaco` para empurrar.
+- **Atenção** (pendente, atrasado, link quebrado, alerta, contagem a revisar): laranja em
+  intensidades `--atencao-1..4` (classes `.atencao-1..4`, `.atencao` para texto). Links
+  comuns e etiquetas são neutros; vermelho só para erro e ação destrutiva.
+- Botões: `.botao`, `.fantasma`/`.plano`, `.primario` (laranja), `.perigo`, `.pilula`
+  (largo), `.pequeno`, `.icone-botao`, `.ligados`. Superfícies: `.cartao`, `.lista-caixa`,
+  `.status`, `.estado-*`, `.tag`, `.chip`.
+- Ícones: sprite `_icones.html` (16×16, traço 1.5, `currentColor`); `{{ icone('nome') }}`
+  nos templates, `icone(nome)` no `shell.js`.
+- Fonte: Inter variável embutida (`static/fonts`, licença OFL ao lado).
+- Grafo: ilhas na paleta GNOME validada; o resto pelos tokens `--grafo-*` e `--accent-bg`.
+- Conferir: `node scripts/e2e/fotos.mjs` (com o `dev.sh` rodando) gera prints claro/escuro,
+  desktop/celular em `dev/fotos`.
+
 ## Armadilhas já encontradas
 - Âncoras acentuadas (`#s%C3%A9rie`) quebram o `querySelector` do htmx: o shell tira a
   âncora da URL pedida e rola por conta própria (depois do `scroll:top` do htmx).

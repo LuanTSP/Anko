@@ -84,12 +84,18 @@
   // Cada aba guarda a URL do que mostra; trocar de aba busca o conteúdo de novo no
   // servidor (rápido) e devolve a posição de rolagem. Links dentro da nota navegam na
   // aba atual; o explorador e o Ctrl+clique abrem abas novas.
-  var ICONES = {
-    nota: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6z M14 2v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-    grafo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 7.2l7.4.6M7 8.3l1.4 7.3M16.2 9.9l-5.5 6.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
-    inicio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-    cards: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 7V5.2A2.2 2.2 0 0 1 9.7 3H19a2 2 0 0 1 2 2v11.3a2.2 2.2 0 0 1-2.2 2.2H16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
-  };
+  // Ícones do sprite de _icones.html (incluído no shell.html).
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function icone(nome) {
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("class", "icone");
+    svg.setAttribute("aria-hidden", "true");
+    var use = document.createElementNS(SVGNS, "use");
+    use.setAttribute("href", "#i-" + nome);
+    svg.appendChild(use);
+    return svg;
+  }
+  var ICONE_MODO = { nota: "nota", grafo: "grafo", inicio: "inicio", cards: "cards", nova: "adicionar" };
   var abas = { lista: [], ativa: null };
   // Atividades da barra lateral; tudo o que não é grafo nem cards conta como "notas".
   var ATIVIDADES = {
@@ -231,7 +237,7 @@
       el.setAttribute("aria-selected", ativa ? "true" : "false");
       var ic = document.createElement("span");
       ic.className = "aba-icone";
-      ic.innerHTML = ICONES[a.modo] || ICONES.nota;  // SVG fixo, sem dado do usuário
+      ic.appendChild(icone(ICONE_MODO[a.modo] || "nota"));
       var t = document.createElement("span");
       t.className = "aba-titulo";
       t.textContent = a.titulo;
@@ -240,7 +246,7 @@
       x.className = "aba-fechar";
       x.title = "Fechar aba";
       x.setAttribute("aria-label", "Fechar aba " + a.titulo);
-      x.textContent = "×";
+      x.appendChild(icone("fechar"));
       el.append(ic, t, x);
       bar.appendChild(el);
     });
