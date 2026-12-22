@@ -31,7 +31,8 @@ renomear-nota,mover,apagar}` (JSON `{ok, erro}` + `HX-Trigger: arvore-mudou`) ·
   rolagem), atividades, tópicos com scroll-spy, âncoras. Expõe `window.AnkoAbas.abrir(url, título, modo)`.
   Links com `data-abrir-atividade="cards"` abrem/usam a aba daquela atividade.
 - `grafo.js` – force-graph; `window.AnkoGrafo.init()/destroy()` chamados pelo shell.
-- `rolagem.js` – barras de rolagem flutuantes (as nativas ficam ocultas por CSS).
+- `rolagem.js` – barras de rolagem flutuantes (as nativas ficam ocultas por CSS). No explorador
+  quem rola é o `#arvore` (cabeçalho e filtro ficam fora), com o polegar no laranja (`.rolagem-destaque`).
 - `explorador.js` – menu de contexto (botão direito), diálogo (`<dialog id="dialogo">`) e
   arrastar para mover no explorador; chama `/org/*` e usa `AnkoAbas.renomear/fechar/nova`.
 - `app.js` – KaTeX após cada troca e a sessão de revisão (Espaço, teclas 1–4).

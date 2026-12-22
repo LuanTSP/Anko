@@ -46,6 +46,7 @@ s = await abas();
 check("rodapé da nota usa a aba Cards, filtrada", s.ativa === "Cards" && s.url.includes("nota=") && (await ev(`document.querySelector('.cards-total').textContent`)) === "2 card(s)", JSON.stringify(s));
 
 // rolagem flutuante e painéis
+check("explorador: só a árvore rola", await ev(`getComputedStyle(document.getElementById('explorador')).overflowY === 'hidden' && getComputedStyle(document.getElementById('arvore')).overflowY === 'auto'`));
 check("sem barra de rolagem nativa no centro", (await ev(`(() => { const c = document.getElementById('centro'); return c.offsetWidth - c.clientWidth; })()`)) === 0);
 const div = await ev(`(() => { const r = document.querySelector('.divisoria[data-lado=esq]').getBoundingClientRect(); return JSON.stringify({x: r.left + 2, y: 400}); })()`).then(JSON.parse);
 const mouse = (type, x, y, buttons = 0) => send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" && !buttons ? "none" : "left", clickCount: 1, buttons });
