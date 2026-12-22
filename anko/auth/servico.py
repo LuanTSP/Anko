@@ -17,7 +17,7 @@ COOKIE = "anko_session"
 SESSION_MAX_AGE = 30 * 24 * 3600
 MAX_FAILURES = 5
 FAILURE_WINDOW = 15 * 60
-PUBLIC_PREFIXES = ("/login", "/static/", "/health", "/api/auth/")
+PUBLIC_PREFIXES = ("/api/auth/",)
 
 _hasher = PasswordHasher()
 

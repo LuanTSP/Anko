@@ -6,4 +6,3 @@ Grafo sem direção dos `[[links]]`, ilhas, notas isoladas e estatísticas (`ser
 - **Visão nova:** um arquivo em `visoes/` com `def visao_x(st, consulta, isoladas) -> Grafo` e uma linha em
   `visoes/__init__.py` (`VISOES`). A visão por categorias (fase 5) entra assim.
 - O texto livre da busca não filtra nós: o cliente usa para destacar.
-- O JSON antigo do `grafo.js` (`/p/grafo-dados`) sai na fase 4.

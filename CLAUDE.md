@@ -1,7 +1,6 @@
 # Anko
 
-Cliente web (FastAPI + React + TypeScript; o cliente antigo em Jinja2 + htmx sai na fase 4, ver
-`docs/arquitetura.md`) para aquisição e fixação de conhecimento sobre um
+Cliente web (FastAPI com API JSON + React + TypeScript, ver `docs/arquitetura.md`) para aquisição e fixação de conhecimento sobre um
 vault de notas markdown: explorador, notas renderizadas, grafo de links,
 flashcards com FSRS. Interface e código em **português (pt-BR)**: nomes, comentários,
 mensagens e commits.
@@ -42,11 +41,12 @@ scripts/check.sh                  # ruff, pytest, contrato da API, tsc, eslint, 
 .venv/bin/python -m pytest -q     # só os testes (o dev.sh cria o .venv com '.[dev]')
 .venv/bin/ruff format anko tests  # formata (o check.sh só confere)
 node scripts/e2e/smoke.mjs        # fumaça no navegador (Chrome headless), com o dev.sh rodando
-ANKO_URL=http://127.0.0.1:5173 node scripts/e2e/smoke.mjs  # o mesmo no Vite; ANKO_LEGADO=1 no cliente antigo
+ANKO_URL=http://127.0.0.1:5173 node scripts/e2e/smoke.mjs  # o mesmo no Vite
+node scripts/e2e/login.mjs        # login com senha: sobe a própria instância (:8097), não precisa do dev.sh
 ```
 - **Modo dev** (`ANKO_DEV=true`, ligado pelo `dev.sh`): uvicorn reinicia ao mudar `.py`; no React,
-  use o :5173 (o :8000 serve o último `npm run build`). No cliente antigo, templates, CSS e JS são relidos a cada requisição e o navegador recarrega sozinho
-  (`js/dev.js` consulta `/dev/versao`). Só é aceito com `ANKO_HOST=127.0.0.1`.
+  use o :5173 (o :8000 serve o último `npm run build`; os roteiros e2e usam o :8000 por padrão,
+  então refaça o build antes deles). Só é aceito com `ANKO_HOST=127.0.0.1`.
 - Testes dentro da imagem (Python 3.12, igual à produção): `scripts/check.sh --docker`.
 - Deploy no servidor de teste (depois do push da `develop`):
   `ssh <servidor> 'cd ~/anko && git pull && docker compose up -d --build anko'`.
@@ -58,8 +58,6 @@ ANKO_URL=http://127.0.0.1:5173 node scripts/e2e/smoke.mjs  # o mesmo no Vite; AN
 - `anko/` – backend (ver `anko/CLAUDE.md`); API JSON em `/api/*`, uma fatia por pasta com seu `CLAUDE.md`.
 - `web/` – cliente React + TypeScript + Vite (ver `web/CLAUDE.md`); `web/openapi.json` é o
   contrato da API (gerado), do qual saem os tipos do cliente.
-- `anko/web/` – cliente antigo (htmx), atrás de `/legado` até a fase 4 (ver `anko/web/CLAUDE.md`;
-  a seção Visual vale para os dois).
 - `tests/` – pytest + vault de exemplo (ver `tests/CLAUDE.md`).
 - `scripts/dev.sh` – servidor de desenvolvimento. `scripts/e2e/` – roteiros de navegador
   via CDP, sem dependências (Node 22+ e `google-chrome`).
@@ -75,5 +73,4 @@ ANKO_URL=http://127.0.0.1:5173 node scripts/e2e/smoke.mjs  # o mesmo no Vite; AN
 
 ## Cuidados
 - Nunca editar as notas originais do usuário por iniciativa própria; trabalhar em cópias.
-- CSP estrita (`script-src 'self'`): nada de JS inline, `onclick=`, nem filtros de evento
-  do htmx (`hx-trigger="x[cond]"` usa `eval`).
+- CSP estrita (`script-src 'self'`): nada de JS inline nem `eval` (o build do Vite já obedece).

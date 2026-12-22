@@ -1,5 +1,0 @@
-{% set qs = ('?' ~ qs_filtros) if qs_filtros else '' %}
-<nav class="segmentos" aria-label="Visões dos cards">
-  <a href="/cards{{ qs }}" {% if visao == 'revisar' %}class="ativo" aria-current="page"{% endif %}>Revisar{% if queue.due + queue.new %} <span class="contagem atencao-4">{{ queue.due + queue.new }}</span>{% endif %}</a>
-  <a href="/cards/todos{{ qs }}" {% if visao == 'todos' %}class="ativo" aria-current="page"{% endif %}>Todos os cards <span class="contagem">{{ queue.total_cards }}</span></a>
-</nav>

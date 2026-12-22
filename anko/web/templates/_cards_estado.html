@@ -1,4 +1,0 @@
-<select id="cards-estado" name="estado" aria-label="Estado"{% if oob %} hx-swap-oob="true"{% endif %}>
-  <option value="">Todos ({{ contagem.todos }})</option>
-  {% for k, nome in estados.items() %}<option value="{{ k }}" {% if k == estado %}selected{% endif %}>{{ nome }} ({{ contagem[k] }})</option>{% endfor %}
-</select>

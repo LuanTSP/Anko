@@ -81,6 +81,11 @@ def test_explorador_e_categorias(api):
     assert a2["versao"] != a["versao"]
     assert any(i["tipo"] == "pasta" and i["path"] == "Mat" for i in a2["itens"])
     assert api.get("/api/categorias").json() == ["Mat"]
+    # @categoria inclui as subcategorias
+    api.post("/api/organizar/pasta", json={"pai": "Mat", "nome": "Cálculo"})
+    api.post("/api/organizar/mover", json={"origem": "notas/Cálculo.md", "destino": "Mat/Cálculo"})
+    res = api.get("/api/busca", params={"q": "@mat"}).json()["resultados"]
+    assert [r["nota"]["slug"] for r in res] == ["Cálculo"]
 
 
 def test_busca(api):
@@ -138,6 +143,7 @@ def test_cards_lista_e_previsao(api):
     assert len(r["cards"]) == 3 and r["contagem"]["todos"] == 3
     assert r["cards"][0]["estado"] == "novo"
     assert len(api.get("/api/cards", params={"q": "#sinais"}).json()["cards"]) == 1
+    assert api.get("/api/cards", params={"q": "#zzzz"}).json()["cards"] == []  # sem parecido não vira "tudo"
     assert len(api.get("/api/cards", params={"nota": "Cálculo"}).json()["cards"]) == 2
     assert api.get("/api/cards", params={"estado": "xyz"}).status_code == 400
     prev = api.get("/api/cards/previsao").json()

@@ -2,12 +2,13 @@
 
 Organizado em **fatias por funcionalidade** (ver `docs/arquitetura.md`): cada pasta tem
 `servico.py` (regra pura, sem HTTP, testada direto no pytest), `esquemas.py` (Pydantic) e
-`api.py` (APIRouter fino em `/api/<feature>`), mais um `CLAUDE.md` curto. As rotas HTML do
-cliente antigo ficam em `web/rotas/<feature>.py` e também só chamam os serviços.
+`api.py` (APIRouter fino em `/api/<feature>`), mais um `CLAUDE.md` curto. O cliente é o React de
+`web/` na raiz do repositório; fora da API, o servidor só tem `/health`, `/arquivo/*` (anexos,
+`notas/anexos.py`) e as telas do cliente.
 
 | Onde | Papel |
 |---|---|
-| `app.py` | `create_app()`: indexa o vault, monta o `AppState` (settings, vault, index, store, renderer, auth, grafo em cache), middleware de auth/CSP/cache, estáticos, `/dev/versao`; entrega o build do React (`Settings.cliente`, `ANKO_CLIENTE`) nas telas e em `/assets`, ou o cliente antigo com o cookie `anko_cliente=legado` |
+| `app.py` | `create_app()`: indexa o vault, monta o `AppState` (settings, vault, index, store, renderer, auth, grafo em cache), middleware de auth/CSP/cache, `/health`; entrega o `index.html` do build do React (`Settings.cliente`, `ANKO_CLIENTE`) em toda tela e `/assets` (sem build: 503 com a instrução) |
 | `estado.py`, `esquemas.py` | `AppState` e a dependência `Estado` (`def rota(st: Estado)`); esquemas comuns (`Erro`, `NotaRef`, `NotaResumo`, `ERROS`) |
 | `eventos.py` | SSE `GET /api/eventos`: evento `vault` com a versão a cada mudança (índice ou pastas); cada fluxo dura até `DURACAO` (5 min), senão travaria o reload e o desligamento do uvicorn |
 | `config.py` | `Settings` a partir de `ANKO_*` (VAULT, DATA, DEVICE, HOST, PORT, AUTH, DEV, …); `validate()` falha cedo |
@@ -27,7 +28,6 @@ cliente antigo ficam em `web/rotas/<feature>.py` e também só chamam os serviç
 | `grafo/` | grafo sem direção (links), ilhas, notas isoladas, estatísticas; `visoes/` registra as visões da API |
 | `cards/` | `revisoes.py`: histórico por dispositivo e FSRS (`ReviewStore`); `servico.py`: fila, lista, previsão, filtros |
 | `auth/` | login (argon2 + cookie assinado), limite de tentativas; `/api/auth/*` é público |
-| `web/` | cliente antigo (htmx + Jinja): `rotas/`, `templates/`, `static/` (ver `web/CLAUDE.md`); sai na fase 4 |
 
 ## Regras que não podem quebrar
 - **O vault é a fonte da verdade.** O app só escreve nele para: criar nota (template),

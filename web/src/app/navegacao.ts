@@ -147,6 +147,7 @@ export function fecharUrls(urls: string[]): void {
 
 /** Depois de cada navegação: a aba ativa passa a mostrar a URL atual (ou nasce, se não há aba). */
 export function sincronizarAbaAtiva(): void {
+  if (window.location.pathname === "/login") return; // tela de passagem: nunca vira aba
   const url = urlAtual();
   const modo = modoDe(window.location.pathname);
   const a = abaAtiva(st());
@@ -169,6 +170,7 @@ export function definirTitulo(titulo: string): void {
 export function iniciarAbas(tipoNavegacao: string): string | null {
   const url = urlAtual();
   const { pathname, search } = window.location;
+  if (pathname === "/login") return null; // tela de passagem: nunca vira aba (ver DepoisDoLogin)
   const modo = modoDe(pathname);
   const s = st();
   let achada = acharAba(s, url);

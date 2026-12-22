@@ -1,5 +1,0 @@
-<p class="sutil pequeno">{{ notas|length }} nota(s) {% if acao == 'apagar' %}perderão{% else %}terão renomeada{% endif %} a tag:</p>
-<ul class="lista-simples pequeno">
-  {% for n in notas[:50] %}<li><a href="{{ n.slug|note_url }}">{{ n.title }}</a></li>{% endfor %}
-  {% if notas|length > 50 %}<li class="sutil">… e mais {{ notas|length - 50 }}</li>{% endif %}
-</ul>

@@ -1,9 +1,0 @@
-<div class="centro-conteudo" data-modo="cards" data-visao="revisar">
-  {% set trilha %}<span>Cards</span><span class="sep">›</span><strong>Revisar</strong>{% if nota_filtro %}<span class="sep">·</span><span>{{ nota_filtro.title }}</span>{% endif %}{% endset %}
-  {% set acoes %}{% include "_cards_nav.html" %}{% endset %}
-  {% include "_centro_topo.html" %}
-  <div class="centro-pagina tela-revisao">
-    {% include "_carta.html" %}
-    <p class="sutil pequeno atalhos">Atalhos: <kbd>Espaço</kbd> mostra a resposta · <kbd>1</kbd>–<kbd>4</kbd> respondem.</p>
-  </div>
-</div>

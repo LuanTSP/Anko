@@ -6,7 +6,11 @@ export const CHAVE_SESSAO = ["sessao"] as const;
 
 function seExpirou(e: unknown, cliente: () => QueryClient) {
   // 401 fora da própria sessão: o login expirou; a sessão é consultada de novo e a tela de login aparece.
-  if (e instanceof ErroApi && e.status === 401) void cliente().invalidateQueries({ queryKey: CHAVE_SESSAO });
+  // Sem sessão aberta (já na tela de login, ex.: senha errada) não há o que expirar: reconsultar
+  // poria a sessão em "pendente", desmontaria o Login e apagaria a mensagem de erro.
+  if (!(e instanceof ErroApi && e.status === 401)) return;
+  if (cliente().getQueryData(CHAVE_SESSAO) === undefined) return;
+  void cliente().invalidateQueries({ queryKey: CHAVE_SESSAO });
 }
 
 export function criarQueryClient(): QueryClient {

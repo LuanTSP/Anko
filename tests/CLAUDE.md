@@ -6,10 +6,9 @@
 - `test_api.py` cobre a API JSON (`/api/*`): entra por `POST /api/auth/entrar` e confere
   status, formato e erros (400/404/422). O gerador do SSE (`eventos.fluxo`) tem `limite=` e `duracao=` (o fluxo encerra
   sozinho; o `EventSource` reconecta).
-- `test_web.py` usa `TestClient(create_app(settings))` com login (`senha-de-teste`).
-  Para simular o htmx: `headers={"HX-Request": "true", "HX-Target": "centro"}` (ou o alvo
-  parcial, ex.: `cards-lista`). Com a fixture `com_cliente` (um `web/dist` falso), confere que as
-  telas entregam o `index.html` do React e que o cookie `anko_cliente=legado` volta ao htmx.
+- `test_web.py` cobre o que fica fora da API, com a fixture `com_cliente` (um `web/dist` falso):
+  telas entregam o `index.html` sem login, `/assets`, `/health`, anexos (`/login?next=`),
+  modo local só em 127.0.0.1 e que as rotas do cliente antigo não existem mais.
 - Datas nos testes de cards são fixas (`T0`); passe `now=` às funções de `cards/servico.py`.
 - Regra nova se testa no serviço da fatia (`anko/<feature>/servico.py`), sem HTTP, como em
   `test_servicos.py`; o `test_web.py` cobre só o que a rota acrescenta.
@@ -23,5 +22,5 @@
   preservado em edições) e o anexo `anexos/espectro.png`.
 
 Mudou a fixture? Ajuste os números acima e os testes que dependem deles.
-Comportamento no navegador vai em `scripts/e2e/` (ver `anko/web/CLAUDE.md`).
+Comportamento no navegador vai em `scripts/e2e/` (ver `web/CLAUDE.md`).
 O cliente React tem testes unitários próprios (vitest, `web/src/**/*.test.ts`; ver `web/CLAUDE.md`).

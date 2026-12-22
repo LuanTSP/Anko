@@ -97,14 +97,14 @@ Tudo dentro de blocos de código é ignorado. Cada cartão herda as tags da nota
 ## Desenvolvimento
 
 ```bash
-scripts/dev.sh                 # cria o .venv e sobe http://127.0.0.1:8000 com recarga automática
+scripts/dev.sh                 # cria o .venv, instala o cliente e sobe :8000 (servidor) e :5173 (Vite)
 .venv/bin/python -m pytest -q  # testes
 node scripts/e2e/smoke.mjs     # fumaça no navegador (com o dev.sh rodando; Node 22+ e Chrome)
 ```
 
 O `dev.sh` usa um vault de exemplo em `dev/vault` (cópia de `tests/fixtures/vault`; `--limpar`
-recria) ou `DEV_VAULT=<cópia do seu vault>`. Mudanças em Python reiniciam o servidor, e mudanças
-em templates, CSS ou JS recarregam o navegador. Notas para agentes e detalhes da arquitetura:
-`CLAUDE.md` (raiz, `anko/`, `anko/web/` e `tests/`).
+recria) ou `DEV_VAULT=<cópia do seu vault>`. Mudanças em Python reiniciam o servidor; no
+cliente, use o :5173, que recarrega ao vivo. Notas para agentes e detalhes da arquitetura:
+`CLAUDE.md` (raiz, `anko/`, `web/` e `tests/`) e `docs/arquitetura.md`.
 
-Estrutura do código: `anko/core` (vault, parser, índice, watcher), `graph.py`, `tags.py`, `search.py`, `cards.py` (FSRS), `render.py` (markdown → HTML), `auth.py` e `web/` (rotas FastAPI, templates Jinja2 + htmx, JS e CSS sem etapa de build; htmx, KaTeX e force-graph estão em `web/static/vendor`).
+Estrutura do código: `anko/` é o servidor (FastAPI, API JSON em `/api/*`, uma pasta por funcionalidade; `anko/core` tem vault, parser, índice, watcher e renderização) e `web/` é o cliente (React + TypeScript + Vite; o build em `web/dist` é servido pelo FastAPI e entra na imagem Docker).

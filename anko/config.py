@@ -31,8 +31,8 @@ class Settings:
     new_cards_per_day: int = 20
     rescan_seconds: int = 300
     watch: bool = True
-    dev: bool = False  # recarga automática (servidor e navegador); só local
-    cliente: Path | None = None  # web/dist do cliente React; None = só o cliente antigo (htmx)
+    dev: bool = False  # uvicorn reinicia ao mudar código Python; só local
+    cliente: Path | None = None  # web/dist do cliente React; sem build, as telas respondem 503
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> Settings:

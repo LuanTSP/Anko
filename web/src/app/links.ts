@@ -14,7 +14,7 @@ import {
 import { ehCelular, usePaineis } from "./layout/paineis";
 import { filtrarExplorador } from "../features/explorador/estado";
 
-const EXTERNOS = ["/arquivo/", "/api/", "/static/", "/legado", "/health"];
+const EXTERNOS = ["/arquivo/", "/api/", "/health"];
 const ehInterno = (href: string) => href.startsWith("/") && !href.startsWith("//") && !EXTERNOS.some((p) => href.startsWith(p));
 
 export function tratarClique(evt: MouseEvent): void {
