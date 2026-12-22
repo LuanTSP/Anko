@@ -14,14 +14,14 @@ from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .auth import COOKIE, Auth
-from .cards import ReviewStore
+from .auth.servico import COOKIE, Auth
+from .cards.revisoes import ReviewStore
 from .config import Settings
 from .core.index import Index
+from .core.render import Renderer
 from .core.vault import Vault
 from .core.watcher import VaultWatcher
-from .graph import Graph, build_graph
-from .render import Renderer
+from .grafo.servico import Graph, build_graph
 
 # a imagem slim não tem /etc/mime.types: sem isto a fonte sai como octet-stream
 mimetypes.add_type("font/woff2", ".woff2")
@@ -149,7 +149,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             mtimes = [p.stat().st_mtime_ns for p in WEB_DIR.rglob("*") if p.is_file()]
             return PlainTextResponse(f"{boot}-{max(mtimes, default=0):x}", headers={"Cache-Control": "no-store"})
 
-    from .web.routes import router
+    from .web.rotas import router
 
     app.include_router(router)
     return app

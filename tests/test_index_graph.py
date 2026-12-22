@@ -1,8 +1,8 @@
 import os
 import time
 
-from anko.graph import build_graph, compute_stats, graph_json
-from anko.search import search_notes
+from anko.busca.servico import search_notes
+from anko.grafo.servico import build_graph, compute_stats, graph_json
 
 
 def test_index_counts(index):

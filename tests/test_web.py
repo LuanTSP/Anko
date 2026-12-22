@@ -3,8 +3,8 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
+from anko.app import create_app
 from anko.config import Settings
-from anko.main import create_app
 
 
 @pytest.fixture

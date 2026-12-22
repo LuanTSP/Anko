@@ -1,4 +1,4 @@
-from anko.render import Renderer, heading_slug
+from anko.core.render import Renderer, heading_slug
 
 
 def test_heading_slug():

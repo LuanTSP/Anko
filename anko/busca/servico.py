@@ -6,8 +6,8 @@ from dataclasses import dataclass
 
 from rapidfuzz import fuzz, process, utils
 
-from .categorias import em_todas, tem_tag
-from .core.index import Index, NoteRow
+from ..categorias.servico import em_todas, tem_tag
+from ..core.index import Index, NoteRow
 
 
 @dataclass

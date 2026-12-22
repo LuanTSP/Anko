@@ -34,7 +34,7 @@ def index(vault: Vault, tmp_path: Path) -> Index:
 
 @pytest.fixture
 def settings(vault_dir: Path, tmp_path: Path) -> Settings:
-    from anko.auth import hash_password
+    from anko.auth.servico import hash_password
 
     return Settings(
         vault=vault_dir,

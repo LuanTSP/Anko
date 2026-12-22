@@ -13,8 +13,8 @@ from collections.abc import Callable
 
 from ruamel.yaml import YAML
 
-from .core.index import Index
-from .core.parser import is_valid_tag, iter_inline_tags, mask_code, normalize_tag, split_frontmatter
+from ..core.index import Index
+from ..core.parser import is_valid_tag, iter_inline_tags, mask_code, normalize_tag, split_frontmatter
 
 
 class TagError(Exception):

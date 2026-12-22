@@ -5,7 +5,7 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
 **centro** · painel **direita** (tópicos da nota, filtros do grafo ou painel dos cards).
 
 ## Como uma navegação funciona
-- Visita normal → `shell()` em `routes.py` devolve a página inteira (`shell.html`).
+- Visita normal → `shell()` em `rotas/base.py` devolve a página inteira (`shell.html`).
 - Requisição htmx com `HX-Target: centro` → só `_parcial.html`: o centro + o `#direita`
   com `hx-swap-oob="true"` + `<title>`. O servidor manda `HX-Push-Url` (percent-encoded).
 - `#centro`, `#arvore` e `#direita` têm `hx-boost` com alvo `#centro`. Links que **não**
@@ -17,7 +17,7 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
 - Templates com `_` são parciais. `base.html` (+ `notas.html`, `tags.html`) é o layout
   antigo, ainda usado pelas páginas `/notas` e `/tags`.
 
-## Rotas (em `routes.py`)
+## Rotas (em `rotas/`, um arquivo por funcionalidade; a regra fica nos serviços de `anko/<feature>/`)
 `/` início · `/nota/{slug}` · `/nova` · `/grafo` + `/api/grafo` · `/cards` (revisar) ·
 `/cards/todos` (lista; filtros `tag`, `nota`, `q`, `estado`) · `POST /cards/responder` ·
 `/p/explorador` (árvore/busca; `poll=1&v=<versão>` devolve 204 se nada mudou; a versão

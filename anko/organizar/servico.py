@@ -17,10 +17,10 @@ import io
 import os
 from pathlib import Path, PurePosixPath
 
-from .core.index import Index
-from .core.parser import WIKILINK_RE, link_key, link_target, mask_code, split_frontmatter
-from .core.vault import IGNORED_DIRS, NOTES_DIR, Vault, VaultError
-from .tags import _rt_yaml
+from ..core.index import Index
+from ..core.parser import WIKILINK_RE, link_key, link_target, mask_code, split_frontmatter
+from ..core.vault import IGNORED_DIRS, NOTES_DIR, Vault, VaultError
+from ..tags.servico import _rt_yaml
 
 TRASH_DIR = ".trash"
 
