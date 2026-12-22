@@ -22,6 +22,9 @@ def main() -> None:
         port=settings.port,
         proxy_headers=False,
         log_level="info",
+        # conexões SSE (/api/eventos) não terminam sozinhas: sem limite, reiniciar e parar
+        # esperariam por elas indefinidamente
+        timeout_graceful_shutdown=2,
         **dev,
     )
 

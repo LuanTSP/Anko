@@ -1,0 +1,19 @@
+/* direita: filtros do grafo */
+.filtros-grafo { display: grid; gap: var(--s2); padding: 0 var(--s1) var(--s3); }
+.filtros-grafo > label:not(.chip) { padding: 0; }
+.filtros-grafo > label:not(.chip) > :not(input, select) { padding-left: var(--s1); }
+.filtros-grafo label { display: grid; gap: var(--s1); font-size: 90%; font-weight: 600; }
+.filtros-grafo label.chip { display: inline-flex; justify-self: start; font-weight: 400; }
+.filtros-grafo select, .filtros-grafo input[type="search"] { width: 100%; font-weight: 400; }
+.filtros-grafo p { margin: 0; }
+.filtros-grafo label small { font-weight: 400; }
+.ilhas { padding: 0 var(--s1) var(--s4); }
+.ilhas > p { margin: 0 var(--s1) var(--s1); }
+.lista-ilhas { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.ilha {
+  width: 100%; display: grid; grid-template-columns: 12px minmax(0, 1fr); column-gap: var(--s2); row-gap: 0;
+  padding: var(--s1) 8px; border: 0; background: none; cursor: pointer; text-align: left;
+}
+.ilha-cor { width: 12px; height: 12px; border-radius: 50%; grid-row: span 2; }
+.ilha-texto { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 90%; }
+.ilha small { opacity: var(--dim-opacity); font-size: 82%; }

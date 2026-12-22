@@ -24,6 +24,7 @@ router = APIRouter(tags=["eventos"])
 
 INTERVALO = 1.0  # s entre verificações
 PULSO = 15.0  # s entre comentários de keep-alive
+DURACAO = 300.0  # s até encerrar a conexão (o EventSource reconecta sozinho): nada fica aberto para sempre
 
 
 def _evento(nome: str, dados: dict) -> str:
@@ -35,10 +36,11 @@ async def fluxo(
     desconectado: Callable[[], Awaitable[bool]],
     intervalo: float = INTERVALO,
     limite: int | None = None,
+    duracao: float = DURACAO,
 ) -> AsyncIterator[str]:
     """Gera os eventos; o primeiro sai logo (versão atual). ``limite`` encerra após N eventos (testes)."""
-    ultima, enviados, ocioso = None, 0, 0.0
-    while not await desconectado():
+    ultima, enviados, ocioso, total = None, 0, 0.0, 0.0
+    while total < duracao and not await desconectado():
         versao = versao_arvore(st.index, st.vault)
         if versao != ultima:
             ultima = versao
@@ -52,6 +54,7 @@ async def fluxo(
             ocioso = 0.0
         await asyncio.sleep(intervalo)
         ocioso += intervalo
+        total += intervalo
 
 
 @router.get("/api/eventos", response_class=StreamingResponse)

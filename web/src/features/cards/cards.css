@@ -1,0 +1,96 @@
+/* ====================================================================== */
+/* Revisão (flashcards)                                                    */
+/* ====================================================================== */
+.tela-revisao { max-width: 760px; }
+.contadores strong.atencao { font-weight: 800; }
+.contadores { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-variant-numeric: tabular-nums; font-size: 93%; margin: 0 0 var(--s2); }
+.flashcard { padding: var(--s4); min-height: 15rem; display: flex; flex-direction: column; gap: var(--s2); }
+.flashcard > p { margin: 0; }
+.flashcard .frente { font-size: 118%; }
+.flashcard .mostrar { margin-top: auto; width: 100%; }
+.respostas { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s1); margin-top: auto; }
+.respostas .botao { flex-direction: column; gap: 0; padding: var(--s1) 3px; min-height: 44px; }
+.respostas small { font-weight: 400; opacity: 0.75; font-size: 82%; }
+.respostas .nota-1 { background: color-mix(in srgb, var(--destructive) 14%, transparent); color: var(--destructive-text); }
+.respostas .nota-3 { background: var(--accent-bg); color: var(--accent-fg); }
+.atalhos { margin-top: var(--s2); }
+@media (max-width: 720px) { .atalhos { display: none; } }
+
+/* ====================================================================== */
+/* Cards (atividade)                                                       */
+/* ====================================================================== */
+/* view switcher (Revisar / Todos) */
+.segmentos {
+  display: inline-flex; flex-shrink: 0; gap: 3px; padding: 3px; border-radius: var(--r);
+  background: var(--cinza-1);
+}
+.segmentos a {
+  display: inline-flex; align-items: center; gap: var(--s1); min-height: calc(var(--h-botao) - 6px);   /* 30 − 2×3: raio 8 − 3 = 5 */ padding: 0 var(--s2); border-radius: var(--r-mini);
+  color: inherit; font-weight: 600; font-size: 93%; white-space: nowrap; opacity: 0.8;
+}
+.segmentos a:hover { text-decoration: none; background: var(--cinza-1); opacity: 1; }
+.segmentos a.ativo { background: var(--view-bg); box-shadow: 0 0 0 1px rgb(0 0 6 / 5%), 0 1px 3px rgb(0 0 6 / 12%); opacity: 1; }
+.contagem {
+  display: inline-block; min-width: 20px; padding: 0 var(--s1); border-radius: var(--r-mini); text-align: center;
+  font-size: 75%; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums;
+  background: var(--cinza-2);
+}
+.contagem.atencao-4 { color: var(--accent-fg); }
+
+.estado {
+  display: inline-block; padding: 0 var(--s1); border-radius: var(--r-mini); white-space: nowrap;
+  font-size: 75%; font-weight: 700; line-height: 18px;
+}
+/* intensidade = urgência: em dia (cinza) < novo < aprendendo < pendente */
+.estado-revisao { background: var(--cinza-2); }
+.estado-novo { color: var(--accent); background: var(--atencao-1); }
+.estado-aprendendo { color: var(--accent); background: var(--atencao-2); }
+.estado-pendente { color: var(--accent-fg); background: var(--atencao-4); }
+.atencao { color: var(--accent); font-weight: 600; }
+.atencao-1 { background: var(--atencao-1); }
+.atencao-2 { background: var(--atencao-2); }
+.atencao-3 { background: var(--atencao-3); }
+.atencao-4 { background: var(--atencao-4); color: var(--accent-fg); }
+
+.cards-pagina { max-width: 900px; }
+.cards-busca {   /* .barra grudada sob a headerbar */
+  position: sticky; top: var(--h-barra); z-index: 4; padding-left: 0; padding-right: 0;
+  margin-top: calc(-1 * var(--s4) + var(--barra-pad)); margin-bottom: var(--s1); background: var(--view-bg);
+}
+.cards-busca input[type="search"] { flex: 1; min-width: 0; }
+.cards-total { margin: 0 0 var(--s1); }
+.cards-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.card-item summary { list-style: none; cursor: pointer; padding: var(--s2) var(--s3); display: grid; gap: 3px; border-radius: var(--r-painel); }
+.card-item[open] summary { border-radius: var(--r-painel) var(--r-painel) 0 0; }
+.card-item summary::-webkit-details-marker { display: none; }
+.card-item summary:hover { background: color-mix(in srgb, currentColor 3%, transparent); }
+.card-frente > :first-child { margin-top: 0; }
+.card-frente > :last-child { margin-bottom: 0; }
+.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px var(--s2); font-size: 82%; }
+.card-meta > span:not(.estado, .atencao) { opacity: var(--dim-opacity); }
+.card-nota { font-weight: 600; }
+.card-verso { padding: var(--s2) var(--s3) var(--s3); border-top: 1px solid var(--card-shade); }
+.card-verso > :first-child { margin-top: 0; }
+.card-verso > :last-child { margin-bottom: 0; }
+
+.metricas-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); margin: 0; }
+.metricas-cards div { background: var(--card-bg); border-radius: var(--r); box-shadow: var(--sombra-card); padding: var(--s1) var(--s2); }
+.metricas-cards dt { font-size: 75%; opacity: var(--dim-opacity); }
+.metricas-cards dd { margin: 0; font-size: 136%; font-weight: 800; font-variant-numeric: tabular-nums; }
+.previsao {
+  list-style: none; margin: 0; padding: 0; font-size: 90%;
+  background: var(--card-bg); border-radius: var(--r); box-shadow: var(--sombra-card); overflow: hidden;
+}
+.previsao li { display: flex; justify-content: space-between; padding: var(--s1) var(--s2); font-variant-numeric: tabular-nums; }
+.previsao li + li { border-top: 1px solid var(--card-shade); }
+.previsao li.atencao-1 { color: var(--accent); font-weight: 700; }
+.lista-tags { list-style: none; margin: 0 0 var(--s1); padding: 0; font-size: 90%; display: grid; gap: 1px; }
+.lista-tags label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; cursor: pointer; }
+.lista-tags span { overflow-wrap: anywhere; }
+.lista-tags small { opacity: var(--dim-opacity); font-variant-numeric: tabular-nums; }
+.lista-categorias li { padding-left: calc(var(--nivel, 0) * 16px); }
+.lista-categorias label { grid-template-columns: auto auto minmax(0, 1fr); }
+.lista-categorias .icone { opacity: 0.7; }
+.lista-categorias span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.filtro-nota { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); margin: 0; padding-left: var(--s2); font-size: 90%; }
+.filtros-cards > a.pequeno { margin-left: var(--s2); }

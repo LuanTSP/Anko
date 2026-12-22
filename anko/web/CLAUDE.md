@@ -1,5 +1,10 @@
 # Cliente web (`anko/web/`)
 
+> **Cliente antigo.** Desde a fase 3 o cliente padrão é o React de `web/` (ver `web/CLAUDE.md`).
+> Este fica atrás do cookie `anko_cliente=legado` (`GET /legado` liga, `/legado/sair` desliga)
+> e sai na fase 4. Mudanças de tela vão no React; aqui, só correções que a paridade pedir.
+> A seção **Visual** abaixo continua valendo para os dois (o CSS foi copiado).
+
 Página única no estilo VS Code, com htmx (sem framework JS). `shell.html` monta:
 barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de abas +
 **centro** · painel **direita** (tópicos da nota, filtros do grafo ou painel dos cards).
@@ -92,4 +97,5 @@ As regras completas estão no comentário do topo do `app.css`. Em resumo:
 ## Testar no navegador
 `scripts/e2e/h.mjs` abre um Chrome headless via CDP (`abrir()`), com helpers `ir`, `ev`,
 `check`, `abas`, `foto` e `send` (eventos reais: `Input.dispatchMouseEvent`, `...KeyEvent`,
-`...TouchEvent`). Copie `smoke.mjs` como modelo. `ANKO_URL` muda o alvo; prints em `dev/fotos`.
+`...TouchEvent`). Copie `smoke.mjs` como modelo. `ANKO_URL` muda o alvo; `ANKO_LEGADO=1` testa este cliente
+(passa por `/legado` antes); prints em `dev/fotos`.

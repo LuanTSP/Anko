@@ -15,7 +15,7 @@ autorização do usuário.
 | 0 | ruff, `scripts/check.sh` e este documento | feita |
 | 1 | backend em fatias por feature, **sem mudar comportamento** | feita |
 | 2 | API JSON (`/api/*`, Pydantic), SSE `/api/eventos`, contrato `web/openapi.json` | feita |
-| 3 | cliente React + TypeScript + Vite com **paridade** total, em `/` (antigo em `/legado`) | a fazer |
+| 3 | cliente React + TypeScript + Vite com **paridade** total, em `/` (antigo em `/legado`) | feita |
 | 4 | remover Jinja, htmx, `static/js` e `vendor/` antigos | a fazer |
 | 5 | rodapé Links / Backlinks; grafo por categorias | a fazer |
 | 6 | editor (só quando o usuário pedir) | a fazer |
@@ -87,21 +87,26 @@ Contratos para as fases 5 e 6:
 ### Cliente (`web/`)
 ```
 web/src/
-  main.tsx, app/      roteador, shell (painéis, gavetas, atividades), abas (zustand), tema
+  main.tsx, app/      roteador, shell (painéis, gavetas, atividades), abas (zustand), links
   api/                cliente tipado (openapi-fetch), tipos.gen.ts, useEventos (SSE)
-  ui/                 design system libadwaita: Barra, Botao, Icone, Dialogo, Menu,
-                      ListaCaixa, Chip, Etiqueta, Status, Rolagem, Markdown (HTML + KaTeX)
-  features/<feature>/ componentes + hooks + CLAUDE.md da feature
-  estilos/tokens.css  o :root atual do app.css
+  ui/                 Icone, Dialogo, Menu, Rolagem, Markdown (HTML + KaTeX), campos
+  features/<feature>/ componentes + consultas (react-query) + CSS da tela
+  estilos/            tokens.css (o :root do app.css antigo), base.css, paginas.css, fontes
 ```
+Detalhes e regras em `web/CLAUDE.md`.
 **Dependências:**
 - base: react, react-router, @tanstack/react-query, zustand;
 - contrato: openapi-typescript e openapi-fetch;
 - grafo e matemática: force-graph e katex;
 - editor (fase 6): @codemirror/*;
-- testes e lint: vitest, @testing-library/react, @playwright/test, eslint.
+- testes e lint: vitest e eslint. O e2e é o harness CDP de `scripts/e2e/` (sem Playwright):
+  o cliente React mantém os ids e classes do antigo, então os mesmos roteiros testam os dois.
 
 Sem kit de UI: os componentes seguem o visual atual (ver `anko/web/CLAUDE.md`, seção Visual).
+
+**Convivência até a fase 4:** o servidor entrega o `index.html` do build nas telas (`/`,
+`/nota/*`, `/grafo`, `/cards*`, `/nova`, `/tags`, `/login`). `GET /legado` grava o cookie
+`anko_cliente=legado` e as mesmas URLs voltam ao cliente htmx; `/legado/sair` desfaz.
 
 **Entrega:** o `Dockerfile` passa a ter duas etapas. O `node:22` faz o build do `web/dist`, que
 é copiado para a imagem Python, então não há Node no runtime. No dev, o `scripts/dev.sh` sobe o
@@ -115,10 +120,10 @@ uvicorn e o Vite (com proxy de `/api`). A CSP fica estrita em produção.
 3. **Rota:** `anko/<feature>/api.py` chama o serviço, com teste de API (status e erros).
 4. **Contrato:** `.venv/bin/python scripts/openapi.py` atualiza `web/openapi.json` e
    `cd web && npm run gen:api` atualiza `tipos.gen.ts` (a partir da fase 3).
-5. **Hook:** `web/src/features/<feature>/use<Algo>.ts`, com useQuery ou useMutation e a
-   invalidação pelos eventos.
+5. **Hook:** `web/src/features/<feature>/consultas.ts`, com useQuery ou useMutation; o SSE
+   invalida o cache inteiro a cada mudança do vault.
 6. **Tela:** componentes em `web/src/features/<feature>/`, usando os componentes de `ui/`, sem
    CSS solto fora dos tokens.
-7. **Navegador:** teste Playwright do comportamento.
+7. **Navegador:** roteiro em `scripts/e2e/` (harness CDP) para o comportamento.
 8. **Fechamento:** `scripts/check.sh` verde, atualizar o `CLAUDE.md` da feature e commitar na
    branch.

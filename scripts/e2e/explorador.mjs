@@ -102,7 +102,7 @@ await digitarEOk("Cálculo I");
 await sleep(600);
 let a = await abas();
 check("aba renomeada e URL nova", a.ativa === "Cálculo I" && a.url === "/nota/C%C3%A1lculo%20I", JSON.stringify(a));
-check("link na nota que cita reescrito", await ev(`fetch('/nota/Matem%C3%A1tica').then(r => r.text()).then(t => t.includes('/nota/C%C3%A1lculo%20I'))`));
+check("link na nota que cita reescrito", await ev(`fetch('/api/notas/Matem%C3%A1tica').then(r => r.json()).then(n => n.html.includes('/nota/C%C3%A1lculo%20I'))`));
 
 // apagar a pasta Matemática (com notas): diálogo destrutivo e abas fechadas
 await menuDe(`${B} summary[data-categoria="Matemática"]`);

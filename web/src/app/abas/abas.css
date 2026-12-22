@@ -1,0 +1,37 @@
+/* barra de abas (AdwTabBar) */
+.abas {
+  position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  background: var(--window-bg); box-shadow: inset 0 -1px var(--headerbar-shade);
+}
+.abas:empty { display: none; }
+.abas::-webkit-scrollbar { display: none; }
+.aba {
+  position: relative; flex: 0 1 220px; min-width: 110px; display: flex; align-items: center; gap: var(--s1);
+  height: var(--h-botao); padding: 0 4px 0 var(--s2); border-radius: var(--r);
+  font-size: 93%; cursor: pointer; user-select: none; white-space: nowrap; opacity: 0.8;
+  transition: background 150ms ease-in-out;
+  -webkit-touch-callout: none; touch-action: pan-x;
+}
+.aba:hover { background: var(--cinza-1); opacity: 1; }
+.aba.ativa { background: var(--view-bg); opacity: 1; font-weight: 600; box-shadow: 0 0 0 1px var(--sidebar-shade), 0 1px 3px var(--shade); }
+.aba:focus-visible { outline: 2px solid var(--realce); outline-offset: -2px; }
+.aba + .aba::before {   /* separador entre abas inativas */
+  content: ""; position: absolute; left: -2px; top: 8px; bottom: 8px; width: 1px; background: var(--borda);
+}
+.aba.ativa::before, .aba.ativa + .aba::before, .aba:hover::before, .aba:hover + .aba::before { display: none; }
+.aba.arrastando {
+  z-index: 3; cursor: grabbing; opacity: 1; background: var(--headerbar-bg); box-shadow: var(--sombra-popover);
+}
+body.arrastando-aba, body.arrastando-aba * { cursor: grabbing !important; user-select: none; }
+.aba-icone { display: inline-grid; flex-shrink: 0; }
+.aba-icone .icone { width: 16px; height: 16px; }
+.aba-titulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.aba-fechar {
+  flex-shrink: 0; width: var(--h-mini); height: var(--h-mini);   /* 4px da borda da aba: raio --r − 4 ≈ --r-mini */ display: grid; place-items: center; border: 0; border-radius: var(--r-mini);
+  background: transparent; color: inherit; cursor: pointer; padding: 0; opacity: 0;
+  transition: opacity var(--transicao), background var(--transicao);
+}
+.aba-fechar .icone { width: 16px; height: 16px; }
+.aba:hover .aba-fechar, .aba.ativa .aba-fechar, .aba-fechar:focus-visible { opacity: 1; }
+.aba-fechar:hover { background: var(--cinza-2); }
+@media (hover: none) { .aba-fechar { opacity: 1; } }
