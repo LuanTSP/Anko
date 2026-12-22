@@ -69,6 +69,9 @@ As regras completas estão no comentário do topo do `app.css`. Em resumo:
 - Toda caixa de busca usa a mesma sintaxe: `#tag` e `@categoria` filtram (com filhas) e o
   resto é texto (`ler_consulta`). Explorador e grafo: tudo precisa casar. Painel dos cards:
   qualquer tag marcada e qualquer categoria marcada (parâmetros `tag` e `cat`).
+- `#` e `@` são aproximados por segmento (`parecido` em `categorias.py`: igual, começo com 3+
+  letras ou `fuzz.ratio` ≥ 80): `@caclulo`, `@calc` e `#calculi` funcionam. As caixas marcadas no
+  painel dos cards são exatas; o digitado vira os nomes existentes parecidos (`_somar_digitados`).
 - Notas têm nome único no vault (os links são pelo nome): `/nova` recusa repetidos.
 - `scripts/e2e/explorador.mjs` ALTERA o vault: depois rode `scripts/dev.sh --limpar`.
 

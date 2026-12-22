@@ -3,7 +3,8 @@
 import pytest
 
 from anko.cards import list_cards, ReviewStore
-from anko.categorias import categoria_de, ler_consulta, na_categoria
+from anko.categorias import (categoria_de, categorias_aprox, ler_consulta, na_categoria, tags_aprox,
+                             tem_tag)
 from anko.graph import build_graph, graph_json
 from anko.organizar import (OrgError, criar_categoria, listar_categorias, mover, para_lixeira,
                             reescrever_links, renomear_categoria, renomear_nota)
@@ -26,6 +27,20 @@ def test_categoria_de_e_filtro():
     assert na_categoria(p, "matematica/calculo") and not na_categoria(p, "calculo/matematica")
     assert not na_categoria(p, "limites") and not na_categoria("notas/Solta.md", "x")
     assert na_categoria("notas/Álgebra Linear/x.md", "algebra-linear")       # espaço = hífen
+
+
+def test_busca_aproximada_de_categoria_e_tag():
+    p = "notas/Matemática/Cálculo/Limites.md"
+    for digitado in ("calculi", "caclulo", "calc", "Calculo", "matematica/caclulo", "matmatica"):
+        assert na_categoria(p, digitado), digitado
+    for digitado in ("fisica", "ca", "limites", "caclulo/matematica"):
+        assert not na_categoria(p, digitado), digitado
+    assert not na_categoria(p, "calc", aprox=False) and na_categoria(p, "calculo", aprox=False)
+    tags = ["mat/calculo", "estudo"]
+    assert tem_tag(tags, "mat") and tem_tag(tags, "calculi") and tem_tag(tags, "mat/calclo")
+    assert tem_tag(tags, "estdo") and not tem_tag(tags, "sinais")
+    assert tags_aprox("calculi", ["mat", "mat/calculo", "sinais"]) == ["mat/calculo"]
+    assert categorias_aprox("caclulo", ["Matemática", "Matemática/Cálculo", "Física"]) == ["Matemática/Cálculo"]
 
 
 def test_ler_consulta():
@@ -121,3 +136,5 @@ def test_busca_e_filtros_por_categoria(vault, index, tmp_path):
     store = ReviewStore(vault, "teste")
     cards, _ = list_cards(index, store, categorias=["matematica"])
     assert {c.title for c in cards} == {"Cálculo"}
+    assert slugs(search_notes(index, categorias=["calculi"])) == ["Cálculo"]          # aproximado
+    assert slugs(search_notes(index, tags=["sinias"])) == ["Transformada de Fourier"]

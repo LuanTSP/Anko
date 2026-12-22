@@ -23,7 +23,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
 from ..auth import COOKIE, SESSION_MAX_AGE
-from ..categorias import categoria_de, ler_consulta
+from ..categorias import categoria_de, categorias_aprox, ler_consulta, tags_aprox
 from ..cards import ESTADOS, RATING_LABELS, build_queue, due_label, forecast, list_cards
 from ..core.index import NoteRow
 from ..core.parser import first_heading, is_attachment, mask_code, normalize_tag, parse_note
@@ -538,6 +538,21 @@ def cards_review(request: Request, tag: list[str] = Query(default=[]), nota: str
                  **{**ctx, **_cards_panel(request, "revisar", tags, note, cats)})
 
 
+def _somar_digitados(st, tags: list[str], cats: list[str], c) -> tuple[list[str], list[str]]:
+    """Soma aos filtros do painel o que foi digitado, trocado pelos nomes parecidos que existem.
+
+    Um termo sem nada parecido fica como está (e não casa com nada), para não virar "tudo".
+    """
+    f_tags, f_cats = list(tags), list(cats)
+    todas_tags = [t for t, _ in st.index.tag_counts()]
+    todas_cats = sorted({x for n in st.index.all_notes() if (x := categoria_de(n.path))})
+    for t in c.tags:
+        f_tags += [x for x in (tags_aprox(t, todas_tags) or [t]) if x not in f_tags]
+    for cat in c.categorias:
+        f_cats += [x for x in (categorias_aprox(cat, todas_cats) or [cat]) if x not in f_cats]
+    return f_tags, f_cats
+
+
 @router.get("/cards/todos", response_class=HTMLResponse)
 def cards_all(request: Request, tag: list[str] = Query(default=[]), nota: str = "",
               cat: list[str] = Query(default=[]), q: str = "", estado: str = ""):
@@ -545,8 +560,7 @@ def cards_all(request: Request, tag: list[str] = Query(default=[]), nota: str = 
     st = S(request)
     tags, cats, note = _card_filters(st, tag, nota, cat)
     c = ler_consulta(q)
-    f_tags = tags + [t for t in c.tags if t not in tags]
-    f_cats = cats + [x for x in c.categorias if x not in cats]
+    f_tags, f_cats = _somar_digitados(st, tags, cats, c)
     path = note.path if note else None
     estado = estado if estado in ESTADOS else ""
     cards, contagem = list_cards(st.index, st.store, tags=f_tags, nota=path, q=c.texto, estado=estado,

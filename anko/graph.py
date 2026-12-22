@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .categorias import categoria_de, em_todas
+from .categorias import categoria_de, em_todas, tem_tag
 from .core.index import Index
 
 
@@ -91,7 +91,7 @@ def compute_stats(graph: Graph) -> GraphStats:
 
 
 def _tem_tag(n: dict, tag: str) -> bool:
-    return any(t == tag or t.startswith(tag + "/") for t in n["tags"])
+    return tem_tag(n["tags"], tag)
 
 
 def graph_json(graph: Graph, tag: str | None = None, hide_orphans: bool = False,

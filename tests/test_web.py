@@ -273,6 +273,10 @@ def test_explorador_categorias_e_organizacao(client, vault_dir):
     assert "Cálculo" in client.get("/p/explorador", params={"q": "#mat @calculo"}).text
     assert client.get("/api/grafo", params={"q": "@calculo"}).json()["nodes"][0]["title"] == "Cálculo"
     assert "O que é uma derivada" in client.get("/cards/todos", params={"q": "@matematica"}).text
+    # aproximado: @caclulo acha Cálculo; termo sem nada parecido não vira "tudo"
+    assert client.get("/api/grafo", params={"q": "@caclulo"}).json()["nodes"][0]["title"] == "Cálculo"
+    assert "O que é uma derivada" in client.get("/cards/todos", params={"q": "@caclulo"}).text
+    assert "O que é uma derivada" not in client.get("/cards/todos", params={"q": "#zzzz"}).text
     assert "Cálculo" in client.get("/cards", params={"cat": "Matemática"}).text
     # nova nota na categoria; nome repetido em outra pasta é recusado
     r = client.post("/nova", data={"titulo": "Limites", "categoria": "Matemática/Cálculo"}, follow_redirects=False)

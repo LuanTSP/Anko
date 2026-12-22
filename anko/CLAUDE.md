@@ -13,7 +13,7 @@
 | `graph.py` | grafo pai→filho, ilhas, estatísticas |
 | `cards.py` | revisões e FSRS: `ReviewStore`, `build_queue`, `list_cards`, `forecast`, `due_label` |
 | `tags.py`, `search.py` | renomear/apagar tag em massa; busca (rapidfuzz + FTS, filtros de tag e categoria) |
-| `categorias.py` | categoria = pasta dentro de `notas/`; `ler_consulta` (`#tag @categoria texto`) |
+| `categorias.py` | categoria = pasta dentro de `notas/`; `ler_consulta` (`#tag @categoria texto`), comparação aproximada |
 | `organizar.py` | criar/renomear pasta, mover, lixeira (`.trash/`), renomear nota reescrevendo `[[links]]` |
 | `auth.py`, `hashpw.py` | login (argon2 + cookie assinado), limite de tentativas |
 

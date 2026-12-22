@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from rapidfuzz import fuzz, process, utils
 
-from .categorias import em_todas
+from .categorias import em_todas, tem_tag
 from .core.index import Index, NoteRow
 
 
@@ -18,7 +18,7 @@ class Result:
 
 
 def _has_tags(note: NoteRow, tags: list[str]) -> bool:
-    return all(any(t == want or t.startswith(want + "/") for t in note.tags) for want in tags)
+    return all(tem_tag(note.tags, want) for want in tags)
 
 
 def search_notes(index: Index, query: str = "", tags: list[str] | None = None,

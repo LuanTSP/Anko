@@ -9,6 +9,11 @@ Busca (explorador, grafo e cards): ``#tag`` filtra por tag (inclui subtags), ``@
 filtra por categoria (inclui subcategorias) e o resto é texto. Ex.: ``#math MAMAMIA @calculo``.
 ``@calculo`` casa com qualquer pasta chamada "Cálculo" (sem diferenciar acento, maiúscula
 ou espaço/hífen); ``@matematica/calculo`` exige as pastas nessa sequência.
+
+A comparação é aproximada, por segmento do caminho (ver ``parecido``): ``@caclulo``, ``@calculi``
+e ``@calc`` acham "Cálculo"; ``#calculo`` acha a tag ``mat/calculo``. As listas marcadas no
+painel dos cards usam a forma exata (``na_categoria(..., aprox=False)``); o que foi digitado
+é traduzido para os nomes existentes com ``tags_aprox`` e ``categorias_aprox``.
 """
 
 from __future__ import annotations
@@ -16,6 +21,9 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from functools import lru_cache
+
+from rapidfuzz import fuzz
 
 from .core.parser import normalize_tag
 from .core.vault import NOTES_DIR
@@ -36,17 +44,63 @@ def normalizar(nome: str) -> str:
     return re.sub(r"[\s_]+", "-", s).strip("-/")
 
 
-def na_categoria(path: str, filtro: str) -> bool:
-    """A nota está na categoria do filtro ou em alguma subcategoria dela?"""
-    cat = categoria_de(path)
-    if not cat:
+LIMIAR = 80  # rapidfuzz.fuzz.ratio (0–100); "calculi" x "calculo" = 85,7
+
+
+@lru_cache(maxsize=8192)
+def parecido(digitado: str, nome: str) -> bool:
+    """O segmento digitado casa com o nome? (ambos já normalizados)
+
+    Igual; começo do nome (3+ letras, para a busca responder enquanto se digita); ou
+    parecido o bastante (4+ letras) com o nome inteiro ou com o começo dele.
+    """
+    if digitado == nome:
+        return True
+    if len(digitado) < 3:
         return False
-    alvo = [p for p in normalizar(filtro).split("/") if p]
+    if nome.startswith(digitado):
+        return True
+    if len(digitado) < 4:
+        return False
+    return (fuzz.ratio(digitado, nome) >= LIMIAR
+            or (len(nome) > len(digitado) and fuzz.ratio(digitado, nome[:len(digitado)]) >= LIMIAR))
+
+
+def _segmentos(caminho: str) -> list[str]:
+    return [p for p in normalizar(caminho).split("/") if p]
+
+
+def casa_sequencia(caminho: str, filtro: str, aprox: bool = True) -> bool:
+    """Os segmentos do filtro aparecem em sequência no caminho (em qualquer altura)?"""
+    alvo, segs = _segmentos(filtro), _segmentos(caminho)
     if not alvo:
         return False
-    segs = [normalizar(p) for p in cat.split("/")]
     n = len(alvo)
-    return any(segs[i:i + n] == alvo for i in range(len(segs) - n + 1))
+    if not aprox:
+        return any(segs[i:i + n] == alvo for i in range(len(segs) - n + 1))
+    return any(all(parecido(a, s) for a, s in zip(alvo, segs[i:i + n]))
+               for i in range(len(segs) - n + 1))
+
+
+def na_categoria(path: str, filtro: str, aprox: bool = True) -> bool:
+    """A nota está na categoria do filtro ou em alguma subcategoria dela?"""
+    cat = categoria_de(path)
+    return bool(cat) and casa_sequencia(cat, filtro, aprox)
+
+
+def tem_tag(tags: list[str], filtro: str) -> bool:
+    """Alguma tag da nota casa (aproximado) com o filtro? ``mat`` e ``calculo`` acham ``mat/calculo``."""
+    return any(casa_sequencia(t, filtro) for t in tags)
+
+
+def tags_aprox(filtro: str, existentes: list[str]) -> list[str]:
+    """Tags existentes que casam com o que foi digitado (para filtros que somam tags exatas)."""
+    return [t for t in existentes if casa_sequencia(t, filtro)]
+
+
+def categorias_aprox(filtro: str, existentes: list[str]) -> list[str]:
+    """Categorias existentes (caminhos) em que o que foi digitado casa, já com as filhas."""
+    return [c for c in existentes if casa_sequencia(c, filtro)]
 
 
 @dataclass
@@ -84,4 +138,5 @@ def em_todas(path: str, categorias: list[str]) -> bool:
 
 
 def em_alguma(path: str, categorias: list[str]) -> bool:
-    return any(na_categoria(path, f) for f in categorias)
+    """Para as categorias marcadas no painel dos cards: comparação exata."""
+    return any(na_categoria(path, f, aprox=False) for f in categorias)
