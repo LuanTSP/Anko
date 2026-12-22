@@ -148,7 +148,7 @@
       var params = new URLSearchParams();
       if (filtro) params.set("q", filtro);
       params.set("orfas", !orfas || orfas.checked ? "1" : "0");
-      fetch("/api/grafo?" + params.toString(), { credentials: "same-origin" })
+      fetch("/p/grafo-dados?" + params.toString(), { credentials: "same-origin" })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (!graph || elAtual !== el) return;

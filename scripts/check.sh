@@ -15,11 +15,13 @@ fi
 passo() { printf '\n\033[1m== %s\033[0m\n' "$1"; }
 
 passo "ruff (lint)"
-$PY -m ruff check anko tests
+$PY -m ruff check anko tests scripts
 passo "ruff (formatação)"
-$PY -m ruff format --check anko tests
+$PY -m ruff format --check anko tests scripts
 passo "pytest"
 $PY -m pytest -q
+passo "contrato da API em dia (web/openapi.json)"
+$PY scripts/openapi.py --check
 
 # Cliente (React + TypeScript), a partir da fase 3 da refatoração.
 if [[ -f web/package.json ]]; then

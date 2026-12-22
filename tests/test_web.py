@@ -52,7 +52,7 @@ def test_pages_render(client):
     assert "nota-rodape" not in nota.text and "Nova nota filha" not in nota.text  # sem rodapé nem pai/filho
     assert client.get("/nota/NaoExiste").status_code == 404
     assert client.get("/grafo").status_code == 200
-    data = client.get("/api/grafo").json()
+    data = client.get("/p/grafo-dados").json()
     assert len(data["nodes"]) == 7 and len(data["links"]) == 4
     assert client.get("/tags").status_code == 200
     assert "3 nota(s)" in client.get("/tags/previa?tag=mat&acao=apagar").text
@@ -289,10 +289,10 @@ def test_explorador_categorias_e_organizacao(client, vault_dir):
     res = client.get("/p/explorador", params={"q": "@matematica"}).text
     assert "Cálculo" in res and "Farinha" not in res
     assert "Cálculo" in client.get("/p/explorador", params={"q": "#mat @calculo"}).text
-    assert client.get("/api/grafo", params={"q": "@calculo"}).json()["nodes"][0]["title"] == "Cálculo"
+    assert client.get("/p/grafo-dados", params={"q": "@calculo"}).json()["nodes"][0]["title"] == "Cálculo"
     assert "O que é uma derivada" in client.get("/cards/todos", params={"q": "@matematica"}).text
     # aproximado: @caclulo acha Cálculo; termo sem nada parecido não vira "tudo"
-    assert client.get("/api/grafo", params={"q": "@caclulo"}).json()["nodes"][0]["title"] == "Cálculo"
+    assert client.get("/p/grafo-dados", params={"q": "@caclulo"}).json()["nodes"][0]["title"] == "Cálculo"
     assert "O que é uma derivada" in client.get("/cards/todos", params={"q": "@caclulo"}).text
     assert "O que é uma derivada" not in client.get("/cards/todos", params={"q": "#zzzz"}).text
     assert "Cálculo" in client.get("/cards", params={"cat": "Matemática"}).text

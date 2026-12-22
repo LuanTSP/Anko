@@ -3,6 +3,8 @@
 - `pytest -q` na raiz. `conftest.py` copia `fixtures/vault` para um diretório temporário
   a cada teste (fixtures `vault_dir`, `vault`, `index`, `settings`); nunca altere a fixture
   durante um teste.
+- `test_api.py` cobre a API JSON (`/api/*`): entra por `POST /api/auth/entrar` e confere
+  status, formato e erros (400/404/422). O gerador do SSE (`eventos.fluxo`) tem `limite=`.
 - `test_web.py` usa `TestClient(create_app(settings))` com login (`senha-de-teste`).
   Para simular o htmx: `headers={"HX-Request": "true", "HX-Target": "centro"}` (ou o alvo
   parcial, ex.: `cards-lista`).
@@ -12,7 +14,7 @@
 
 ## O que há no vault de exemplo (`fixtures/vault`)
 - 7 notas: Álgebra Linear, Cálculo, Farinha, Isolada, Matemática, Receitas,
-  Transformada de Fourier. `api/grafo` → 7 nós e 4 links (sem direção); `Cálculo` tem `[[Limites]]` quebrado.
+  Transformada de Fourier. O grafo → 7 nós e 4 links (sem direção); `Cálculo` tem `[[Limites]]` quebrado.
 - 3 cards: 2 em Cálculo (`O que é uma derivada? :: ...` e um multilinha com `?`) e 1 em
   Transformada de Fourier (tag `sinais`). O `x :: y` dentro de bloco de código não conta.
 - Tags com hierarquia (`mat`, `mat/calculo`), um comentário no YAML de Cálculo (deve ser

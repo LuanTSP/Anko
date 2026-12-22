@@ -34,7 +34,8 @@ mensagens e commits.
 scripts/dev.sh                    # servidor local com recarga automática (http://127.0.0.1:8000)
 scripts/dev.sh --limpar           # recria dev/vault (cópia de tests/fixtures/vault) e dev/data
 DEV_VAULT=~/copia scripts/dev.sh  # outro vault: use sempre uma CÓPIA, o app grava nele
-scripts/check.sh                  # ruff (lint + formatação) e pytest; --docker também na imagem
+scripts/check.sh                  # ruff, pytest e contrato da API em dia; --docker também na imagem
+.venv/bin/python scripts/openapi.py  # regrava web/openapi.json depois de mudar esquemas/rotas da API
 .venv/bin/python -m pytest -q     # só os testes (o dev.sh cria o .venv com '.[dev]')
 .venv/bin/ruff format anko tests  # formata (o check.sh só confere)
 node scripts/e2e/smoke.mjs        # fumaça no navegador (Chrome headless), com o dev.sh rodando
@@ -50,7 +51,8 @@ node scripts/e2e/smoke.mjs        # fumaça no navegador (Chrome headless), com 
 ## Mapa
 - `docs/arquitetura.md` – arquitetura alvo, **refatoração em fases (estado atual)** e a receita
   para criar uma funcionalidade. Leia antes de mexer na estrutura.
-- `anko/` – backend (ver `anko/CLAUDE.md`).
+- `anko/` – backend (ver `anko/CLAUDE.md`); API JSON em `/api/*`, uma fatia por pasta com seu `CLAUDE.md`.
+- `web/openapi.json` – contrato da API (gerado; o cliente React da fase 3 gera os tipos dele).
 - `anko/web/` – rotas, templates, JS e CSS do cliente (ver `anko/web/CLAUDE.md`).
 - `tests/` – pytest + vault de exemplo (ver `tests/CLAUDE.md`).
 - `scripts/dev.sh` – servidor de desenvolvimento. `scripts/e2e/` – roteiros de navegador

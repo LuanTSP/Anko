@@ -1,0 +1,9 @@
+# cards
+
+Flashcards com FSRS. `revisoes.py`: histórico por dispositivo (`ReviewStore`, só anexa). `servico.py`: fila, lista, previsão, filtros.
+
+- `GET /api/cards/fila` → `{resumo, carta|null}` · `GET /api/cards?q&estado` → `{cards, contagem}` ·
+  `GET /api/cards/previsao` · `POST /api/cards/responder {card_id, nota 1–4, ms}` → 204 (404 se o card não existe).
+- Filtros comuns: `tag` e `cat` repetíveis (qualquer um casa) e `nota` (slug ou caminho).
+- No `q` da lista, `#tag`/`@categoria` digitados viram os nomes existentes parecidos (`somar_digitados`).
+- `card_id` = hash da frente: mudar a pergunta cria um card novo.

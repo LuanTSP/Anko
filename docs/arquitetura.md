@@ -14,7 +14,7 @@ autorização do usuário.
 |---|---|---|
 | 0 | ruff, `scripts/check.sh` e este documento | feita |
 | 1 | backend em fatias por feature, **sem mudar comportamento** | feita |
-| 2 | API JSON (`/api/*`, Pydantic), SSE `/api/eventos`, tipos gerados para o cliente | a fazer |
+| 2 | API JSON (`/api/*`, Pydantic), SSE `/api/eventos`, contrato `web/openapi.json` | feita |
 | 3 | cliente React + TypeScript + Vite com **paridade** total, em `/` (antigo em `/legado`) | a fazer |
 | 4 | remover Jinja, htmx, `static/js` e `vendor/` antigos | a fazer |
 | 5 | rodapé Links / Backlinks; grafo por categorias | a fazer |
@@ -28,19 +28,18 @@ Ao terminar uma fase, atualize a tabela no mesmo commit.
    servidor e no cliente: `notas`, `grafo`, `cards`, `explorador`, `busca`, `tags`,
    `organizar`, `categorias`, `auth`.
 2. **Contrato tipado de ponta a ponta.**
-   - Os esquemas Pydantic geram o OpenAPI, e o OpenAPI gera `web/src/api/tipos.gen.ts` com
-     `openapi-typescript`.
-   - O arquivo gerado é versionado, e o `check.sh` falha se ele estiver desatualizado.
+   - Os esquemas Pydantic geram o OpenAPI (`scripts/openapi.py` → `web/openapi.json`), e o
+     OpenAPI gera `web/src/api/tipos.gen.ts` com `openapi-typescript` (fase 3).
+   - Os dois arquivos são versionados, e o `check.sh` falha se estiverem desatualizados.
 3. **Camadas finas.**
    - `api.py` só cuida de HTTP; `servico.py` não sabe nada de HTTP e é testado direto.
    - No cliente, componentes não fazem `fetch`: usam hooks da feature, que usam o cliente
      tipado.
-4. **Arquivos pequenos** (até ~300 linhas). Cada feature ganha um `CLAUDE.md` curto (o que é,
-   arquivos, regras) quando passar a ter API e esquemas (fase 2); até lá, a docstring do
-   `servico.py` e a tabela de `anko/CLAUDE.md` bastam.
+4. **Arquivos pequenos** (até ~300 linhas). Cada feature tem um `CLAUDE.md` curto (o que é,
+   rotas, regras) em `anko/<feature>/`.
 5. **Uma fonte da verdade por regra.**
    - Markdown, wikilinks, cards e tags ficam só no Python (`anko/core/parser.py`,
-     `anko/render.py`).
+     `anko/core/render.py`).
    - O cliente nunca reimplementa o parser: a pré-visualização do editor usa o renderizador
      do servidor.
 6. **Um comando verifica tudo:** `scripts/check.sh`. O e2e no navegador roda à parte.
@@ -53,16 +52,27 @@ anko/
   app.py          create_app: routers, estáticos do cliente (web/dist), CSP, auth
   config.py
   core/           vault, parser, index, watcher, render
-  eventos.py      SSE /api/eventos: versão do índice e caminhos alterados
+  estado.py       AppState e a dependência Estado das rotas
+  esquemas.py     esquemas comuns (Erro, NotaRef, NotaResumo, TagContagem)
+  eventos.py      SSE /api/eventos: evento `vault` com a versão (caminhos alterados: quando o editor pedir)
   <feature>/
     esquemas.py   Pydantic (entrada e saída)
     servico.py    regra pura (o código atual, só movido)
     api.py        APIRouter fino em /api/<feature>
 ```
-Contratos já combinados para as fases 5 e 6:
+**API (fase 2, pronta):**
+- Tudo em `/api/*`, com 401 em JSON (`{"detail": "Não autenticado."}`) sem sessão; `/api/auth/*`
+  é público. Erros de regra: 400/404 com `{"detail": "..."}`; corpo inválido: 422.
+- O cliente antigo segue nas rotas HTML (fora do OpenAPI); o JSON do `grafo.js` antigo mudou
+  para `/p/grafo-dados`, liberando `/api/grafo` para o formato novo.
+- `GET /api/openapi.json` serve o contrato (com login); `scripts/openapi.py` grava a cópia
+  versionada em `web/openapi.json`.
 
-- **Nota:** `GET /api/notas/{slug}` devolve `html`, `topicos`, `meta`, `links` e `backlinks`.
-  - `links` vem de `index.outgoing`, sem repetições, com os quebrados marcados.
+Contratos para as fases 5 e 6:
+
+- **Nota (já na API):** `GET /api/notas/{slug}` devolve `html`, `topicos`, `links`, `backlinks`
+  e `versao` (hash do texto).
+  - `links` vem de `index.outgoing`, sem repetições; quebrados têm `nota: null`.
   - `backlinks` vem de `index.incoming`.
   - O rodapé é calculado do índice, nunca gravado no arquivo.
 - **Gravação:** `PUT /api/notas/{path}` recebe `{texto, versao}`, em que `versao` é o hash
@@ -70,7 +80,7 @@ Contratos já combinados para as fases 5 e 6:
   `Vault.atomic_write` e `index.update_paths`.
 - **Grafo:** `GET /api/grafo?visao=notas|categorias&q=…`. O esquema é comum às visões:
   `{nos: [{id, tipo, rotulo, grupo, slug?}], arestas: [{origem, destino, tipo}]}`.
-  - Cada visão é um arquivo em `anko/grafo/visoes/`, registrado num dicionário.
+  - Cada visão é um arquivo em `anko/grafo/visoes/`, registrado em `VISOES` (hoje só `notas`).
   - Na visão `categorias`, as categorias são nós coloridos, e as arestas vão de categoria
     para subcategoria e de categoria para nota (só a categoria direta).
 
@@ -103,7 +113,8 @@ uvicorn e o Vite (com proxy de `/api`). A CSP fica estrita em produção.
 2. **Regra:** `anko/<feature>/servico.py`, uma função pura que recebe o índice e o vault, com
    teste em `tests/test_<feature>.py`.
 3. **Rota:** `anko/<feature>/api.py` chama o serviço, com teste de API (status e erros).
-4. **Contrato:** `cd web && npm run gen:api` atualiza `tipos.gen.ts`.
+4. **Contrato:** `.venv/bin/python scripts/openapi.py` atualiza `web/openapi.json` e
+   `cd web && npm run gen:api` atualiza `tipos.gen.ts` (a partir da fase 3).
 5. **Hook:** `web/src/features/<feature>/use<Algo>.ts`, com useQuery ou useMutation e a
    invalidação pelos eventos.
 6. **Tela:** componentes em `web/src/features/<feature>/`, usando os componentes de `ui/`, sem

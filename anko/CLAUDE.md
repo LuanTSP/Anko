@@ -1,12 +1,15 @@
 # Backend (`anko/`)
 
-Organizado em **fatias por funcionalidade** (ver `docs/arquitetura.md`): cada pasta tem um
-`servico.py` com a regra pura (sem HTTP), testado direto no pytest. As rotas HTML do cliente
-antigo ficam em `web/rotas/<feature>.py` e só chamam os serviços.
+Organizado em **fatias por funcionalidade** (ver `docs/arquitetura.md`): cada pasta tem
+`servico.py` (regra pura, sem HTTP, testada direto no pytest), `esquemas.py` (Pydantic) e
+`api.py` (APIRouter fino em `/api/<feature>`), mais um `CLAUDE.md` curto. As rotas HTML do
+cliente antigo ficam em `web/rotas/<feature>.py` e também só chamam os serviços.
 
 | Onde | Papel |
 |---|---|
 | `app.py` | `create_app()`: indexa o vault, monta o `AppState` (settings, vault, index, store, renderer, auth, grafo em cache), middleware de auth/CSP/cache, estáticos, `/dev/versao` |
+| `estado.py`, `esquemas.py` | `AppState` e a dependência `Estado` (`def rota(st: Estado)`); esquemas comuns (`Erro`, `NotaRef`, `NotaResumo`, `ERROS`) |
+| `eventos.py` | SSE `GET /api/eventos`: evento `vault` com a versão a cada mudança (índice ou pastas) |
 | `config.py` | `Settings` a partir de `ANKO_*` (VAULT, DATA, DEVICE, HOST, PORT, AUTH, DEV, …); `validate()` falha cedo |
 | `__main__.py`, `hashpw.py` | `python -m anko` (uvicorn; `reload` no modo dev); `python -m anko.hashpw` define a senha |
 | `core/vault.py` | acesso ao vault (layout, leitura, escrita atômica, conflitos do Syncthing, criar nota pelo template) |
@@ -21,9 +24,9 @@ antigo ficam em `web/rotas/<feature>.py` e só chamam os serviços.
 | `busca/` | busca de notas (rapidfuzz no título + FTS5 no texto, filtros de tag e categoria) |
 | `organizar/` | criar/renomear pasta, mover, lixeira (`.trash/`), renomear nota reescrevendo `[[links]]` |
 | `tags/` | renomear/apagar tag em massa (YAML preservado com ruamel) |
-| `grafo/` | grafo sem direção (links), ilhas, notas isoladas, estatísticas, JSON do force-graph |
+| `grafo/` | grafo sem direção (links), ilhas, notas isoladas, estatísticas; `visoes/` registra as visões da API |
 | `cards/` | `revisoes.py`: histórico por dispositivo e FSRS (`ReviewStore`); `servico.py`: fila, lista, previsão, filtros |
-| `auth/` | login (argon2 + cookie assinado), limite de tentativas |
+| `auth/` | login (argon2 + cookie assinado), limite de tentativas; `/api/auth/*` é público |
 | `web/` | cliente antigo (htmx + Jinja): `rotas/`, `templates/`, `static/` (ver `web/CLAUDE.md`); sai na fase 4 |
 
 ## Regras que não podem quebrar

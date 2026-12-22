@@ -18,7 +18,7 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
   antigo, ainda usado pelas páginas `/notas` e `/tags`.
 
 ## Rotas (em `rotas/`, um arquivo por funcionalidade; a regra fica nos serviços de `anko/<feature>/`)
-`/` início · `/nota/{slug}` · `/nova` · `/grafo` + `/api/grafo` · `/cards` (revisar) ·
+`/` início · `/nota/{slug}` · `/nova` · `/grafo` + `/p/grafo-dados` (JSON do grafo.js) · `/cards` (revisar) ·
 `/cards/todos` (lista; filtros `tag`, `nota`, `q`, `estado`) · `POST /cards/responder` ·
 `/p/explorador` (árvore/busca; `poll=1&v=<versão>` devolve 204 se nada mudou; a versão
 inclui as pastas, porque pasta vazia não mexe no índice) · `POST /org/{pasta,renomear-pasta,
