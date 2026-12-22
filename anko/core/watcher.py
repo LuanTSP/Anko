@@ -15,7 +15,7 @@ log = logging.getLogger("anko.watcher")
 
 
 class _Handler(FileSystemEventHandler):
-    def __init__(self, watcher: "VaultWatcher"):
+    def __init__(self, watcher: VaultWatcher):
         self.watcher = watcher
 
     def on_any_event(self, event: FileSystemEvent) -> None:

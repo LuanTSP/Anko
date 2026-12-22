@@ -135,8 +135,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if path.startswith("/static/"):
             # Com ?v=hash o conteúdo nunca muda naquela URL; sem versão, sempre revalida (ETag).
             versioned = "v=" in request.url.query
-            response.headers["Cache-Control"] = (
-                "public, max-age=31536000, immutable" if versioned else "no-cache")
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable" if versioned else "no-cache"
         return response
 
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")

@@ -1,0 +1,112 @@
+# Arquitetura do Anko e refatoração em fases
+
+Documento de referência para quem (pessoa ou agente) for mexer na estrutura do projeto.
+A refatoração foi aprovada pelo usuário em 2026-12-22. Ela deixa o código pronto para três
+funcionalidades grandes: **editor próprio** (escreve em markdown, lê formatado), **rodapé
+automático Links / Backlinks** e **grafo com visões por notas e por categorias**.
+
+## Estado das fases
+
+Cada fase é uma branch `feature/…` a partir da `develop`. Merge e push só acontecem com a
+autorização do usuário.
+
+| Fase | O quê | Estado |
+|---|---|---|
+| 0 | ruff, `scripts/check.sh` e este documento | feita |
+| 1 | backend em fatias por feature, **sem mudar comportamento** | a fazer |
+| 2 | API JSON (`/api/*`, Pydantic), SSE `/api/eventos`, tipos gerados para o cliente | a fazer |
+| 3 | cliente React + TypeScript + Vite com **paridade** total, em `/` (antigo em `/legado`) | a fazer |
+| 4 | remover Jinja, htmx, `static/js` e `vendor/` antigos | a fazer |
+| 5 | rodapé Links / Backlinks; grafo por categorias | a fazer |
+| 6 | editor (só quando o usuário pedir) | a fazer |
+
+Ao terminar uma fase, atualize a tabela no mesmo commit.
+
+## Princípios
+
+1. **Fatias por funcionalidade.** Cada feature mora num lugar só, com o mesmo nome no
+   servidor e no cliente: `notas`, `grafo`, `cards`, `explorador`, `busca`, `tags`,
+   `organizar`, `categorias`, `auth`.
+2. **Contrato tipado de ponta a ponta.**
+   - Os esquemas Pydantic geram o OpenAPI, e o OpenAPI gera `web/src/api/tipos.gen.ts` com
+     `openapi-typescript`.
+   - O arquivo gerado é versionado, e o `check.sh` falha se ele estiver desatualizado.
+3. **Camadas finas.**
+   - `api.py` só cuida de HTTP; `servico.py` não sabe nada de HTTP e é testado direto.
+   - No cliente, componentes não fazem `fetch`: usam hooks da feature, que usam o cliente
+     tipado.
+4. **Arquivos pequenos** (até ~300 linhas). Cada feature tem um `CLAUDE.md` curto: o que é,
+   arquivos e regras.
+5. **Uma fonte da verdade por regra.**
+   - Markdown, wikilinks, cards e tags ficam só no Python (`anko/core/parser.py`,
+     `anko/render.py`).
+   - O cliente nunca reimplementa o parser: a pré-visualização do editor usa o renderizador
+     do servidor.
+6. **Um comando verifica tudo:** `scripts/check.sh`. O e2e no navegador roda à parte.
+
+## Estrutura alvo
+
+### Servidor
+```
+anko/
+  app.py          create_app: routers, estáticos do cliente (web/dist), CSP, auth
+  config.py
+  core/           vault, parser, index, watcher, render
+  eventos.py      SSE /api/eventos: versão do índice e caminhos alterados
+  <feature>/
+    esquemas.py   Pydantic (entrada e saída)
+    servico.py    regra pura (o código atual, só movido)
+    api.py        APIRouter fino em /api/<feature>
+```
+Contratos já combinados para as fases 5 e 6:
+
+- **Nota:** `GET /api/notas/{slug}` devolve `html`, `topicos`, `meta`, `links` e `backlinks`.
+  - `links` vem de `index.outgoing`, sem repetições, com os quebrados marcados.
+  - `backlinks` vem de `index.incoming`.
+  - O rodapé é calculado do índice, nunca gravado no arquivo.
+- **Gravação:** `PUT /api/notas/{path}` recebe `{texto, versao}`, em que `versao` é o hash
+  lido. Se o arquivo mudou no disco (Syncthing), responde 409 com o texto atual. Usa
+  `Vault.atomic_write` e `index.update_paths`.
+- **Grafo:** `GET /api/grafo?visao=notas|categorias&q=…`. O esquema é comum às visões:
+  `{nos: [{id, tipo, rotulo, grupo, slug?}], arestas: [{origem, destino, tipo}]}`.
+  - Cada visão é um arquivo em `anko/grafo/visoes/`, registrado num dicionário.
+  - Na visão `categorias`, as categorias são nós coloridos, e as arestas vão de categoria
+    para subcategoria e de categoria para nota (só a categoria direta).
+
+### Cliente (`web/`)
+```
+web/src/
+  main.tsx, app/      roteador, shell (painéis, gavetas, atividades), abas (zustand), tema
+  api/                cliente tipado (openapi-fetch), tipos.gen.ts, useEventos (SSE)
+  ui/                 design system libadwaita: Barra, Botao, Icone, Dialogo, Menu,
+                      ListaCaixa, Chip, Etiqueta, Status, Rolagem, Markdown (HTML + KaTeX)
+  features/<feature>/ componentes + hooks + CLAUDE.md da feature
+  estilos/tokens.css  o :root atual do app.css
+```
+**Dependências:**
+- base: react, react-router, @tanstack/react-query, zustand;
+- contrato: openapi-typescript e openapi-fetch;
+- grafo e matemática: force-graph e katex;
+- editor (fase 6): @codemirror/*;
+- testes e lint: vitest, @testing-library/react, @playwright/test, eslint.
+
+Sem kit de UI: os componentes seguem o visual atual (ver `anko/web/CLAUDE.md`, seção Visual).
+
+**Entrega:** o `Dockerfile` passa a ter duas etapas. O `node:22` faz o build do `web/dist`, que
+é copiado para a imagem Python, então não há Node no runtime. No dev, o `scripts/dev.sh` sobe o
+uvicorn e o Vite (com proxy de `/api`). A CSP fica estrita em produção.
+
+## Receita: nova funcionalidade (a partir da fase 2)
+
+1. **Esquema:** `anko/<feature>/esquemas.py`, com os modelos Pydantic de entrada e saída.
+2. **Regra:** `anko/<feature>/servico.py`, uma função pura que recebe o índice e o vault, com
+   teste em `tests/test_<feature>.py`.
+3. **Rota:** `anko/<feature>/api.py` chama o serviço, com teste de API (status e erros).
+4. **Contrato:** `cd web && npm run gen:api` atualiza `tipos.gen.ts`.
+5. **Hook:** `web/src/features/<feature>/use<Algo>.ts`, com useQuery ou useMutation e a
+   invalidação pelos eventos.
+6. **Tela:** componentes em `web/src/features/<feature>/`, usando os componentes de `ui/`, sem
+   CSS solto fora dos tokens.
+7. **Navegador:** teste Playwright do comportamento.
+8. **Fechamento:** `scripts/check.sh` verde, atualizar o `CLAUDE.md` da feature e commitar na
+   branch.

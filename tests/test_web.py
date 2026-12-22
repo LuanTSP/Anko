@@ -68,7 +68,14 @@ def test_htmx_partial_search(client):
 
 def test_create_note_flow(client, settings):
     login(client)
-    r = client.post("/nova", data={"titulo": "Limites", "tags": "mat calc", }, follow_redirects=False)
+    r = client.post(
+        "/nova",
+        data={
+            "titulo": "Limites",
+            "tags": "mat calc",
+        },
+        follow_redirects=False,
+    )
     assert r.status_code == 303 and r.headers["location"] == "/nota/Limites?criada=1"
     assert (settings.vault / "notas" / "Limites.md").exists()
     page = client.get("/nota/Cálculo").text
@@ -88,8 +95,11 @@ def test_review_flow(client, settings):
     login(client)
     page = client.get("/cards").text
     card = re.search(r'name="card_id" value="(\w+)"', page).group(1)
-    r = client.post("/cards/responder", data={"card_id": card, "rating": "3", "tags": "", "ms": "1500"},
-                    headers={"HX-Request": "true"})
+    r = client.post(
+        "/cards/responder",
+        data={"card_id": card, "rating": "3", "tags": "", "ms": "1500"},
+        headers={"HX-Request": "true"},
+    )
     assert r.status_code == 200 and 'id="carta"' in r.text and "<header" not in r.text
     assert 'id="cards-resumo" class="painel-secao cards-resumo" hx-swap-oob="true"' in r.text
     assert 'id="cards-previsao"' in r.text
@@ -112,7 +122,9 @@ def test_cards_tab(client):
     assert old.status_code == 303 and old.headers["location"] == "/cards?tag=mat"
     # filtro por nota (slug ou caminho) mostra só os cards dela
     so = client.get("/cards/todos?nota=Cálculo").text
-    assert "2 card(s)" in so and "derivada" in so and "Fourier" not in so.split('id="cards-lista"')[1].split("</div>")[0]
+    assert (
+        "2 card(s)" in so and "derivada" in so and "Fourier" not in so.split('id="cards-lista"')[1].split("</div>")[0]
+    )
     assert "Remover filtro de nota" in so
     assert "2 card(s)" in client.get("/cards/todos?nota=notas/Cálculo.md").text
     todos = client.get("/cards/todos")
@@ -197,7 +209,14 @@ def test_explorer_partial(client):
 
 def test_create_note_via_htmx(client):
     login(client)
-    r = client.post("/nova", data={"titulo": "Limites", "tags": "", }, headers=HX_CENTRO)
+    r = client.post(
+        "/nova",
+        data={
+            "titulo": "Limites",
+            "tags": "",
+        },
+        headers=HX_CENTRO,
+    )
     assert r.status_code == 200 and "/nota/Limites" in r.headers["HX-Location"]
     assert r.headers["HX-Trigger"] == "arvore-mudou"
     dup = client.post("/nova", data={"titulo": "Limites"}, headers=HX_CENTRO)
@@ -213,7 +232,7 @@ def test_static_assets_are_versioned(client):
     assert re.search(r'src="/static/js/rolagem\.js\?v=[0-9a-f]{12}"', page)
     assert "immutable" in client.get(m.group(1)).headers["Cache-Control"]
     assert client.get("/static/css/app.css").headers["Cache-Control"] == "no-cache"
-    assert re.search(r'/static/css/app\.css\?v=', client.get("/login").text)
+    assert re.search(r"/static/css/app\.css\?v=", client.get("/login").text)
 
 
 def test_visual_fonte_e_icones(client):
@@ -255,7 +274,7 @@ def test_no_dev_endpoints_in_production(client):
 def test_explorador_categorias_e_organizacao(client, vault_dir):
     login(client)
     page = client.get("/").text
-    assert 'data-pasta="notas"' not in page and 'data-path="notas/Cálculo.md"' in page   # notas/ não aparece
+    assert 'data-pasta="notas"' not in page and 'data-path="notas/Cálculo.md"' in page  # notas/ não aparece
     v0 = re.search(r'id="arvore-v" value="([^"]+)"', page).group(1)
     r = client.post("/org/pasta", data={"pai": "", "nome": "Matemática"})
     assert r.json() == {"ok": True, "categoria": "Matemática"} and r.headers["HX-Trigger"] == "arvore-mudou"

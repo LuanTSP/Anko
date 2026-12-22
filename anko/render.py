@@ -5,8 +5,8 @@ from __future__ import annotations
 import html
 import re
 import unicodedata
+from collections.abc import Callable
 from pathlib import PurePosixPath
-from typing import Callable
 from urllib.parse import quote, unquote
 
 from markdown_it import MarkdownIt
@@ -102,8 +102,10 @@ def _render_wikilink(self, tokens, idx, options, env) -> str:
     slug = resolve(target)
     cls = "wikilink embed" if embed else "wikilink"
     if slug is None:
-        return (f'<a class="{cls} quebrado" title="Nota não existe: criar" '
-                f'href="/nova?titulo={quote(PurePosixPath(target).name)}">{html.escape(label)}</a>')
+        return (
+            f'<a class="{cls} quebrado" title="Nota não existe: criar" '
+            f'href="/nova?titulo={quote(PurePosixPath(target).name)}">{html.escape(label)}</a>'
+        )
     href = note_url(slug) + (anchor_href(section) if section else "")
     return f'<a class="{cls}" href="{href}">{html.escape(label)}</a>'
 
@@ -143,8 +145,10 @@ def _heading_ids(state) -> None:
 
 def _render_hashtag(self, tokens, idx, options, env) -> str:
     tag = tokens[idx].meta["tag"]
-    return (f'<a class="tag" hx-boost="false" data-tag="{html.escape(tag.lower())}" '
-            f'href="/notas?tag={quote(tag.lower())}">#{html.escape(tag)}</a>')
+    return (
+        f'<a class="tag" hx-boost="false" data-tag="{html.escape(tag.lower())}" '
+        f'href="/notas?tag={quote(tag.lower())}">#{html.escape(tag)}</a>'
+    )
 
 
 def _local(src: str) -> bool:

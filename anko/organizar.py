@@ -71,8 +71,7 @@ def listar_categorias(vault: Vault) -> list[str]:
     raiz = vault.root / NOTES_DIR
     out: list[str] = []
     for dirpath, dirnames, _ in os.walk(raiz):
-        dirnames[:] = sorted((d for d in dirnames if not d.startswith(".") and d not in IGNORED_DIRS),
-                             key=str.lower)
+        dirnames[:] = sorted((d for d in dirnames if not d.startswith(".") and d not in IGNORED_DIRS), key=str.lower)
         for d in dirnames:
             out.append((Path(dirpath) / d).relative_to(raiz).as_posix())
     return sorted(out, key=str.lower)
@@ -99,7 +98,7 @@ def renomear_categoria(vault: Vault, cat: str, novo: str) -> tuple[str, set[str]
         raise OrgError(f"Já existe {novo!r} nesta categoria.")
     antes = _notas_em(vault, p)
     p.rename(alvo)
-    return vault.rel(alvo)[len(NOTES_DIR) + 1:], antes | _notas_em(vault, alvo)
+    return vault.rel(alvo)[len(NOTES_DIR) + 1 :], antes | _notas_em(vault, alvo)
 
 
 # --------------------------------------------------------------------------- mover
@@ -159,7 +158,7 @@ def _novo_alvo(inner: str, velho_lc: str, novo: str) -> str | None:
     corte = min([i for i in (inner.find("|"), inner.find("#"), inner.find("^")) if i >= 0] or [len(inner)])
     alvo, resto = inner[:corte], inner[corte:]
     sp = alvo.rstrip()
-    fim = alvo[len(sp):]
+    fim = alvo[len(sp) :]
     ext = ".md" if sp.lower().endswith(".md") else ""
     base = sp[:-3] if ext else sp
     pasta = base.rsplit("/", 1)[0] + "/" if "/" in base else ""
@@ -172,10 +171,10 @@ def reescrever_links(texto: str, velho: str, novo: str) -> str:
     velho_lc = velho.lower()
     partes, pos = [], 0
     for m in WIKILINK_RE.finditer(mascarado):
-        novo_inner = _novo_alvo(corpo[m.start(2):m.end(2)], velho_lc, novo)
+        novo_inner = _novo_alvo(corpo[m.start(2) : m.end(2)], velho_lc, novo)
         if novo_inner is None:
             continue
-        partes += [corpo[pos:m.start(2)], novo_inner]
+        partes += [corpo[pos : m.start(2)], novo_inner]
         pos = m.end(2)
     if not partes:
         return texto
@@ -237,8 +236,9 @@ def renomear_nota(index: Index, origem: str, novo_titulo: str) -> tuple[str, set
     # quem aponta para ela (só se o nome antigo resolve para esta nota, não para homônima)
     citantes: list[str] = []
     if index.resolve(velho) is not None and index.resolve(velho).path == origem:
-        citantes = [r["src"] for r in index._rows(
-            "SELECT DISTINCT src FROM links WHERE target_lc = ?", (velho.lower(),))]
+        citantes = [
+            r["src"] for r in index._rows("SELECT DISTINCT src FROM links WHERE target_lc = ?", (velho.lower(),))
+        ]
     src.rename(alvo)
     novo_rel = vault.rel(alvo)
     mudadas = {origem, novo_rel}

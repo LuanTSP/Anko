@@ -12,7 +12,7 @@ import json
 import os
 import threading
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fsrs import Card as FsrsCard
@@ -70,7 +70,7 @@ class Queue:
 
 def _parse_ts(value: str) -> datetime:
     dt = datetime.fromisoformat(value)
-    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
 def format_interval(delta: timedelta) -> str:
@@ -132,8 +132,11 @@ class ReviewStore:
                     rating = int(d["rating"])
                     if rating not in RATINGS:
                         continue
-                    events.append(ReviewEvent(str(d["card"]), rating, _parse_ts(d["ts"]),
-                                              str(d.get("device", name[:-6])), d.get("ms")))
+                    events.append(
+                        ReviewEvent(
+                            str(d["card"]), rating, _parse_ts(d["ts"]), str(d.get("device", name[:-6])), d.get("ms")
+                        )
+                    )
                 except (ValueError, KeyError, TypeError):
                     continue  # linha parcial (sincronização em andamento) ou inválida
         events.sort(key=lambda e: (e.ts, e.device))
@@ -164,7 +167,7 @@ class ReviewStore:
     def record(self, card_id: str, rating: int, ts: datetime | None = None, duration_ms: int | None = None) -> None:
         if rating not in RATINGS:
             raise ValueError("Nota de revisão inválida.")
-        ts = (ts or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        ts = (ts or datetime.now(UTC)).astimezone(UTC)
         entry = {"card": card_id, "rating": rating, "ts": ts.isoformat(timespec="seconds"), "device": self.device}
         if duration_ms is not None:
             entry["ms"] = int(duration_ms)
@@ -178,7 +181,7 @@ class ReviewStore:
             self._key = None  # força recarga
 
     def preview_intervals(self, card_id: str, now: datetime | None = None) -> dict[int, str]:
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         st = self.states().get(card_id)
         base = st.fsrs if st else FsrsCard(card_id=1)
         out = {}
@@ -188,8 +191,9 @@ class ReviewStore:
         return out
 
 
-def allowed_paths(index: Index, tags: list[str] | None = None, nota: str | None = None,
-                  categorias: list[str] | None = None) -> set[str] | None:
+def allowed_paths(
+    index: Index, tags: list[str] | None = None, nota: str | None = None, categorias: list[str] | None = None
+) -> set[str] | None:
     """Notas cujos cards entram no filtro; None = todas.
 
     Tags: qualquer uma das marcadas (inclui subtags). Categorias: qualquer uma das marcadas
@@ -217,7 +221,7 @@ def build_queue(
     nota: str | None = None,
     categorias: list[str] | None = None,
 ) -> Queue:
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     today = now.astimezone().date()
     states = store.states()
     allowed = allowed_paths(index, tags, nota, categorias)
@@ -283,8 +287,8 @@ class CardInfo:
     back: str
     line: int
     state: CardState | None
-    estado: str          # "novo" | "aprendendo" | "revisão"
-    pendente: bool       # vencido agora
+    estado: str  # "novo" | "aprendendo" | "revisão"
+    pendente: bool  # vencido agora
     due: datetime | None
 
     @property
@@ -300,7 +304,7 @@ def due_label(due: datetime | None, now: datetime | None = None) -> str:
     """Quando o cartão volta: "agora", "atrasado 3 d", "em 2 h"; novos não têm data."""
     if due is None:
         return "—"
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     delta = due - now
     if abs(delta.total_seconds()) < 60:
         return "agora"
@@ -324,7 +328,7 @@ def list_cards(
     A contagem considera tags/nota/busca, mas não o filtro de estado, para que os
     números do seletor mostrem quantos há em cada um.
     """
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     states = store.states()
     allowed = allowed_paths(index, tags, nota, categorias)
     termos = [t for t in q.casefold().split() if t]
@@ -342,12 +346,23 @@ def list_cards(
                 continue
         st = states.get(row["id"])
         if st is None:
-            info = CardInfo(row["id"], row["path"], row["title"], row["front"], row["back"], row["line"],
-                            None, "novo", False, None)
+            info = CardInfo(
+                row["id"], row["path"], row["title"], row["front"], row["back"], row["line"], None, "novo", False, None
+            )
         else:
             nome = "revisão" if st.fsrs.state == State.Review else "aprendendo"
-            info = CardInfo(row["id"], row["path"], row["title"], row["front"], row["back"], row["line"],
-                            st, nome, st.fsrs.due <= now, st.fsrs.due)
+            info = CardInfo(
+                row["id"],
+                row["path"],
+                row["title"],
+                row["front"],
+                row["back"],
+                row["line"],
+                st,
+                nome,
+                st.fsrs.due <= now,
+                st.fsrs.due,
+            )
         todos.append(info)
 
     contagem = {
@@ -379,7 +394,7 @@ def forecast(
     now: datetime | None = None,
 ) -> list[tuple[str, int]]:
     """Cartões que vencem em cada um dos próximos dias (atrasados contam em "hoje")."""
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     today = now.astimezone().date()
     states = store.states()
     allowed = allowed_paths(index, tags, nota, categorias)

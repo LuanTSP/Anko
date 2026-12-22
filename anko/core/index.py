@@ -85,17 +85,13 @@ class Index:
 
     def _init_schema(self) -> None:
         with self.lock:
-            cur = self.conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table' AND name='meta'"
-            )
+            cur = self.conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='meta'")
             if cur.fetchone():
                 row = self.conn.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
                 if not row or int(row["value"]) != SCHEMA_VERSION:
                     self._drop_all()
             self.conn.executescript(SCHEMA)
-            self.conn.execute(
-                "INSERT OR REPLACE INTO meta(key, value) VALUES('schema', ?)", (str(SCHEMA_VERSION),)
-            )
+            self.conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES('schema', ?)", (str(SCHEMA_VERSION),))
             self.conn.commit()
 
     def _drop_all(self) -> None:
@@ -115,8 +111,7 @@ class Index:
         changes = 0
         with self.lock:
             known = {
-                r["path"]: (r["mtime"], r["size"])
-                for r in self.conn.execute("SELECT path, mtime, size FROM notes")
+                r["path"]: (r["mtime"], r["size"]) for r in self.conn.execute("SELECT path, mtime, size FROM notes")
             }
             seen = set()
             for rel, p in self.vault.iter_note_files():
@@ -165,7 +160,12 @@ class Index:
             "INSERT INTO notes(path, slug, slug_lc, title, mtime, size, created, updated, error) "
             "VALUES(?,?,?,?,?,?,?,?,?)",
             (
-                rel, stem, stem.lower(), note.title, st.st_mtime, st.st_size,
+                rel,
+                stem,
+                stem.lower(),
+                note.title,
+                st.st_mtime,
+                st.st_size,
                 _s(note.meta.get("criado") or note.meta.get("created")),
                 _s(note.meta.get("atualizado") or note.meta.get("updated")),
                 note.error,
@@ -180,13 +180,17 @@ class Index:
             "INSERT INTO cards(id, path, front, back, line) VALUES(?,?,?,?,?)",
             [(cd.id, rel, cd.front, cd.back, cd.line) for cd in note.cards],
         )
-        c.execute(
-            "INSERT INTO notes_fts(path, title, body) VALUES(?,?,?)", (rel, note.title, note.body)
-        )
+        c.execute("INSERT INTO notes_fts(path, title, body) VALUES(?,?,?)", (rel, note.title, note.body))
 
     def _remove(self, rel: str) -> None:
         c = self.conn
-        for table, col in (("notes", "path"), ("links", "src"), ("tags", "path"), ("cards", "path"), ("notes_fts", "path")):
+        for table, col in (
+            ("notes", "path"),
+            ("links", "src"),
+            ("tags", "path"),
+            ("cards", "path"),
+            ("notes_fts", "path"),
+        ):
             c.execute(f"DELETE FROM {table} WHERE {col} = ?", (rel,))
 
     # ------------------------------------------------------------------ leitura
@@ -203,8 +207,16 @@ class Index:
     def _note_rows(self, rows, tags_map=None) -> list[NoteRow]:
         tags_map = tags_map if tags_map is not None else self._tags_by_path()
         return [
-            NoteRow(r["path"], r["slug"], r["title"], r["mtime"], r["created"], r["updated"],
-                    r["error"], tags_map.get(r["path"], []))
+            NoteRow(
+                r["path"],
+                r["slug"],
+                r["title"],
+                r["mtime"],
+                r["created"],
+                r["updated"],
+                r["error"],
+                tags_map.get(r["path"], []),
+            )
             for r in rows
         ]
 
@@ -261,9 +273,10 @@ class Index:
         return self._note_rows(rows)
 
     def tag_counts(self) -> list[tuple[str, int]]:
-        return [(r["tag"], r["n"]) for r in self._rows(
-            "SELECT tag, COUNT(DISTINCT path) AS n FROM tags GROUP BY tag ORDER BY tag"
-        )]
+        return [
+            (r["tag"], r["n"])
+            for r in self._rows("SELECT tag, COUNT(DISTINCT path) AS n FROM tags GROUP BY tag ORDER BY tag")
+        ]
 
     def paths_with_tag(self, tag: str, include_children: bool = False) -> list[str]:
         if include_children:
@@ -289,7 +302,7 @@ class Index:
         tokens = re.findall(r"[\w\-]+", query, re.UNICODE)
         if not tokens:
             return []
-        q = " ".join('"' + t.replace('"', '') + '"*' for t in tokens)
+        q = " ".join('"' + t.replace('"', "") + '"*' for t in tokens)
         try:
             rows = self._rows(
                 "SELECT path, snippet(notes_fts, 2, char(2), char(3), '…', 12) AS snip "
@@ -299,8 +312,7 @@ class Index:
         except sqlite3.OperationalError:
             return []
         return [
-            (r["path"], html.escape(r["snip"] or "").replace("\x02", "<mark>").replace("\x03", "</mark>"))
-            for r in rows
+            (r["path"], html.escape(r["snip"] or "").replace("\x02", "<mark>").replace("\x03", "</mark>")) for r in rows
         ]
 
 

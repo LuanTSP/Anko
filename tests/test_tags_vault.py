@@ -8,9 +8,14 @@ from anko.tags import TagError, delete_tag, rename_tag
 
 def test_rename_tag_frontmatter_inline_and_children(index, vault):
     changed = rename_tag(index, "mat", "matematica")
-    assert sorted(changed) == sorted([
-        "notas/Matemática.md", "notas/Cálculo.md", "notas/Transformada de Fourier.md", "notas/Álgebra Linear.md",
-    ])
+    assert sorted(changed) == sorted(
+        [
+            "notas/Matemática.md",
+            "notas/Cálculo.md",
+            "notas/Transformada de Fourier.md",
+            "notas/Álgebra Linear.md",
+        ]
+    )
     tags = dict(index.tag_counts())
     assert "mat" not in tags and "mat/calculo" not in tags
     assert tags["matematica"] == 3 and tags["matematica/calculo"] == 1
@@ -52,7 +57,7 @@ def test_create_note_from_template(index, vault):
     rel = vault.create_note('Série: "de" Taylor', ["Mat", "#calc"], now=now)
     assert rel == "notas/Série de Taylor.md"
     text = vault.read_text(rel)
-    assert text.startswith("---\nid: 20261221-143000\ntitulo: \"Série: \\\"de\\\" Taylor\"\ncriado: 2026-12-21\n")
+    assert text.startswith('---\nid: 20261221-143000\ntitulo: "Série: \\"de\\" Taylor"\ncriado: 2026-12-21\n')
     assert "tags: [mat, calc]" in text
     assert vault.read_text("notas/Cálculo.md") == antes  # nenhuma outra nota é tocada (sem nota pai)
     index.update_paths({rel})
