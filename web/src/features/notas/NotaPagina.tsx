@@ -136,7 +136,7 @@ function Nota({ slug }: { slug: string }) {
         ) : (
           <>
             {!nota.tem_titulo && <h1>{nota.titulo}</h1>}
-            <Markdown html={nota.html} />
+            <Markdown html={nota.html} dobras={nota.slug} />
           </>
         )}
       </article>

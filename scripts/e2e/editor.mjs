@@ -1,7 +1,7 @@
 // Editor de notas: modos Ler/Editar, gravação automática, conflito, autocompletar, menu, tags,
 // imagens e seções recolhíveis no modo leitura.
 // ALTERA o vault: rode com o dev.sh sobre o vault de exemplo e depois `scripts/dev.sh --limpar`.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { abrir, sleep } from "./h.mjs";
 
 const VAULT = process.env.ANKO_VAULT_DIR || "dev/vault";
@@ -164,5 +164,34 @@ check("botão Aa abre o mesmo menu", (await itensMenu()).includes("Negrito"));
 await tecla("Escape");
 await tecla("s", CTRL, "KeyS"); await sleep(800);
 check("tudo gravado", arquivo("Receitas").includes("| Coluna 1 | Coluna 2 | Coluna 3 |"));
+
+// --- modo leitura: seções e sublistas recolhíveis (lembradas na sessão); âncora abre a seção
+writeFileSync(`${VAULT}/notas/Tipografia.md`, [
+  "# Tipografia", "", "Texto de abertura com `código` e $e^{i\\pi}+1=0$.", "",
+  "## Listas", "", "- um", "  - um.a", "  - um.b", "- dois", "", "1. primeiro", "2. segundo", "", "- [ ] a fazer", "- [x] feito", "",
+  "### Detalhe", "", "Parágrafo dentro do detalhe.", "",
+  "## Tabela", "", "| Nome | Valor |", "| ---- | ----: |", "| a | 1 |", "| b | 22 |", "| c | 333 |", "",
+  "> Uma citação com **ênfase**.", "", "```", "bloco de código", "```", "", "$$", "\\int_0^1 x\\,dx = \\tfrac12", "$$", "",
+  "---", "", "Com nota de rodapé.[^1]", "", "[^1]: A nota.", "",
+].join("\n"));
+await sleep(1500); // o vigia do vault indexa
+await ir("/nota/Tipografia", 1500);
+check("títulos ganham seta", (await ev(`document.querySelectorAll('.markdown > :is(h1,h2,h3) > .dobra').length`)) === 4);
+check("item com sublista ganha seta", (await ev(`document.querySelectorAll('.markdown li > .dobra').length`)) === 1);
+await foto("leitura-tipografia");
+await ev(`document.querySelector('#listas > .dobra').click()`); await sleep(150);
+const visivel = (sel) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && e.offsetParent !== null; })()`);
+check("recolher ## Listas esconde a seção (e o ### dentro)", !(await visivel(".markdown ul")) && !(await visivel("#detalhe")) && (await visivel("#tabela")));
+await ev(`document.querySelector('#tabela').scrollIntoView()`);
+check("recolhido fica salvo na sessão", (await ev(`sessionStorage.getItem('anko:dobras:Tipografia')`)).includes("listas"));
+await ir("/nota/Tipografia", 1500);
+check("ao voltar continua recolhido", !(await visivel("#detalhe")));
+await foto("leitura-recolhida");
+await ev(`[...document.querySelectorAll('#direita a')].find(a => a.textContent.trim() === 'Detalhe').click()`); await sleep(800);
+check("tópico de uma seção recolhida abre a seção", await visivel("#detalhe"));
+await ev(`document.querySelector('.markdown li.dobravel > .dobra').click()`); await sleep(150);
+check("recolher item esconde a sublista", !(await ev(`[...document.querySelectorAll('.markdown li li')].some(li => li.offsetParent)`)));
+await ev(`sessionStorage.clear()`);
+rmSync(`${VAULT}/notas/Tipografia.md`);
 
 fim();

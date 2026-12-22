@@ -1,25 +1,79 @@
 /* ====================================================================== */
 /* Nota (markdown)                                                         */
 /* ====================================================================== */
-.markdown { overflow-wrap: anywhere; line-height: 1.6; }
-.markdown :is(h1, h2, h3, h4, h5, h6) { line-height: 1.25; margin: 1.4em 0 0.5em; }
-.markdown h1 { font-size: 181%; font-weight: 800; margin-top: 0.4em; }
-.markdown h2 { font-size: 136%; font-weight: 800; }
-.markdown h3 { font-size: 118%; font-weight: 700; }
-.markdown h4, .markdown h5, .markdown h6 { font-size: 100%; font-weight: 700; }
-.markdown img { max-width: 100%; height: auto; border-radius: var(--r-painel); }
-.markdown pre { background: color-mix(in srgb, currentColor 6%, transparent); padding: var(--s2); border-radius: var(--r-painel); overflow-x: auto; line-height: 1.45; }
-.markdown pre code { background: none; padding: 0; }
-.markdown blockquote { margin: 0; padding: 1px var(--s3); border-left: 3px solid color-mix(in srgb, var(--accent-bg) 60%, transparent); opacity: 0.85; }
-.markdown table { border-collapse: collapse; display: block; overflow-x: auto; }
-.markdown th, .markdown td { border: 1px solid var(--borda); padding: 3px var(--s2); }
-.markdown th { background: color-mix(in srgb, currentColor 5%, transparent); }
-.markdown .math.block { overflow-x: auto; overflow-y: hidden; }
+.markdown { overflow-wrap: anywhere; line-height: 1.65; }
+.markdown > :first-child { margin-top: 0; }
+.markdown p { margin: 0.7em 0; }
+
+/* títulos: escala clara, mais ar antes do que depois */
+.markdown :is(h1, h2, h3, h4, h5, h6) { line-height: 1.25; margin: 1.5em 0 0.45em; letter-spacing: -0.01em; }
+.markdown h1 { font-size: 185%; font-weight: 800; margin-top: 0.4em; }
+.markdown h2 { font-size: 145%; font-weight: 800; }
+.markdown h3 { font-size: 122%; font-weight: 700; }
+.markdown h4 { font-size: 108%; font-weight: 700; }
+.markdown h5 { font-size: 100%; font-weight: 700; }
+.markdown h6 { font-size: 92%; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: var(--dim-opacity); }
+
+/* listas: marcador discreto, itens com respiro, sublistas mais juntas */
+.markdown :is(ul, ol) { margin: 0.6em 0; padding-left: 1.7em; }
+.markdown li { margin: 0.25em 0; }
+.markdown li > :is(ul, ol) { margin: 0.15em 0; }
+.markdown li > p { margin: 0.3em 0; }
+.markdown li::marker { color: color-mix(in srgb, currentColor 50%, transparent); }
+.markdown ol > li::marker { font-variant-numeric: tabular-nums; }
+.markdown ul ul { list-style-type: circle; }
+.markdown ul ul ul { list-style-type: square; }
+.task-list-item { list-style: none; }
+.markdown .task-list-item { margin-left: -1.3em; }
+.task-list-item input { margin: 0 var(--s1) 0 0; vertical-align: -2px; accent-color: var(--accent-bg); }
+.task-list-item:has(> input:checked) { opacity: var(--dim-opacity); }
+
+/* tabelas: cabeçalho marcado, linhas alternadas, rolagem lateral se não couber */
+.markdown table { border-collapse: collapse; display: block; width: max-content; max-width: 100%; overflow-x: auto; margin: 1em 0; font-variant-numeric: tabular-nums; }
+.markdown th, .markdown td { padding: 5px var(--s2); border-bottom: 1px solid var(--borda); text-align: left; vertical-align: top; }
+.markdown th { font-weight: 700; border-bottom: 2px solid color-mix(in srgb, currentColor 22%, transparent); }
+.markdown tbody tr:nth-child(even) { background: color-mix(in srgb, currentColor 3.5%, transparent); }
+.markdown tbody tr:last-child td { border-bottom: 0; }
+
+/* código, citação, linha, imagens */
+.markdown pre { background: var(--cinza-1); padding: var(--s2) var(--s3); border-radius: var(--r); overflow-x: auto; line-height: 1.5; margin: 1em 0; }
+.markdown pre code { background: none; padding: 0; font-size: 0.88em; }
+.markdown blockquote { margin: 1em 0; padding: 0.1em var(--s3); border-left: 3px solid color-mix(in srgb, var(--accent-bg) 60%, transparent); background: color-mix(in srgb, currentColor 3%, transparent); border-radius: 0 var(--r) var(--r) 0; }
+.markdown blockquote > p { margin: 0.5em 0; }
+.markdown hr { margin: 2em 0; border: 0; border-top: 1px solid var(--borda); }
+.markdown img { max-width: 100%; height: auto; border-radius: var(--r); }
+.markdown p > img:only-child { display: block; margin: 1em auto; }
+.markdown .math.block { overflow-x: auto; overflow-y: hidden; margin: 1em 0; }
+
+/* links */
 .markdown a { text-decoration: underline; text-decoration-color: var(--cinza-4); text-underline-offset: 2px; }
 .markdown a:hover { text-decoration-color: currentColor; }
 .wikilink.quebrado, .quebrado { color: var(--accent); text-decoration: underline dotted; text-decoration-color: currentColor; }
 .wikilink.embed::before { content: "⤷ "; }
-.task-list-item { list-style: none; }
-.task-list-item input { margin-right: var(--s1); vertical-align: -2px; }
+
+/* notas de rodapé */
+.markdown .footnotes-sep { margin: 2.5em 0 1em; }
+.markdown .footnotes { font-size: 90%; opacity: 0.85; }
+.markdown .footnote-ref a, .markdown .footnote-backref { text-decoration: none; }
+
+/* dobras (ui/dobras.ts): seta à esquerda do título ou do item; some até passar o mouse, a não ser recolhido */
+.dobra-oculto { display: none !important; }
+.markdown .dobravel { position: relative; }
+.dobra {
+  position: absolute; left: -22px; top: 50%; translate: 0 -50%; display: grid; place-items: center;
+  width: 18px; height: 18px; padding: 0; border: 0; border-radius: var(--r-mini);
+  background: none; color: inherit; opacity: 0; cursor: pointer; transition: opacity 0.12s;
+}
+.dobra .icone { width: 12px; height: 12px; rotate: 90deg; transition: rotate 0.12s; }
+.dobra[aria-expanded="false"] .icone { rotate: 0deg; }
+.dobra:hover { background: var(--cinza-1); }
+.dobra:focus-visible { opacity: 0.7; outline: 2px solid var(--accent-bg); }
+.dobravel:hover > .dobra, .dobra-fechado > .dobra { opacity: 0.55; }
+.dobra-fechado > .dobra:hover, .dobravel > .dobra:hover { opacity: 1; }
+.markdown li.dobravel > .dobra { top: 0.82em; left: -2.7em; }
+.markdown li.dobra-fechado > :is(ul, ol) { display: none; }
+.markdown li.dobra-fechado::after { content: " …"; opacity: 0.5; }
+.markdown :is(h1, h2, h3, h4, h5, h6).dobra-fechado::after { content: " …"; font-weight: 400; opacity: 0.45; }
+@media (hover: none) { .dobra { opacity: 0.4; } }
 
 .nota-meta { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; margin-bottom: var(--s2); }

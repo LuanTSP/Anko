@@ -4,6 +4,7 @@ import "katex/dist/katex.min.css";
 import "./markdown.css";
 import katex from "katex";
 import { useLayoutEffect, useRef } from "react";
+import { ligarDobras } from "./dobras";
 
 function renderizarMatematica(raiz: HTMLElement): void {
   raiz.querySelectorAll<HTMLElement>(".math.inline, .math.block").forEach((el) => {
@@ -17,10 +18,13 @@ function renderizarMatematica(raiz: HTMLElement): void {
   });
 }
 
-export function Markdown({ html, className = "" }: { html: string; className?: string }) {
+/** `dobras`: chave para lembrar as seções recolhidas (a nota); sem ela não há dobras (cards). */
+export function Markdown({ html, className = "", dobras }: { html: string; className?: string; dobras?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (ref.current) renderizarMatematica(ref.current);
-  }, [html]);
+    if (!ref.current) return;
+    renderizarMatematica(ref.current);
+    if (dobras) return ligarDobras(ref.current, dobras);
+  }, [html, dobras]);
   return <div ref={ref} className={"markdown" + (className ? " " + className : "")} dangerouslySetInnerHTML={{ __html: html }} />;
 }
