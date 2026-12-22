@@ -250,3 +250,44 @@ def test_no_dev_endpoints_in_production(client):
     login(client)
     assert client.get("/dev/versao").status_code == 404
     assert "dev.js" not in client.get("/").text
+
+
+# --------------------------------------------------------------------------- categorias e explorador
+def test_explorador_categorias_e_organizacao(client, vault_dir):
+    login(client)
+    page = client.get("/").text
+    assert 'data-pasta="notas"' not in page and 'data-path="notas/Cálculo.md"' in page   # notas/ não aparece
+    v0 = re.search(r'id="arvore-v" value="([^"]+)"', page).group(1)
+    r = client.post("/org/pasta", data={"pai": "", "nome": "Matemática"})
+    assert r.json() == {"ok": True, "categoria": "Matemática"} and r.headers["HX-Trigger"] == "arvore-mudou"
+    assert client.post("/org/pasta", data={"pai": "Matemática", "nome": "Cálculo"}).json()["ok"]
+    assert client.post("/org/pasta", data={"pai": "", "nome": "Matemática"}).status_code == 400
+    # pasta vazia já muda a versão da árvore (o poll não pode responder 204)
+    assert client.get(f"/p/explorador?poll=1&v={v0}").status_code == 200
+    arv = client.get("/p/explorador").text
+    assert 'data-categoria="Matemática/Cálculo"' in arv and "i-pasta-aberta" in arv
+    # mover por arrastar e filtrar por @categoria (inclui subcategorias)
+    assert client.post("/org/mover", data={"origem": "notas/Cálculo.md", "destino": "Matemática/Cálculo"}).json()["ok"]
+    res = client.get("/p/explorador", params={"q": "@matematica"}).text
+    assert "Cálculo" in res and "Farinha" not in res
+    assert "Cálculo" in client.get("/p/explorador", params={"q": "#mat @calculo"}).text
+    assert client.get("/api/grafo", params={"q": "@calculo"}).json()["nodes"][0]["title"] == "Cálculo"
+    assert "O que é uma derivada" in client.get("/cards/todos", params={"q": "@matematica"}).text
+    # aproximado: @caclulo acha Cálculo; termo sem nada parecido não vira "tudo"
+    assert client.get("/api/grafo", params={"q": "@caclulo"}).json()["nodes"][0]["title"] == "Cálculo"
+    assert "O que é uma derivada" in client.get("/cards/todos", params={"q": "@caclulo"}).text
+    assert "O que é uma derivada" not in client.get("/cards/todos", params={"q": "#zzzz"}).text
+    assert "Cálculo" in client.get("/cards", params={"cat": "Matemática"}).text
+    # nova nota na categoria; nome repetido em outra pasta é recusado
+    r = client.post("/nova", data={"titulo": "Limites", "categoria": "Matemática/Cálculo"}, follow_redirects=False)
+    assert r.status_code == 303 and (vault_dir / "notas/Matemática/Cálculo/Limites.md").exists()
+    r = client.post("/nova", data={"titulo": "Farinha", "categoria": "Matemática"})
+    assert r.status_code == 400 and "Já existe" in r.text
+    assert 'value="Matemática/Cálculo" selected' in client.get("/nova", params={"pai": "Cálculo"}).text
+    # renomear nota devolve as URLs para as abas; apagar devolve as abas a fechar
+    r = client.post("/org/renomear-nota", data={"path": "notas/Farinha.md", "nome": "Trigo"}).json()
+    assert r["ok"] and r["de"] == "/nota/Farinha" and r["para"] == "/nota/Trigo" and r["reescritas"] == 1
+    assert "[[Trigo]]" in (vault_dir / "notas/Receitas.md").read_text(encoding="utf-8")
+    r = client.post("/org/apagar", data={"origem": "notas/Matemática"}).json()
+    assert r["ok"] and "/nota/C%C3%A1lculo" in r["fechar"] and (vault_dir / ".trash/Matemática").is_dir()
+    assert client.post("/org/apagar", data={"origem": "notas/../config.yml"}).status_code == 400

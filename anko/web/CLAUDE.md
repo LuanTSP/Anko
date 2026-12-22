@@ -20,7 +20,9 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
 ## Rotas (em `routes.py`)
 `/` início · `/nota/{slug}` · `/nova` · `/grafo` + `/api/grafo` · `/cards` (revisar) ·
 `/cards/todos` (lista; filtros `tag`, `nota`, `q`, `estado`) · `POST /cards/responder` ·
-`/p/explorador` (árvore/busca; `poll=1&v=<versão>` devolve 204 se nada mudou) ·
+`/p/explorador` (árvore/busca; `poll=1&v=<versão>` devolve 204 se nada mudou; a versão
+inclui as pastas, porque pasta vazia não mexe no índice) · `POST /org/{pasta,renomear-pasta,
+renomear-nota,mover,apagar}` (JSON `{ok, erro}` + `HX-Trigger: arvore-mudou`) ·
 `/tags`, `/notas`, `/arquivo/...`, `/login`, `/health`. `/revisar` redireciona para `/cards`.
 
 ## JavaScript (`static/js`, ES5, sem build)
@@ -29,7 +31,10 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
   rolagem), atividades, tópicos com scroll-spy, âncoras. Expõe `window.AnkoAbas.abrir(url, título, modo)`.
   Links com `data-abrir-atividade="cards"` abrem/usam a aba daquela atividade.
 - `grafo.js` – force-graph; `window.AnkoGrafo.init()/destroy()` chamados pelo shell.
-- `rolagem.js` – barras de rolagem flutuantes (as nativas ficam ocultas por CSS).
+- `rolagem.js` – barras de rolagem flutuantes (as nativas ficam ocultas por CSS). No explorador
+  quem rola é o `#arvore` (cabeçalho e filtro ficam fora), com o polegar no laranja (`.rolagem-destaque`).
+- `explorador.js` – menu de contexto (botão direito), diálogo (`<dialog id="dialogo">`) e
+  arrastar para mover no explorador; chama `/org/*` e usa `AnkoAbas.renomear/fechar/nova`.
 - `app.js` – KaTeX após cada troca e a sessão de revisão (Espaço, teclas 1–4).
 - `dev.js` – só no modo dev: recarrega a página quando `/dev/versao` muda.
 
@@ -39,12 +44,14 @@ As regras completas estão no comentário do topo do `app.css`. Em resumo:
   `--cinza-1..4` para fundos neutros, `--accent-bg #e95420`, `--accent` = laranja para
   texto). Claro/escuro segue o sistema. Nada de hex solto fora do `:root`.
 - **Painéis flutuantes**: explorador, centro e direita têm raio `--r-painel` e um vão de
-  6px (`--vao`) sobre `--shell-bg`; as divisórias são esse vão.
-- **Raios concêntricos, só três**: `--r-painel` 15 · `--r` 9 (controles de 34px) ·
-  `--r-mini` 6 (etiquetas, contagens, botões pequenos). Encostado na borda de um contêiner
+  5px (`--vao`) sobre `--shell-bg`; as divisórias são esse vão.
+- **Densidade compacta**: texto 14px, grade de 5px (`--s1..--s5`), controles 30px
+  (`--h-botao`), linhas 28px (`--h-linha`), miúdos 22px (`--h-mini`). Tamanho novo = token.
+- **Raios concêntricos, só três**: `--r-painel` 13 · `--r` 8 (controles de 30px) ·
+  `--r-mini` 5 (etiquetas, contagens, botões pequenos). Encostado na borda de um contêiner
   = raio do contêiner − distância.
-- **Barras**: toda barra usa `.barra` (padding `--barra-pad` = 6px em todos os lados, gap
-  igual, altura 46px). `.vertical` para a barra de atividades, `.continua` para uma barra
+- **Barras**: toda barra usa `.barra` (padding `--barra-pad` = 5px em todos os lados, gap
+  igual, altura 40px). `.vertical` para a barra de atividades, `.continua` para uma barra
   logo abaixo de outra sem linha, `.barra-titulo` para texto, `.barra-espaco` para empurrar.
 - **Atenção** (pendente, atrasado, link quebrado, alerta, contagem a revisar): laranja em
   intensidades `--atencao-1..4` (classes `.atencao-1..4`, `.atencao` para texto). Links
@@ -58,6 +65,18 @@ As regras completas estão no comentário do topo do `app.css`. Em resumo:
 - Grafo: ilhas na paleta GNOME validada; o resto pelos tokens `--grafo-*` e `--accent-bg`.
 - Conferir: `node scripts/e2e/fotos.mjs` (com o `dev.sh` rodando) gera prints claro/escuro,
   desktop/celular em `dev/fotos`.
+
+## Explorador e busca
+- Categorias = pastas dentro de `notas/` (a própria `notas/` não aparece; ver `anko/categorias.py`).
+  Itens: `summary[data-categoria]` (pasta) e `a.arvore-item[data-path][data-slug]` (nota).
+- Toda caixa de busca usa a mesma sintaxe: `#tag` e `@categoria` filtram (com filhas) e o
+  resto é texto (`ler_consulta`). Explorador e grafo: tudo precisa casar. Painel dos cards:
+  qualquer tag marcada e qualquer categoria marcada (parâmetros `tag` e `cat`).
+- `#` e `@` são aproximados por segmento (`parecido` em `categorias.py`: igual, começo com 3+
+  letras ou `fuzz.ratio` ≥ 80): `@caclulo`, `@calc` e `#calculi` funcionam. As caixas marcadas no
+  painel dos cards são exatas; o digitado vira os nomes existentes parecidos (`_somar_digitados`).
+- Notas têm nome único no vault (os links são pelo nome): `/nova` recusa repetidos.
+- `scripts/e2e/explorador.mjs` ALTERA o vault: depois rode `scripts/dev.sh --limpar`.
 
 ## Armadilhas já encontradas
 - Âncoras acentuadas (`#s%C3%A9rie`) quebram o `querySelector` do htmx: o shell tira a

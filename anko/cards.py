@@ -18,6 +18,7 @@ from pathlib import Path
 from fsrs import Card as FsrsCard
 from fsrs import Rating, Scheduler, State
 
+from .categorias import em_alguma
 from .core.index import Index
 from .core.vault import Vault
 
@@ -187,13 +188,21 @@ class ReviewStore:
         return out
 
 
-def allowed_paths(index: Index, tags: list[str] | None = None, nota: str | None = None) -> set[str] | None:
-    """Notas cujos cards entram no filtro (tags incluem subtags); None = todas."""
+def allowed_paths(index: Index, tags: list[str] | None = None, nota: str | None = None,
+                  categorias: list[str] | None = None) -> set[str] | None:
+    """Notas cujos cards entram no filtro; None = todas.
+
+    Tags: qualquer uma das marcadas (inclui subtags). Categorias: qualquer uma das marcadas
+    (inclui subcategorias). Tags e categorias juntas: a nota precisa passar nos dois.
+    """
     allowed: set[str] | None = None
     if tags:
         allowed = set()
         for t in tags:
             allowed.update(index.paths_with_tag(t, include_children=True))
+    if categorias:
+        base = allowed if allowed is not None else {n.path for n in index.all_notes()}
+        allowed = {p for p in base if em_alguma(p, categorias)}
     if nota:
         allowed = {nota} if allowed is None else allowed & {nota}
     return allowed
@@ -206,11 +215,12 @@ def build_queue(
     tags: list[str] | None = None,
     now: datetime | None = None,
     nota: str | None = None,
+    categorias: list[str] | None = None,
 ) -> Queue:
     now = now or datetime.now(timezone.utc)
     today = now.astimezone().date()
     states = store.states()
-    allowed = allowed_paths(index, tags, nota)
+    allowed = allowed_paths(index, tags, nota, categorias)
 
     seen: set[str] = set()
     due, new, ahead = [], [], []
@@ -304,6 +314,7 @@ def list_cards(
     store: ReviewStore,
     tags: list[str] | None = None,
     nota: str | None = None,
+    categorias: list[str] | None = None,
     q: str = "",
     estado: str = "",
     now: datetime | None = None,
@@ -315,7 +326,7 @@ def list_cards(
     """
     now = now or datetime.now(timezone.utc)
     states = store.states()
-    allowed = allowed_paths(index, tags, nota)
+    allowed = allowed_paths(index, tags, nota, categorias)
     termos = [t for t in q.casefold().split() if t]
     seen: set[str] = set()
     todos: list[CardInfo] = []
@@ -364,13 +375,14 @@ def forecast(
     days: int = 7,
     tags: list[str] | None = None,
     nota: str | None = None,
+    categorias: list[str] | None = None,
     now: datetime | None = None,
 ) -> list[tuple[str, int]]:
     """Cartões que vencem em cada um dos próximos dias (atrasados contam em "hoje")."""
     now = now or datetime.now(timezone.utc)
     today = now.astimezone().date()
     states = store.states()
-    allowed = allowed_paths(index, tags, nota)
+    allowed = allowed_paths(index, tags, nota, categorias)
     counts = [0] * days
     seen: set[str] = set()
     for row in index.cards():

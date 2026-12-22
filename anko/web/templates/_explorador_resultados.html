@@ -2,7 +2,7 @@
 <ul class="arvore-lista resultados-busca">
   {% for r in resultados %}
   <li>
-    <a class="arvore-item" href="{{ r.note.slug|note_url }}" data-path="{{ r.note.path }}" title="{{ r.note.path }}">{{ r.note.title }}</a>
+    <a class="arvore-item" draggable="true" href="{{ r.note.slug|note_url }}" data-path="{{ r.note.path }}" data-slug="{{ r.note.slug }}" title="{{ r.note.path }}"><span class="arvore-nome">{{ r.note.title }}</span></a>
     {% if r.snippet %}<small class="trecho">{{ r.snippet|safe }}</small>{% endif %}
   </li>
   {% else %}

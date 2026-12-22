@@ -7,7 +7,8 @@ mensagens e commits.
 
 ## Decisões de escopo (não reabrir sem o usuário pedir)
 - **Escrever é no Obsidian.** O app não tem editor de notas; só cria nota pelo template
-  e faz edições pontuais (renomear/apagar tag). O vault markdown é a fonte da verdade.
+  e faz edições pontuais: renomear/apagar tag e organizar pelo explorador (pastas =
+  categorias, mover, renomear nota com seus links, lixeira). O vault markdown é a fonte da verdade.
 - Sem site público e sem CLI por enquanto: toda a gestão é pelo cliente web.
 - Deploy híbrido: Docker no servidor (com login) e, opcionalmente, instância local no PC
   (sem login, só 127.0.0.1). Sincronização do vault pelo Syncthing.

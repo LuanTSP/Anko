@@ -6,7 +6,7 @@
     <form id="cards-busca" class="cards-busca barra" hx-get="/cards/todos" hx-target="#cards-lista"
           hx-trigger="input changed delay:250ms from:#cards-q, search from:#cards-q, change"
           hx-include="#cards-filtros" hx-replace-url="true">
-      <input id="cards-q" type="search" name="q" value="{{ q }}" placeholder="Buscar na pergunta, na resposta ou no título da nota…" aria-label="Buscar cards" autocomplete="off">
+      <input id="cards-q" type="search" name="q" value="{{ q }}" placeholder="Buscar… #tag @categoria texto" aria-label="Buscar cards" autocomplete="off">
       {% include "_cards_estado.html" %}
     </form>
     <div id="cards-lista">{% include "_cards_lista.html" %}</div>

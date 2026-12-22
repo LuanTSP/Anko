@@ -172,6 +172,7 @@ class Vault:
         tags: list[str] | None = None,
         parent_rel: str | None = None,
         now: datetime | None = None,
+        categoria: str = "",
     ) -> str:
         title = title.strip()
         if not title:
@@ -186,7 +187,11 @@ class Vault:
             if nt not in clean_tags:
                 clean_tags.append(nt)
         name = self.filename_for(title)
-        rel = f"{NOTES_DIR}/{name}.md"
+        categoria = categoria.strip("/")
+        pasta = f"{NOTES_DIR}/{categoria}" if categoria else NOTES_DIR
+        if categoria and (any(p.startswith(".") for p in categoria.split("/")) or not self.abs(pasta).is_dir()):
+            raise VaultError(f"Categoria {categoria!r} não encontrada.")
+        rel = f"{pasta}/{name}.md"
         target = self.abs(rel)
         if target.exists():
             raise VaultError(f"Já existe uma nota chamada {name!r}.")

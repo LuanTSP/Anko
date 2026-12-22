@@ -13,6 +13,7 @@
   var spyFrame = 0;
 
   // ------------------------------------------------------------------ estado
+
   function get(key, dflt) {
     try { var v = window.localStorage.getItem("anko:" + key); return v === null ? dflt : v; } catch (e) { return dflt; }
   }
@@ -208,7 +209,31 @@
     abrirNovaAba(url, titulo, modo || "nota");
     navegar(url);
   }
-  window.AnkoAbas = { abrir: abrirEmAba };
+  // Uma nota mudou de nome: as abas que a mostram passam a usar a URL nova.
+  function renomearUrl(de, para, titulo) {
+    var k = chave(de), mudou = false;
+    abas.lista.forEach(function (a) {
+      if (chave(a.url) !== k) return;
+      var h = a.url.indexOf("#");
+      a.url = para + (h === -1 ? "" : a.url.slice(h));
+      a.titulo = titulo || a.titulo;
+      mudou = true;
+    });
+    if (!mudou) return;
+    salvarAbas();
+    renderAbas();
+    if (chave(urlAtual()) === k) navegar(para);
+  }
+
+  // Notas apagadas: fecha as abas delas.
+  function fecharUrls(urls) {
+    var ks = urls.map(chave);
+    abas.lista.filter(function (a) { return ks.indexOf(chave(a.url)) !== -1; })
+      .forEach(function (a) { fecharAba(a.id); });
+  }
+
+  window.AnkoAbas = { abrir: abrirEmAba, renomear: renomearUrl, fechar: fecharUrls,
+    nova: function (url, titulo, modo) { guardarAtual(); abrirNovaAba(url, titulo, modo || "nota"); navegar(url); } };
 
   // Depois de cada troca do centro: a aba ativa passa a mostrar o que está na tela.
   function atualizarAbaAtiva() {
@@ -341,23 +366,30 @@
   }
 
   // ------------------------------------------------------------------ pastas do explorador
-  function pastasFechadas() {
-    try { return JSON.parse(get("pastas-fechadas", "[]")); } catch (e) { return []; }
+  // Pastas começam fechadas; as abertas ficam no sessionStorage (só nesta sessão do navegador).
+  var CHAVE_PASTAS = "anko:pastas-abertas";
+
+  function pastasAbertas() {
+    try { return JSON.parse(window.sessionStorage.getItem(CHAVE_PASTAS) || "[]"); } catch (e) { return []; }
+  }
+
+  function guardarPastas(lista) {
+    try { window.sessionStorage.setItem(CHAVE_PASTAS, JSON.stringify(lista)); } catch (e) { /* sem armazenamento */ }
   }
 
   function restaurarPastas() {
-    var fechadas = pastasFechadas();
+    var abertas = pastasAbertas();
     document.querySelectorAll("#arvore details[data-pasta]").forEach(function (d) {
-      if (fechadas.indexOf(d.dataset.pasta) !== -1 && !d.querySelector(".arvore-item.ativo")) d.open = false;
+      if (abertas.indexOf(d.dataset.pasta) !== -1) d.open = true;
     });
   }
 
   document.addEventListener("toggle", function (evt) {
     var d = evt.target;
     if (!d.matches || !d.matches("#arvore details[data-pasta]")) return;
-    var fechadas = pastasFechadas().filter(function (p) { return p !== d.dataset.pasta; });
-    if (!d.open) fechadas.push(d.dataset.pasta);
-    set("pastas-fechadas", JSON.stringify(fechadas));
+    var abertas = pastasAbertas().filter(function (p) { return p !== d.dataset.pasta; });
+    if (d.open) abertas.push(d.dataset.pasta);
+    guardarPastas(abertas);
   }, true);
 
   // ------------------------------------------------------------------ tópicos (scroll-spy)

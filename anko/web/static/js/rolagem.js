@@ -8,7 +8,7 @@
 
   var ALVOS = [
     { sel: "#centro", eixo: "y" },
-    { sel: "#explorador", eixo: "y" },
+    { sel: "#arvore", eixo: "y", classe: "rolagem-destaque" },  // só a árvore rola: cabeçalho e filtro ficam fora
     { sel: "#direita", eixo: "y" },
     { sel: "#abas", eixo: "x" },
   ];
@@ -17,7 +17,7 @@
   var BORDA = 18;       // faixa perto da borda que mostra o indicador ao passar o mouse
   var ESPERA = 900;     // ms até sumir
 
-  function espessura(alvo) { return alvo.eixo === "y" ? 6 : 4; }
+  function espessura(alvo) { return alvo.eixo === "y" ? 4 : 3; }
 
   function medir(alvo) {
     var el = document.querySelector(alvo.sel);
@@ -131,7 +131,7 @@
     if (!document.getElementById("shell")) return;
     ALVOS.forEach(function (alvo) {
       var t = document.createElement("div");
-      t.className = "rolagem-polegar rolagem-" + alvo.eixo;
+      t.className = "rolagem-polegar rolagem-" + alvo.eixo + (alvo.classe ? " " + alvo.classe : "");
       t.setAttribute("aria-hidden", "true");
       document.body.appendChild(t);
       alvo.polegar = t;

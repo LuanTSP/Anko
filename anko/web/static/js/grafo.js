@@ -45,7 +45,6 @@
     destroy();
     elAtual = el;
 
-    var tagSel = document.getElementById("grafo-tag");
     var orfas = document.getElementById("grafo-orfas");
     var busca = document.getElementById("grafo-busca");
     var info = document.getElementById("grafo-info");
@@ -149,7 +148,7 @@
 
     function load() {
       var params = new URLSearchParams();
-      if (tagSel && tagSel.value) params.set("tag", tagSel.value);
+      if (filtro) params.set("q", filtro);
       params.set("orfas", !orfas || orfas.checked ? "1" : "0");
       fetch("/api/grafo?" + params.toString(), { credentials: "same-origin" })
         .then(function (r) { return r.json(); })
@@ -172,8 +171,20 @@
         });
     }
 
+    // A busca usa a sintaxe do app: #tag e @categoria vão ao servidor (filtram), o texto destaca.
+    function partes() {
+      var f = [], t = [];
+      ((busca && busca.value) || "").split(/\s+/).forEach(function (w) {
+        if (!w) return;
+        if ((w.charAt(0) === "#" || w.charAt(0) === "@") && w.length > 1) f.push(w); else t.push(w);
+      });
+      return { filtro: f.join(" "), texto: t.join(" ") };
+    }
+    var filtro = partes().filtro;
+    var espera = null;
+
     function applySearch() {
-      var q = ((busca && busca.value) || "").trim().toLowerCase();
+      var q = partes().texto.trim().toLowerCase();
       highlight.clear();
       if (!q || !graph) return;
       var first = null;
@@ -189,14 +200,20 @@
       }
     }
 
-    if (tagSel) tagSel.addEventListener("change", function () {
-      var url = new URL(window.location.href);
-      if (tagSel.value) url.searchParams.set("tag", tagSel.value); else url.searchParams.delete("tag");
-      window.history.replaceState(window.history.state, "", url);
-      load();
-    });
     if (orfas) orfas.addEventListener("change", load);
-    if (busca) busca.addEventListener("input", applySearch);
+    if (busca) busca.addEventListener("input", function () {
+      var novo = partes().filtro;
+      if (novo === filtro) { applySearch(); return; }
+      clearTimeout(espera);
+      espera = setTimeout(function () {
+        filtro = novo;
+        var url = new URL(window.location.href);
+        url.searchParams.delete("tag");
+        if (busca.value.trim()) url.searchParams.set("q", busca.value.trim()); else url.searchParams.delete("q");
+        window.history.replaceState(window.history.state, "", url);
+        load();
+      }, 300);
+    });
     var form = document.getElementById("grafo-filtros");
     if (form) form.addEventListener("submit", function (e) { e.preventDefault(); });
     load();

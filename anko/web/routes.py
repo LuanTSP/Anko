@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import zlib
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote, urlsplit
@@ -22,11 +23,14 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
 from ..auth import COOKIE, SESSION_MAX_AGE
+from ..categorias import categoria_de, categorias_aprox, ler_consulta, tags_aprox
 from ..cards import ESTADOS, RATING_LABELS, build_queue, due_label, forecast, list_cards
 from ..core.index import NoteRow
 from ..core.parser import first_heading, is_attachment, mask_code, normalize_tag, parse_note
-from ..core.vault import VaultError
+from ..core.vault import Vault, VaultError
 from ..graph import compute_stats, graph_json
+from ..organizar import (OrgError, listar_categorias, criar_categoria, mover, para_lixeira, renomear_categoria,
+                         renomear_nota)
 from ..render import note_url
 from ..search import search_notes
 from ..tags import TagError, affected, delete_tag, rename_tag
@@ -112,16 +116,27 @@ def safe_next(nxt: str | None) -> str:
 # --------------------------------------------------------------------------- #
 # Página única
 # --------------------------------------------------------------------------- #
-def build_tree(notes: list[NoteRow]) -> list[dict]:
-    """Árvore pastas/notas do explorador a partir dos caminhos do índice."""
+def build_tree(notes: list[NoteRow], categorias: list[str] | None = None) -> list[dict]:
+    """Árvore do explorador: as categorias (pastas de ``notas/``, inclusive vazias) e as notas.
+
+    A pasta ``notas/`` em si não aparece; notas fora dela também não.
+    """
     root: dict = {"dirs": {}, "notes": [], "path": ""}
-    for n in notes:
-        node = root
-        acc: list[str] = []
-        for part in n.path.split("/")[:-1]:
+
+    def pasta(cat: str) -> dict:
+        node, acc = root, []
+        for part in cat.split("/"):
             acc.append(part)
             node = node["dirs"].setdefault(part, {"dirs": {}, "notes": [], "path": "/".join(acc)})
-        node["notes"].append(n)
+        return node
+
+    for cat in categorias or []:
+        pasta(cat)
+    for n in notes:
+        cat = categoria_de(n.path)
+        if cat is None:
+            continue
+        (pasta(cat) if cat else root)["notes"].append(n)
 
     def convert(node: dict) -> list[dict]:
         out = [
@@ -134,6 +149,18 @@ def build_tree(notes: list[NoteRow]) -> list[dict]:
     return convert(root)
 
 
+def versao_arvore(st) -> str:
+    """Muda quando o índice muda ou quando surge/some uma pasta (pastas vazias não mexem no índice)."""
+    cats = listar_categorias(st.vault)
+    return f"{st.index.version}-{zlib.crc32(chr(10).join(cats).encode()):x}"
+
+
+def arvore_ctx(st) -> dict:
+    cats = listar_categorias(st.vault)
+    return {"arvore": build_tree(st.index.all_notes(), cats), "versao": versao_arvore(st),
+            "obsidian_vault": st.settings.obsidian_vault}
+
+
 def shell(request: Request, centro: str, direita: str, modo: str, titulo_aba: str, status: int = 200, **ctx):
     """Página inteira numa visita normal; centro + direita numa navegação htmx."""
     st = S(request)
@@ -144,22 +171,20 @@ def shell(request: Request, centro: str, direita: str, modo: str, titulo_aba: st
         url = quote(request.url.path, safe="/") + (f"?{request.url.query}" if request.url.query else "")
         resp.headers["HX-Push-Url"] = url
         return resp
-    ctx.update(arvore=build_tree(st.index.all_notes()), versao=st.index.version)
+    ctx.update(arvore_ctx(st))
     return page(request, "shell.html", status, **ctx)
 
 
 @router.get("/p/explorador", response_class=HTMLResponse)
-def explorer(request: Request, q: str = "", v: int = -1, poll: int = 0):
+def explorer(request: Request, q: str = "", v: str = "", poll: int = 0):
     st = S(request)
-    if poll and v == st.index.version:
+    if poll and v == versao_arvore(st):
         return Response(status_code=204)  # nada mudou no vault
-    words = q.split()
-    tags = [normalize_tag(w) for w in words if w.startswith("#") and normalize_tag(w)]
-    text = " ".join(w for w in words if not w.startswith("#"))
-    ctx = {"versao": st.index.version, "q": q}
-    if tags or text:
-        return page(request, "_explorador_resultados.html", resultados=search_notes(st.index, text, tags), **ctx)
-    return page(request, "_explorador_arvore.html", arvore=build_tree(st.index.all_notes()), **ctx)
+    c = ler_consulta(q)
+    if not c.vazia:
+        res = search_notes(st.index, c.texto, c.tags, categorias=c.categorias)
+        return page(request, "_explorador_resultados.html", resultados=res, q=q, versao=versao_arvore(st))
+    return page(request, "_explorador_arvore.html", q=q, **arvore_ctx(st))
 
 
 # --------------------------------------------------------------------------- #
@@ -268,20 +293,25 @@ def note_view(request: Request, slug: str, criada: int = 0):
     )
 
 
-def _new_note_ctx(st, titulo="", pai="", tags="", erro=None) -> dict:
-    return dict(titulo=titulo, pai=pai, tags=tags, erro=erro,
+def _new_note_ctx(st, titulo="", pai="", tags="", erro=None, categoria="") -> dict:
+    return dict(titulo=titulo, pai=pai, tags=tags, erro=erro, categoria=categoria,
+                categorias=listar_categorias(st.vault),
                 notas=st.index.all_notes(), todas_tags=st.index.tag_counts())
 
 
 @router.get("/nova", response_class=HTMLResponse)
-def new_note_form(request: Request, titulo: str = "", pai: str = ""):
+def new_note_form(request: Request, titulo: str = "", pai: str = "", categoria: str = ""):
     st = S(request)
+    if not categoria and pai:  # nota filha nasce na categoria da mãe
+        mae = st.index.resolve(pai)
+        categoria = (categoria_de(mae.path) or "") if mae else ""
     return shell(request, "_centro_nova.html", "_direita_vazia.html", "nova", "Nova nota",
-                 **_new_note_ctx(st, titulo, pai))
+                 **_new_note_ctx(st, titulo, pai, categoria=categoria))
 
 
 @router.post("/nova")
-def new_note(request: Request, titulo: str = Form(...), tags: str = Form(""), pai: str = Form("")):
+def new_note(request: Request, titulo: str = Form(...), tags: str = Form(""), pai: str = Form(""),
+             categoria: str = Form("")):
     st = S(request)
     parent_rel = None
     try:
@@ -290,9 +320,12 @@ def new_note(request: Request, titulo: str = Form(...), tags: str = Form(""), pa
             if parent is None:
                 raise VaultError(f"Nota pai {pai!r} não encontrada.")
             parent_rel = parent.path
-        rel = st.vault.create_note(titulo, split_tags(tags), parent_rel)
+        if titulo.strip() and st.index.resolve(Vault.filename_for(titulo)) is not None:
+            # os [[links]] são pelo nome: dois arquivos iguais em pastas diferentes seriam ambíguos
+            raise VaultError(f"Já existe uma nota chamada {Vault.filename_for(titulo)!r}.")
+        rel = st.vault.create_note(titulo, split_tags(tags), parent_rel, categoria=categoria)
     except VaultError as exc:
-        ctx = _new_note_ctx(st, titulo, pai, tags, str(exc))
+        ctx = _new_note_ctx(st, titulo, pai, tags, str(exc), categoria)
         if is_htmx(request):
             return page(request, "_centro_nova.html", **ctx)
         return shell(request, "_centro_nova.html", "_direita_vazia.html", "nova", "Nova nota", 400, **ctx)
@@ -304,6 +337,76 @@ def new_note(request: Request, titulo: str = Form(...), tags: str = Form(""), pa
             "HX-Trigger": "arvore-mudou",
         })
     return RedirectResponse(url, 303)
+
+
+# --------------------------------------------------------------------------- #
+# Organização pelo explorador (menu de contexto e arrastar): respostas JSON
+# --------------------------------------------------------------------------- #
+def _org_ok(st, mudadas: set[str], **extra):
+    if mudadas:
+        st.index.update_paths(mudadas)
+    return JSONResponse({"ok": True, **extra}, headers={"HX-Trigger": "arvore-mudou"})
+
+
+def _org_erro(msg: str):
+    return JSONResponse({"ok": False, "erro": msg}, 400)
+
+
+def _urls_de(paths) -> list[str]:
+    return sorted({note_url(PurePosixPath(p).stem) for p in paths if p.lower().endswith(".md")})
+
+
+@router.post("/org/pasta")
+def org_new_folder(request: Request, pai: str = Form(""), nome: str = Form(...)):
+    st = S(request)
+    try:
+        cat = criar_categoria(st.vault, pai, nome)
+    except OrgError as exc:
+        return _org_erro(str(exc))
+    return _org_ok(st, set(), categoria=cat)
+
+
+@router.post("/org/renomear-pasta")
+def org_rename_folder(request: Request, categoria: str = Form(...), nome: str = Form(...)):
+    st = S(request)
+    try:
+        cat, mudadas = renomear_categoria(st.vault, categoria, nome)
+    except OrgError as exc:
+        return _org_erro(str(exc))
+    return _org_ok(st, mudadas, categoria=cat)
+
+
+@router.post("/org/renomear-nota")
+def org_rename_note(request: Request, path: str = Form(...), nome: str = Form(...)):
+    st = S(request)
+    nota = st.index.get_by_path(path)
+    try:
+        novo_rel, mudadas = renomear_nota(st.index, path, nome)
+    except OrgError as exc:
+        return _org_erro(str(exc))
+    novo_slug = PurePosixPath(novo_rel).stem
+    return _org_ok(st, mudadas, de=note_url(nota.slug) if nota else "", para=note_url(novo_slug),
+                   titulo=novo_slug, path=novo_rel, reescritas=len(mudadas - {path, novo_rel}))
+
+
+@router.post("/org/mover")
+def org_move(request: Request, origem: str = Form(...), destino: str = Form("")):
+    st = S(request)
+    try:
+        novo, mudadas = mover(st.vault, origem, destino)
+    except OrgError as exc:
+        return _org_erro(str(exc))
+    return _org_ok(st, mudadas, path=novo)
+
+
+@router.post("/org/apagar")
+def org_trash(request: Request, origem: str = Form(...)):
+    st = S(request)
+    try:
+        mudadas = para_lixeira(st.vault, origem)
+    except OrgError as exc:
+        return _org_erro(str(exc))
+    return _org_ok(st, mudadas, fechar=_urls_de(mudadas))
 
 
 @router.get("/arquivo/{name:path}")
@@ -324,16 +427,19 @@ def attachment(request: Request, name: str):
 # Grafo
 # --------------------------------------------------------------------------- #
 @router.get("/grafo", response_class=HTMLResponse)
-def graph_page(request: Request, tag: str = ""):
-    st = S(request)
-    return shell(request, "_centro_grafo.html", "_direita_grafo.html", "grafo", "Grafo",
-                 tag=normalize_tag(tag), todas_tags=st.index.tag_counts())
+def graph_page(request: Request, tag: str = "", q: str = ""):
+    if not q and normalize_tag(tag):
+        q = "#" + normalize_tag(tag)  # links antigos (?tag=x)
+    return shell(request, "_centro_grafo.html", "_direita_grafo.html", "grafo", "Grafo", q=q)
 
 
 @router.get("/api/grafo")
-def graph_api(request: Request, tag: str = "", orfas: int = 1):
+def graph_api(request: Request, tag: str = "", orfas: int = 1, q: str = ""):
+    """``q`` usa a sintaxe da busca: ``#tag`` e ``@categoria`` filtram (o texto só destaca, no JS)."""
     st = S(request)
-    return JSONResponse(graph_json(st.graph(), normalize_tag(tag) or None, hide_orphans=not orfas))
+    c = ler_consulta(q)
+    return JSONResponse(graph_json(st.graph(), normalize_tag(tag) or None, hide_orphans=not orfas,
+                                   tags=c.tags, categorias=c.categorias))
 
 
 # --------------------------------------------------------------------------- #
@@ -373,27 +479,28 @@ def tag_delete(request: Request, tag: str = Form(...)):
 # --------------------------------------------------------------------------- #
 # Cards (aba própria: revisão + todos os cartões)
 # --------------------------------------------------------------------------- #
-def _card_filters(st, tag: list[str], nota: str):
-    """Tags normalizadas e a nota do filtro (aceita slug ou caminho)."""
+def _card_filters(st, tag: list[str], nota: str, cat: list[str] | None = None):
+    """Tags normalizadas, categorias e a nota do filtro (aceita slug ou caminho)."""
     tags = [normalize_tag(t) for t in tag if normalize_tag(t)]
+    cats = [c.strip("/") for c in (cat or []) if c.strip("/")]
     note = (st.index.get_by_path(nota) or st.index.resolve(nota)) if nota else None
-    return tags, note
+    return tags, cats, note
 
 
-def _filters_qs(tags: list[str], nota: str | None, **extra) -> str:
+def _filters_qs(tags: list[str], nota: str | None, cats: list[str] | None = None, **extra) -> str:
     """Querystring que preserva os filtros ao trocar de visão."""
-    pairs = [("tag", t) for t in tags] + ([("nota", nota)] if nota else [])
+    pairs = [("tag", t) for t in tags] + [("cat", c) for c in cats or []] + ([("nota", nota)] if nota else [])
     pairs += [(k, v) for k, v in extra.items() if v]
     return "&".join(f"{k}={quote(str(v), safe='')}" for k, v in pairs)
 
 
-def _card_ctx(request: Request, tags: list[str], note=None) -> dict:
+def _card_ctx(request: Request, tags: list[str], note=None, cats: list[str] | None = None) -> dict:
     st = S(request)
     queue = build_queue(st.index, st.store, st.settings.new_cards_per_day, tags=tags,
-                        nota=note.path if note else None)
+                        nota=note.path if note else None, categorias=cats)
     card = queue.cards[0] if queue.cards else None
-    ctx = {"queue": queue, "card": card, "tags_sel": tags, "nota_sel": note.slug if note else "",
-           "labels": RATING_LABELS}
+    ctx = {"queue": queue, "card": card, "tags_sel": tags, "cats_sel": cats or [],
+           "nota_sel": note.slug if note else "", "labels": RATING_LABELS}
     if card:
         resolve = st.resolver()
         ctx["front"] = st.renderer.render(card.front, resolve)
@@ -402,63 +509,88 @@ def _card_ctx(request: Request, tags: list[str], note=None) -> dict:
     return ctx
 
 
-def _cards_panel(request: Request, visao: str, tags: list[str], note) -> dict:
+def _cards_panel(request: Request, visao: str, tags: list[str], note, cats: list[str] | None = None) -> dict:
     """Contexto do painel direito e da navegação da aba Cards (resumo, previsão, filtros)."""
     st = S(request)
     slug = note.slug if note else None
     return {
         "visao": visao,
         "todas_tags": st.index.tag_counts(),
+        "todas_categorias": listar_categorias(st.vault),
         "tags_sel": tags,
+        "cats_sel": cats or [],
         "nota_filtro": note,
-        "previsao": forecast(st.index, st.store, tags=tags, nota=note.path if note else None),
-        "qs_filtros": _filters_qs(tags, slug),
-        "qs_sem_nota": _filters_qs(tags, None),
+        "previsao": forecast(st.index, st.store, tags=tags, nota=note.path if note else None, categorias=cats),
+        "qs_filtros": _filters_qs(tags, slug, cats),
+        "qs_sem_nota": _filters_qs(tags, None, cats),
+        "qs_sem_tags": _filters_qs([], slug, cats),
+        "qs_sem_cats": _filters_qs(tags, slug, []),
     }
 
 
 @router.get("/cards", response_class=HTMLResponse)
-def cards_review(request: Request, tag: list[str] = Query(default=[]), nota: str = ""):
+def cards_review(request: Request, tag: list[str] = Query(default=[]), nota: str = "",
+                 cat: list[str] = Query(default=[])):
     st = S(request)
-    tags, note = _card_filters(st, tag, nota)
-    ctx = _card_ctx(request, tags, note)
+    tags, cats, note = _card_filters(st, tag, nota, cat)
+    ctx = _card_ctx(request, tags, note, cats)
     return shell(request, "_centro_cards_revisar.html", "_direita_cards.html", "cards", "Cards",
-                 **{**ctx, **_cards_panel(request, "revisar", tags, note)})
+                 **{**ctx, **_cards_panel(request, "revisar", tags, note, cats)})
+
+
+def _somar_digitados(st, tags: list[str], cats: list[str], c) -> tuple[list[str], list[str]]:
+    """Soma aos filtros do painel o que foi digitado, trocado pelos nomes parecidos que existem.
+
+    Um termo sem nada parecido fica como está (e não casa com nada), para não virar "tudo".
+    """
+    f_tags, f_cats = list(tags), list(cats)
+    todas_tags = [t for t, _ in st.index.tag_counts()]
+    todas_cats = sorted({x for n in st.index.all_notes() if (x := categoria_de(n.path))})
+    for t in c.tags:
+        f_tags += [x for x in (tags_aprox(t, todas_tags) or [t]) if x not in f_tags]
+    for cat in c.categorias:
+        f_cats += [x for x in (categorias_aprox(cat, todas_cats) or [cat]) if x not in f_cats]
+    return f_tags, f_cats
 
 
 @router.get("/cards/todos", response_class=HTMLResponse)
 def cards_all(request: Request, tag: list[str] = Query(default=[]), nota: str = "",
-              q: str = "", estado: str = ""):
+              cat: list[str] = Query(default=[]), q: str = "", estado: str = ""):
+    """``q`` aceita ``#tag`` e ``@categoria`` (somam-se aos filtros do painel) e texto."""
     st = S(request)
-    tags, note = _card_filters(st, tag, nota)
+    tags, cats, note = _card_filters(st, tag, nota, cat)
+    c = ler_consulta(q)
+    f_tags, f_cats = _somar_digitados(st, tags, cats, c)
     path = note.path if note else None
     estado = estado if estado in ESTADOS else ""
-    cards, contagem = list_cards(st.index, st.store, tags=tags, nota=path, q=q.strip(), estado=estado)
+    cards, contagem = list_cards(st.index, st.store, tags=f_tags, nota=path, q=c.texto, estado=estado,
+                                 categorias=f_cats)
     resolve = st.resolver()
     itens = [{"c": c, "front": st.renderer.render(c.front, resolve), "back": st.renderer.render(c.back, resolve),
               "quando": due_label(c.due)} for c in cards]
     ctx = dict(itens=itens, contagem=contagem, estados=ESTADOS, q=q, estado=estado)
     if is_htmx(request) and request.headers.get("HX-Target") == "cards-lista":
         return page(request, "_cards_lista.html", oob=True, **ctx)  # + seletor de estado com as contagens
-    queue = build_queue(st.index, st.store, st.settings.new_cards_per_day, tags=tags, nota=path)
+    queue = build_queue(st.index, st.store, st.settings.new_cards_per_day, tags=tags, nota=path, categorias=cats)
     return shell(request, "_centro_cards_todos.html", "_direita_cards.html", "cards", "Cards",
-                 **{**ctx, "queue": queue, **_cards_panel(request, "todos", tags, note)})
+                 **{**ctx, "queue": queue, **_cards_panel(request, "todos", tags, note, cats)})
 
 
 @router.post("/cards/responder", response_class=HTMLResponse)
 @router.post("/revisar/responder", response_class=HTMLResponse, include_in_schema=False)
 def cards_answer(request: Request, card_id: str = Form(...), rating: int = Form(...),
-                 tags: str = Form(""), nota: str = Form(""), ms: str = Form("")):
+                 tags: str = Form(""), nota: str = Form(""), ms: str = Form(""), cats: str = Form("")):
     st = S(request)
     known = {c["id"] for c in st.index.cards()}
     if card_id in known and rating in RATING_LABELS:
         duration = int(ms) if ms.isdigit() else None
         st.store.record(card_id, rating, duration_ms=duration)
-    tag_list, note = _card_filters(st, split_tags(tags), nota)
-    ctx = _card_ctx(request, tag_list, note)
+    tag_list, cat_list, note = _card_filters(st, split_tags(tags), nota, [c for c in cats.split("\n") if c])
+    ctx = _card_ctx(request, tag_list, note, cat_list)
     # a carta seguinte + o resumo e a previsão do painel direito (fora de banda)
     return page(request, "_cards_resposta.html", oob=True, **ctx,
-                previsao=forecast(st.index, st.store, tags=tag_list, nota=note.path if note else None))
+                previsao=forecast(st.index, st.store, tags=tag_list, nota=note.path if note else None,
+                                  categorias=cat_list))
 
 
 @router.get("/revisar", include_in_schema=False)
