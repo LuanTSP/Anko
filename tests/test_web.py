@@ -161,7 +161,7 @@ HX_CENTRO = {"HX-Request": "true", "HX-Target": "centro"}
 def test_shell_layout(client):
     login(client)
     r = client.get("/nota/Cálculo")
-    assert 'class="atividades"' in r.text and 'id="explorador"' in r.text
+    assert 'class="atividades barra vertical"' in r.text and 'id="explorador"' in r.text
     assert 'id="abas"' in r.text  # barra de abas fica fora do #centro (não é trocada)
     assert 'data-path="notas/Cálculo.md"' in r.text  # item no explorador + centro
     assert "Tópicos" in r.text and "Filtros do grafo" not in r.text
@@ -173,7 +173,7 @@ def test_center_partial_with_oob_right_panel(client):
     login(client)
     r = client.get("/nota/Cálculo", headers=HX_CENTRO)
     assert r.status_code == 200
-    assert 'id="explorador"' not in r.text and 'class="atividades"' not in r.text
+    assert 'id="explorador"' not in r.text and 'class="atividades barra vertical"' not in r.text
     assert 'id="abas"' not in r.text
     assert 'hx-swap-oob="true"' in r.text and "<title>" in r.text
     assert r.headers["HX-Push-Url"] == "/nota/C%C3%A1lculo"

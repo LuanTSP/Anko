@@ -1,6 +1,6 @@
 <section id="carta" class="carta-area">
   <p class="contadores">
-    <span title="Para revisar"><strong>{{ queue.due }}</strong> para revisar</span>
+    <span title="Para revisar"{% if queue.due %} class="atencao"{% endif %}><strong>{{ queue.due }}</strong> para revisar</span>
     <span title="Novos (limite diário)"><strong>{{ queue.new }}</strong> novos</span>
     <span title="Revisões feitas hoje" class="sutil"><strong>{{ queue.reviewed_today }}</strong> feitas hoje</span>
   </p>

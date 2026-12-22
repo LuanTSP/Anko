@@ -34,22 +34,30 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
 - `dev.js` – só no modo dev: recarrega a página quando `/dev/versao` muda.
 
 ## Visual (GNOME / libadwaita, destaque laranja Ubuntu)
-- Tokens no topo do `app.css`, com os nomes da libadwaita 1.10 (`--window-bg`, `--view-bg`,
-  `--headerbar-*`, `--sidebar-bg`, `--card-*`, `--accent-bg #e95420`, `--accent` = laranja
-  para texto, `--destructive`, `--success`, `--warning`). Claro/escuro segue o sistema.
-  **Nada de hex nem raio solto fora do `:root`.**
-- Grade de 6px (`--s1`..`--s5`). Raios: `--r-check` 6 · `--r` 9 (botões, entradas, linhas,
-  abas) · `--r-card` 12 · `--r-popover` 15 · `--r-pilula`. Botão/entrada 34px, headerbar 47px.
-- Botões: `.botao` (cinza 10%), `.fantasma`/`.plano` (flat), `.primario` (suggested,
-  laranja), `.perigo`/`.destrutivo`, `.pilula`, `.pequeno`; `.icone-botao` (34×34, flat);
-  `.ligados` (linked). Superfícies: `.cartao`, `.lista-caixa` (boxed list), `.status`
-  (status page), `.estado-*` (pílulas de estado dos cards), `.tag`, `.chip`.
-- Ícones: sprite em `_icones.html` (incluído no `shell.html` e no `base.html`), desenhados
-  no estilo simbólico (16×16, traço 1.5, `currentColor`). Nos templates `{{ icone('nome') }}`;
-  no JS, `icone(nome)` do `shell.js`. Novo ícone = novo `<symbol id="i-nome">`.
-- Fonte: Inter variável embutida (`static/fonts`, subset Latin, licença OFL ao lado).
-- Grafo: cores das ilhas da paleta GNOME, validadas (dataviz) em claro/escuro; o resto vem
-  dos tokens `--grafo-texto`, `--grafo-link`, `--accent-bg`.
+As regras completas estão no comentário do topo do `app.css`. Em resumo:
+- **Cores** só por tokens (`--window-bg`, `--view-bg`, `--sidebar-bg`, `--shell-bg`,
+  `--cinza-1..4` para fundos neutros, `--accent-bg #e95420`, `--accent` = laranja para
+  texto). Claro/escuro segue o sistema. Nada de hex solto fora do `:root`.
+- **Painéis flutuantes**: explorador, centro e direita têm raio `--r-painel` e um vão de
+  6px (`--vao`) sobre `--shell-bg`; as divisórias são esse vão.
+- **Raios concêntricos, só três**: `--r-painel` 15 · `--r` 9 (controles de 34px) ·
+  `--r-mini` 6 (etiquetas, contagens, botões pequenos). Encostado na borda de um contêiner
+  = raio do contêiner − distância.
+- **Barras**: toda barra usa `.barra` (padding `--barra-pad` = 6px em todos os lados, gap
+  igual, altura 46px). `.vertical` para a barra de atividades, `.continua` para uma barra
+  logo abaixo de outra sem linha, `.barra-titulo` para texto, `.barra-espaco` para empurrar.
+- **Atenção** (pendente, atrasado, link quebrado, alerta, contagem a revisar): laranja em
+  intensidades `--atencao-1..4` (classes `.atencao-1..4`, `.atencao` para texto). Links
+  comuns e etiquetas são neutros; vermelho só para erro e ação destrutiva.
+- Botões: `.botao`, `.fantasma`/`.plano`, `.primario` (laranja), `.perigo`, `.pilula`
+  (largo), `.pequeno`, `.icone-botao`, `.ligados`. Superfícies: `.cartao`, `.lista-caixa`,
+  `.status`, `.estado-*`, `.tag`, `.chip`.
+- Ícones: sprite `_icones.html` (16×16, traço 1.5, `currentColor`); `{{ icone('nome') }}`
+  nos templates, `icone(nome)` no `shell.js`.
+- Fonte: Inter variável embutida (`static/fonts`, licença OFL ao lado).
+- Grafo: ilhas na paleta GNOME validada; o resto pelos tokens `--grafo-*` e `--accent-bg`.
+- Conferir: `node scripts/e2e/fotos.mjs` (com o `dev.sh` rodando) gera prints claro/escuro,
+  desktop/celular em `dev/fotos`.
 
 ## Armadilhas já encontradas
 - Âncoras acentuadas (`#s%C3%A9rie`) quebram o `querySelector` do htmx: o shell tira a

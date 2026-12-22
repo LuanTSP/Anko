@@ -12,7 +12,7 @@
           {% elif c.estado == 'aprendendo' %}<span class="estado estado-aprendendo">aprendendo</span>
           {% else %}<span class="estado estado-revisao">em revisão</span>{% endif %}
           <a class="card-nota" href="{{ c.path|slug|note_url }}" title="{{ c.path }}">{{ c.title }}</a>
-          {% if c.due %}<span title="Próxima revisão: {{ c.due.astimezone().strftime('%d/%m/%Y %H:%M') }}">{{ it.quando }}</span>{% endif %}
+          {% if c.due %}<span{% if c.pendente %} class="atencao"{% endif %} title="Próxima revisão: {{ c.due.astimezone().strftime('%d/%m/%Y %H:%M') }}">{{ it.quando }}</span>{% endif %}
           {% if c.reps %}<span>{{ c.reps }} revis{{ 'ão' if c.reps == 1 else 'ões' }}{% if c.lapses %} · {{ c.lapses }} erro{{ '' if c.lapses == 1 else 's' }}{% endif %}</span>{% endif %}
         </div>
       </summary>

@@ -21,7 +21,7 @@
 <body class="shell-body">
 {% include "_icones.html" %}
 <div class="shell" id="shell">
-  <nav class="atividades" aria-label="Atividades">
+  <nav class="atividades barra vertical" aria-label="Atividades">
     <a class="logo-mini" href="/" title="Início" hx-boost="true" hx-target="#centro">A</a>
     <button type="button" class="atividade" data-atividade="nota" title="Notas (explorador)" aria-label="Notas">
       {{ icone("nota") }}
@@ -43,11 +43,12 @@
   </nav>
 
   <aside class="painel painel-esq" id="explorador" aria-label="Explorador">
-    <header class="painel-cab">
-      <span>Explorador</span>
+    <header class="painel-cab barra">
+      <span class="barra-titulo">Explorador</span>
+      <span class="barra-espaco"></span>
       <a class="icone-botao" href="/nova" data-nova-aba title="Nova nota" aria-label="Nova nota" hx-boost="true" hx-target="#centro">{{ icone("adicionar") }}</a>
     </header>
-    <form id="explorador-busca" class="explorador-busca" hx-get="/p/explorador" hx-target="#arvore"
+    <form id="explorador-busca" class="explorador-busca barra continua" hx-get="/p/explorador" hx-target="#arvore"
           hx-trigger="input changed delay:250ms from:#filtro, search from:#filtro">
       <input id="filtro" type="search" name="q" placeholder="Filtrar… (#tag texto)" aria-label="Filtrar notas" autocomplete="off">
       <input type="hidden" name="v" id="arvore-v" value="{{ versao }}">
@@ -61,7 +62,7 @@
   <div class="divisoria" data-lado="esq" role="separator" aria-orientation="vertical" title="Arraste para redimensionar (até a borda fecha) · duplo clique abre/fecha"></div>
 
   <div class="coluna-centro">
-    <div id="abas" class="abas" role="tablist" aria-label="Notas abertas"></div>
+    <div id="abas" class="abas barra" role="tablist" aria-label="Notas abertas"></div>
     <main id="centro" class="centro" hx-boost="true" hx-target="#centro" hx-swap="innerHTML scroll:#centro:top">
       {% include centro %}
     </main>
