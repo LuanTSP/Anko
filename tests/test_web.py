@@ -28,7 +28,9 @@ def test_telas_entregam_o_cliente_sem_login(com_cliente):
     for url in ("/", "/nota/Cálculo", "/nota/NaoExiste", "/cards/todos", "/grafo", "/tags", "/nova", "/login"):
         r = c.get(url, follow_redirects=False)  # sem login: o próprio app mostra a tela de entrar
         assert r.status_code == 200 and "raiz" in r.text, url
-        assert "script-src 'self'" in r.headers["Content-Security-Policy"] and r.headers["Cache-Control"] == "no-cache"
+        csp = r.headers["Content-Security-Policy"]
+        assert "script-src 'self'" in csp and "img-src 'self' data: blob: https:" in csp  # imagens online
+        assert r.headers["Cache-Control"] == "no-cache"
     r = c.get("/assets/app-123.js")
     assert r.status_code == 200 and "immutable" in r.headers["cache-control"]
     assert c.get("/api/notas").status_code == 401

@@ -14,6 +14,19 @@
         "title": "Alteradas",
         "type": "object"
       },
+      "AnexoSalvo": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "title": "AnexoSalvo",
+        "type": "object"
+      },
       "Apagado": {
         "properties": {
           "slugs": {
@@ -236,6 +249,23 @@
         "title": "Carta",
         "type": "object"
       },
+      "ConflitoFonte": {
+        "properties": {
+          "atual": {
+            "$ref": "#/components/schemas/FonteNota"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail",
+          "atual"
+        ],
+        "title": "ConflitoFonte",
+        "type": "object"
+      },
       "Consulta": {
         "properties": {
           "categorias": {
@@ -375,6 +405,38 @@
           "carta"
         ],
         "title": "Fila",
+        "type": "object"
+      },
+      "FonteNota": {
+        "description": "O que o editor edita: o corpo (sem o frontmatter) e as tags do frontmatter.",
+        "properties": {
+          "corpo": {
+            "title": "Corpo",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "tags_yaml": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags Yaml",
+            "type": "array"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "corpo",
+          "tags_yaml",
+          "versao"
+        ],
+        "title": "FonteNota",
         "type": "object"
       },
       "Grafo": {
@@ -775,6 +837,13 @@
             "title": "Tags",
             "type": "array"
           },
+          "tags_yaml": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags Yaml",
+            "type": "array"
+          },
           "tem_titulo": {
             "title": "Tem Titulo",
             "type": "boolean"
@@ -808,6 +877,7 @@
           "topicos",
           "links",
           "backlinks",
+          "tags_yaml",
           "versao"
         ],
         "title": "NotaDetalhe",
@@ -1183,6 +1253,38 @@
         "title": "ResumoFila",
         "type": "object"
       },
+      "SalvarFonte": {
+        "properties": {
+          "corpo": {
+            "title": "Corpo",
+            "type": "string"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "corpo",
+          "versao"
+        ],
+        "title": "SalvarFonte",
+        "type": "object"
+      },
       "Sessao": {
         "properties": {
           "dev": {
@@ -1295,6 +1397,107 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/anexos": {
+      "get": {
+        "description": "Imagens de ``anexos/`` (para o autocompletar de ``![[``).",
+        "operationId": "listar_api_anexos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response Listar Api Anexos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listar",
+        "tags": [
+          "anexos"
+        ]
+      },
+      "post": {
+        "description": "Recebe a imagem no corpo cru (sem multipart) e grava em ``anexos/`` com nome único.",
+        "operationId": "enviar_api_anexos_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "nome",
+            "required": true,
+            "schema": {
+              "title": "Nome",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/*": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnexoSalvo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "description": "Arquivo grande demais"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enviar",
+        "tags": [
+          "anexos"
+        ]
+      }
+    },
     "/api/auth/entrar": {
       "post": {
         "operationId": "entrar_api_auth_entrar_post",
@@ -2042,6 +2245,150 @@
           }
         },
         "summary": "Abrir",
+        "tags": [
+          "notas"
+        ]
+      }
+    },
+    "/api/notas/{slug}/fonte": {
+      "get": {
+        "description": "Texto da nota para o editor: o corpo sem o frontmatter e as tags do frontmatter.",
+        "operationId": "ler_texto_api_notas__slug__fonte_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FonteNota"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ler Texto",
+        "tags": [
+          "notas"
+        ]
+      },
+      "put": {
+        "description": "Grava o corpo (e as tags). 409 se a nota mudou desde ``versao``, com o texto atual.",
+        "operationId": "gravar_texto_api_notas__slug__fonte_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarFonte"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FonteNota"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflitoFonte"
+                }
+              }
+            },
+            "description": "A nota mudou no disco"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Gravar Texto",
         "tags": [
           "notas"
         ]
