@@ -1,6 +1,6 @@
 // Uma nota: modo leitura (markdown renderizado pelo servidor) ou edição (?modo=editar, CodeMirror).
 import "./nota.css";
-import { lazy, Suspense, useCallback, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router";
 import { ErroApi } from "../../api/cliente";
 import { CentroTopo, Trilha, useTitulo } from "../../app/layout/partes";
@@ -59,6 +59,7 @@ function Nota({ slug }: { slug: string }) {
   const [busca] = useSearchParams();
   const editando = busca.get("modo") === "editar";
   const edicao = useEdicao(slug);
+  const menuEditor = useRef<((x: number, y: number) => void) | null>(null);
   const criada = (useLocation().state as { criada?: string } | null)?.criada;
   useTitulo(nota?.titulo ?? (error ? undefined : slug));
 
@@ -86,6 +87,20 @@ function Nota({ slug }: { slug: string }) {
   const acoes = (
     <>
       {editando && <span className={"estado-gravacao " + edicao.status}>{TEXTO_ESTADO[edicao.status]}</span>}
+      {editando && (
+        <button
+          type="button"
+          className="botao fantasma botao-formatar"
+          aria-label="Formatar"
+          title="Formatar (ou botão direito no texto)"
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            menuEditor.current?.(r.left, r.bottom + 4);
+          }}
+        >
+          Aa
+        </button>
+      )}
       <span className="ligados modo-nota" role="group" aria-label="Modo">
         <button type="button" className="botao" aria-pressed={!editando} title="Ler (Ctrl+E)" onClick={() => editando && alternar()}>
           Ler
@@ -115,7 +130,7 @@ function Nota({ slug }: { slug: string }) {
         {editando ? (
           edicao.externo.n > 0 && (
             <Suspense fallback={<p className="sutil">Abrindo o editor…</p>}>
-              <Editor inicial={edicao.corpoAtual()} externo={edicao.externo} aoMudar={edicao.definirCorpo} aoSalvar={edicao.salvarAgora} aoAlternarModo={alternar} />
+              <Editor inicial={edicao.corpoAtual()} externo={edicao.externo} aoMudar={edicao.definirCorpo} aoSalvar={edicao.salvarAgora} aoAlternarModo={alternar} menu={menuEditor} />
             </Suspense>
           )
         ) : (

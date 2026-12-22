@@ -36,7 +36,8 @@ export async function enviarImagem(f: File): Promise<string> {
 
 const imagensDe = (lista: FileList | null | undefined) => [...(lista ?? [])].filter((f) => f.type.startsWith("image/"));
 
-async function inserir(view: EditorView, arquivos: File[], pos: number) {
+/** Envia as imagens e insere ![[nome]] em `pos` (erros viram aviso). */
+export async function inserirImagens(view: EditorView, arquivos: File[], pos: number) {
   const nomes: string[] = [];
   for (const f of arquivos) {
     try {
@@ -58,7 +59,7 @@ export const colarImagens = EditorView.domEventHandlers({
     e.preventDefault();
     const { from, to } = view.state.selection.main;
     if (to > from) view.dispatch({ changes: { from, to } });
-    void inserir(view, arquivos, from);
+    void inserirImagens(view, arquivos, from);
     return true;
   },
   drop(e, view) {
@@ -66,7 +67,7 @@ export const colarImagens = EditorView.domEventHandlers({
     if (!arquivos.length) return false;
     e.preventDefault();
     const pos = view.posAtCoords({ x: e.clientX, y: e.clientY }) ?? view.state.selection.main.head;
-    void inserir(view, arquivos, pos);
+    void inserirImagens(view, arquivos, pos);
     return true;
   },
 });

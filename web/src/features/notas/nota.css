@@ -16,3 +16,4 @@
 .tag-mais { border: 0; cursor: pointer; padding: 0 4px; }
 .tag-mais .icone { width: 11px; height: 11px; }
 .tag-nova { width: 10em; height: 22px; min-height: 22px; padding: 0 var(--s1); font-size: 82%; border-radius: var(--r-mini); }
+.botao-formatar { font-weight: 600; min-width: var(--h-botao); padding: 0 var(--s2); }

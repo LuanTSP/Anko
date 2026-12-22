@@ -112,4 +112,57 @@ await ev(`document.querySelector('.tag-yaml [data-tag=editada]').parentElement.q
 check("× remove a tag (também no modo leitura)", !(await fonte("Receitas")).tags_yaml.includes("editada") && !(await ev(`!!document.querySelector('.tag-yaml [data-tag=editada]')`)));
 await foto("editor-tags");
 
+// --- menu de botão direito e atalhos
+await tecla("e", CTRL, "KeyE"); await sleep(1200); // volta a editar
+const ondeTexto = (txt) => ev(`(() => {
+  const w = document.createTreeWalker(document.querySelector('.cm-content'), NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode()); ) { const i = n.data.indexOf(${JSON.stringify(txt)}); if (i >= 0) {
+    const r = document.createRange(); r.setStart(n, i + 1); r.setEnd(n, i + 2); const b = r.getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; } }
+  return null; })()`);
+const direito = async ({ x, y }) => {
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "right", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "right", clickCount: 1 });
+  await sleep(300);
+};
+const itensMenu = () => ev(`[...document.querySelectorAll('#menu-contexto > .menu-item .menu-rotulo')].map(s => s.textContent)`);
+const clicarItem = (rotulo, sub = false) => ev(`[...document.querySelectorAll('#menu-contexto ${sub ? ".submenu" : ""} .menu-item')].find(b => b.querySelector('.menu-rotulo').textContent === ${JSON.stringify(rotulo)}).click()`);
+await irParaFim();
+await digitar("\n\nPalavraforte e outra.");
+await direito(await ondeTexto("Palavraforte"));
+check("botão direito abre o menu", await ev(`!document.getElementById('menu-contexto').hidden`));
+const noMenu = await itensMenu();
+check("menu tem os comandos", ["Colar", "Negrito", "Título", "Link para nota", "Inserir"].every((r) => noMenu.includes(r)), JSON.stringify(noMenu));
+await foto("editor-menu");
+await clicarItem("Negrito"); await sleep(200);
+let conteudo = await ev(`document.querySelector(".cm-content").innerText`);
+check("Negrito envolve a palavra sob o cursor", conteudo.includes("**Palavraforte** e outra."), conteudo.slice(-40));
+check("o foco volta para o texto", await ev(`document.activeElement.classList.contains('cm-content')`));
+await tecla("b", CTRL, "KeyB"); await sleep(200);
+check("Ctrl+B desfaz o negrito", (await ev(`document.querySelector('.cm-content').innerText`)).includes("\nPalavraforte e outra."));
+await irParaFim();
+await direito(await ondeTexto("outra"));
+const inserirXY = await ev(`(() => { const b = [...document.querySelectorAll('#menu-contexto .menu-item')].find(b => b.textContent.includes('Inserir')).getBoundingClientRect(); return { x: b.left + 30, y: b.top + b.height / 2 }; })()`);
+await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...inserirXY }); // passar o mouse abre o submenu
+await sleep(300);
+check("submenu Inserir abre", (await ev(`[...document.querySelectorAll('#menu-contexto .submenu .menu-rotulo')].map(s => s.textContent)`)).includes("Tabela"));
+await foto("editor-submenu");
+await clicarItem("Tabela", true); await sleep(200);
+conteudo = await ev(`document.querySelector(".cm-content").innerText`);
+check("Inserir › Tabela cria a tabela", conteudo.includes("| Coluna 1 | Coluna 2 | Coluna 3 |"));
+await direito(await ondeTexto("Coluna 2"));
+const naTabela = await itensMenu();
+check("itens de tabela no menu", naTabela.includes("Formatar tabela") && naTabela.includes("Adicionar linha"), JSON.stringify(naTabela));
+await clicarItem("Adicionar linha"); await sleep(200);
+check("Adicionar linha", ((await ev(`document.querySelector('.cm-content').innerText`)).match(/^\|/gm) ?? []).length === 4);
+await direito(await ondeTexto("Farinha"));
+check("sobre um [[link]]: Abrir", (await itensMenu()).includes("Abrir “Farinha”"), JSON.stringify(await itensMenu()));
+await tecla("Escape"); await sleep(200);
+check("Esc fecha o menu", await ev(`document.getElementById('menu-contexto').hidden`));
+await ev(`document.querySelector('.botao-formatar').click()`); await sleep(300);
+check("botão Aa abre o mesmo menu", (await itensMenu()).includes("Negrito"));
+await tecla("Escape");
+await tecla("s", CTRL, "KeyS"); await sleep(800);
+check("tudo gravado", arquivo("Receitas").includes("| Coluna 1 | Coluna 2 | Coluna 3 |"));
+
 fim();

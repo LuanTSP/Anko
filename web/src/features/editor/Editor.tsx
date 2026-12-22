@@ -6,12 +6,13 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirro
 import { markdown, markdownLanguage, pasteURLAsLink } from "@codemirror/lang-markdown";
 import { indentUnit } from "@codemirror/language";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
-import { EditorState, Prec, Transaction, type Extension } from "@codemirror/state";
+import { EditorState, Prec, Transaction } from "@codemirror/state";
 import { drawSelection, dropCursor, EditorView, keymap, placeholder } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 import { completarLinks, completarTags } from "./completar";
 import { colarImagens } from "./imagens";
 import { sintaxeAnko } from "./markdown";
+import { abrirMenuEditor, menuEditor } from "./menu";
 import { destaque, frases } from "./tema";
 
 export interface PropsEditor {
@@ -22,12 +23,11 @@ export interface PropsEditor {
   aoMudar: (corpo: string) => void;
   aoSalvar: () => void;
   aoAlternarModo: () => void;
-  /** Extensões a mais (autocompletar, menu, colar imagem), montadas pela tela. */
-  extras?: Extension[];
-  aoCriar?: (view: EditorView) => void;
+  /** Recebe a função que abre o menu de formatação em (x, y): o botão "Aa" da tela a usa. */
+  menu?: { current: ((x: number, y: number) => void) | null };
 }
 
-export default function Editor({ inicial, externo, aoMudar, aoSalvar, aoAlternarModo, extras = [], aoCriar }: PropsEditor) {
+export default function Editor({ inicial, externo, aoMudar, aoSalvar, aoAlternarModo, menu }: PropsEditor) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const nVisto = useRef(externo.n);
@@ -48,6 +48,7 @@ export default function Editor({ inicial, externo, aoMudar, aoSalvar, aoAlternar
               { key: "Mod-e", preventDefault: true, run: () => (cb.current.aoAlternarModo(), true) },
             ]),
           ),
+          Prec.high(menuEditor), // antes do defaultKeymap: Ctrl+I é itálico, não "selecionar o bloco"
           history(),
           drawSelection(),
           dropCursor(),
@@ -69,14 +70,14 @@ export default function Editor({ inicial, externo, aoMudar, aoSalvar, aoAlternar
           EditorView.updateListener.of((u) => {
             if (u.docChanged) cb.current.aoMudar(u.state.doc.toString());
           }),
-          ...extras,
         ],
       }),
     });
     view.current = v;
-    aoCriar?.(v);
+    if (menu) menu.current = (x, y) => abrirMenuEditor(v, x, y);
     v.focus();
     return () => {
+      if (menu) menu.current = null;
       v.destroy();
       view.current = null;
     };
