@@ -1,0 +1,27 @@
+/* explorador: categorias (pastas de notas/) e notas. A hierarquia vem só do recuo:
+   o filho começa onde começa o nome da pasta (padding da linha + ícone + gap). */
+.explorador-busca { position: sticky; top: var(--h-barra); background: var(--sidebar-bg); z-index: 1; }
+.explorador-busca input { width: 100%; }
+/* só a árvore rola (cabeçalho e filtro ficam parados acima dela): a barra de rolagem começa nas pastas */
+.painel-esq { overflow: hidden; }
+.arvore { --recuo: calc(8px + 16px + var(--s1) - 8px); padding: 0 var(--s1) var(--s3); font-size: 93%; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.arvore-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+.arvore-lista > li { min-width: 0; }
+.arvore-lista .arvore-lista { padding-left: var(--recuo); margin-top: 1px; }
+.arvore summary { cursor: pointer; list-style: none; user-select: none; min-width: 0; }
+.arvore summary::-webkit-details-marker { display: none; }
+.arvore-item { display: flex; min-width: 0; }
+.arvore-nome { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.arvore .pasta-aberta { display: none; color: var(--accent-bg); }
+.arvore details[open] > summary .pasta-fechada { display: none; }
+.arvore details[open] > summary .pasta-aberta { display: block; }
+.arvore summary .icone { opacity: 0.8; }
+.arvore details[open] > summary .icone { opacity: 1; }
+.resultados-busca { gap: 3px; }
+.resultados-busca li { display: block; }
+.resultados-busca .trecho { display: block; padding: 0 8px 3px; opacity: var(--dim-opacity); font-size: 82%; line-height: 1.35; overflow-wrap: anywhere; }
+.contagem-busca, .vazio-arvore { padding: 0 8px; }
+/* arrastar para mover */
+.arvore .arrastando { opacity: 0.5; }
+.arvore .alvo-soltar, .arvore.alvo-soltar { background: var(--atencao-2); box-shadow: inset 0 0 0 1px var(--atencao-3); }
+.arvore.alvo-soltar { border-radius: var(--r); }

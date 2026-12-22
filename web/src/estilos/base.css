@@ -1,0 +1,140 @@
+/* Base: tipografia, botões, barras, entradas, cartões e etiquetas. */
+/* ====================================================================== */
+/* Base e tipografia                                                       */
+/* ====================================================================== */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font: 400 14px/1.5 var(--fonte); color: var(--window-fg); background: var(--window-bg);
+  accent-color: var(--accent-bg); -webkit-font-smoothing: antialiased;
+  font-feature-settings: "calt", "kern";
+}
+/* links na cor do texto: o laranja fica para atenção e ações principais */
+a { color: inherit; font-weight: 500; text-decoration: none; }
+a:hover { color: var(--accent); text-decoration: underline; }
+h1 { font-size: 181%; font-weight: 800; line-height: 1.2; margin: 0 0 var(--s2); letter-spacing: -0.01em; }
+h2 { font-size: 100%; font-weight: 700; margin: 0 0 var(--s1); }
+code, kbd, pre { font-family: var(--mono); font-size: 0.9em; }
+code { background: var(--cinza-1); padding: 0.1em 0.35em; border-radius: var(--r-mini); }
+kbd {
+  display: inline-block; min-width: 1.6em; text-align: center; padding: 0 0.4em; border-radius: var(--r-mini);
+  background: var(--cinza-1); box-shadow: inset 0 -1px var(--borda); font-size: 0.82em;
+}
+mark { background: var(--marca-busca); color: inherit; border-radius: var(--r-mini); }
+hr { border: 0; border-top: 1px solid var(--borda); margin: var(--s2) 0; }
+::selection { background: color-mix(in srgb, var(--accent-bg) 30%, transparent); }
+[hidden] { display: none !important; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icone { width: 16px; height: 16px; flex-shrink: 0; display: block; }
+
+/* escala da libadwaita */
+.title-1 { font-size: 181%; font-weight: 800; }
+.title-2 { font-size: 136%; font-weight: 800; }
+.title-3 { font-size: 136%; font-weight: 700; }
+.title-4 { font-size: 118%; font-weight: 700; }
+.heading { font-weight: 700; }
+.caption, .pequeno { font-size: 82%; line-height: 1.4; }
+.grande { font-size: 118%; }
+.sutil, .dim { opacity: var(--dim-opacity); }
+.numerico { font-variant-numeric: tabular-nums; }
+
+/* foco: um só anel para tudo */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--realce); outline-offset: 2px; border-radius: var(--r);
+}
+
+/* ====================================================================== */
+/* Botões                                                                  */
+/* ====================================================================== */
+input, select, textarea, button { font: inherit; color: inherit; }
+.botao, .icone-botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s1);
+  min-height: var(--h-botao); padding: 4px var(--s2); border: 0; border-radius: var(--r);
+  background: var(--cinza-2); color: inherit;
+  font-weight: 700; line-height: 1.2; cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background var(--transicao), box-shadow var(--transicao);
+}
+.botao:hover, .icone-botao:hover { background: var(--cinza-3); text-decoration: none; }
+.botao:active, .icone-botao:active { background: var(--cinza-4); }
+/* plano (flat): sem fundo até passar o mouse */
+.botao.fantasma, .botao.plano, .icone-botao { background: transparent; }
+.botao.fantasma:hover, .botao.plano:hover, .icone-botao:hover { background: var(--cinza-1); }
+.botao.fantasma:active, .botao.plano:active, .icone-botao:active { background: var(--cinza-3); }
+/* suggested-action */
+.botao.primario { background: var(--accent-bg); color: var(--accent-fg); }
+.botao.primario:hover { background: color-mix(in srgb, var(--accent-bg), currentColor 10%); }
+.botao.primario:active { background: color-mix(in srgb, var(--accent-bg), black 20%); }
+/* destructive-action */
+.botao.perigo, .botao.destrutivo { background: color-mix(in srgb, var(--destructive) 12%, transparent); color: var(--destructive-text); }
+.botao.perigo:hover, .botao.destrutivo:hover { background: color-mix(in srgb, var(--destructive) 20%, transparent); }
+.botao.pilula { padding-left: var(--s5); padding-right: var(--s5); }   /* botão largo (ação principal da tela) */
+.botao.pequeno { min-height: var(--h-mini); padding: 0 var(--s1); font-size: 90%; border-radius: var(--r-mini); }
+.icone-botao { min-width: var(--h-botao); padding: 0; color: inherit; }
+.icone-botao.pequeno { min-width: var(--h-mini); min-height: var(--h-mini); border-radius: var(--r-mini); }
+.ligados { display: inline-flex; }
+.ligados > * { border-radius: 0; }
+.ligados > :first-child { border-radius: var(--r) 0 0 var(--r); }
+.ligados > :last-child { border-radius: 0 var(--r) var(--r) 0; }
+.ligados > * + * { box-shadow: -1px 0 var(--borda); }
+
+/* ====================================================================== */
+/* Barras: padding igual em todos os lados                                 */
+/* ====================================================================== */
+/* Toda barra (cabeçalho de painel, headerbar, abas, atividades, busca) usa .barra:
+   o conteúdo de 30px fica a --barra-pad de cada borda e entre si. Texto solto na barra
+   (títulos) ganha .barra-titulo, que o alinha com o texto de dentro dos botões. Barras
+   empilhadas sem linha entre elas dividem o padding (.barra.continua não repete o topo). */
+.barra {
+  display: flex; align-items: center; gap: var(--barra-pad); flex-shrink: 0;
+  min-height: var(--h-barra); padding: var(--barra-pad);
+}
+.barra.continua { padding-top: 0; min-height: calc(var(--h-barra) - var(--barra-pad)); }
+.barra.vertical { flex-direction: column; min-height: 0; min-width: var(--h-barra); }
+.barra-titulo { padding: 0 var(--s1); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-espaco { flex: 1; }
+
+/* ====================================================================== */
+/* Entradas                                                                */
+/* ====================================================================== */
+input[type="search"], input[type="text"], input[type="password"], input:not([type]), select, textarea {
+  min-height: var(--h-botao); min-width: 0; padding: 0 8px; border: 0; border-radius: var(--r);
+  background: var(--cinza-2); caret-color: currentColor;
+  transition: outline-color var(--transicao);
+  outline: 2px solid transparent; outline-offset: -2px;
+}
+textarea { padding: 6px 8px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--realce); outline-offset: -2px; border-radius: var(--r); }
+input::placeholder { color: inherit; opacity: 0.5; }
+select { padding-right: 6px; cursor: pointer; }
+select option { background: var(--popover-bg); color: var(--window-fg); }
+input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; margin: 0; }
+
+/* ====================================================================== */
+/* Cards, listas encaixotadas, avisos, etiquetas                           */
+/* ====================================================================== */
+.cartao, .lista-caixa, .metrica, .flashcard, .card-item {
+  background: var(--card-bg); border-radius: var(--r-painel); box-shadow: var(--sombra-card);
+}
+.cartao { padding: var(--s3); }
+.cartao h2 { margin-bottom: var(--s2); }
+.cartao.alerta { background: color-mix(in srgb, var(--atencao-1), var(--card-bg)); box-shadow: var(--sombra-card), inset 0 0 0 1px var(--atencao-3); }
+.lista-caixa { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.lista-caixa > li { padding: var(--s1) var(--s2); min-height: 40px; display: flex; align-items: center; gap: var(--s2); }
+.lista-caixa > li + li { border-top: 1px solid var(--card-shade); }
+.aviso { padding: var(--s2) var(--s3); border-radius: var(--r); background: var(--atencao-1); }
+.aviso.ok { background: color-mix(in srgb, var(--success) 15%, transparent); }
+.aviso.erro { background: color-mix(in srgb, var(--destructive) 12%, transparent); color: var(--destructive-text); }
+.tag {   /* etiqueta: neutra; o laranja fica para o que pede atenção */
+  display: inline-flex; align-items: center; gap: 3px; padding: 0 var(--s1); border-radius: var(--r-mini);
+  font-size: 82%; font-weight: 600; line-height: 20px; color: inherit; background: var(--cinza-2);
+}
+.tag:hover { text-decoration: none; background: var(--cinza-3); }
+.tag small { opacity: var(--dim-opacity); font-weight: 400; }
+.nuvem { display: flex; flex-wrap: wrap; gap: var(--s1); margin: 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--s1); padding: 3px 10px; border-radius: var(--r-mini);
+  background: var(--cinza-1); font-size: 90%; cursor: pointer;
+}
+.chip:has(input:checked) { background: var(--cinza-2); }

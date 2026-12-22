@@ -7,9 +7,9 @@ cliente antigo ficam em `web/rotas/<feature>.py` e também só chamam os serviç
 
 | Onde | Papel |
 |---|---|
-| `app.py` | `create_app()`: indexa o vault, monta o `AppState` (settings, vault, index, store, renderer, auth, grafo em cache), middleware de auth/CSP/cache, estáticos, `/dev/versao` |
+| `app.py` | `create_app()`: indexa o vault, monta o `AppState` (settings, vault, index, store, renderer, auth, grafo em cache), middleware de auth/CSP/cache, estáticos, `/dev/versao`; entrega o build do React (`Settings.cliente`, `ANKO_CLIENTE`) nas telas e em `/assets`, ou o cliente antigo com o cookie `anko_cliente=legado` |
 | `estado.py`, `esquemas.py` | `AppState` e a dependência `Estado` (`def rota(st: Estado)`); esquemas comuns (`Erro`, `NotaRef`, `NotaResumo`, `ERROS`) |
-| `eventos.py` | SSE `GET /api/eventos`: evento `vault` com a versão a cada mudança (índice ou pastas) |
+| `eventos.py` | SSE `GET /api/eventos`: evento `vault` com a versão a cada mudança (índice ou pastas); cada fluxo dura até `DURACAO` (5 min), senão travaria o reload e o desligamento do uvicorn |
 | `config.py` | `Settings` a partir de `ANKO_*` (VAULT, DATA, DEVICE, HOST, PORT, AUTH, DEV, …); `validate()` falha cedo |
 | `__main__.py`, `hashpw.py` | `python -m anko` (uvicorn; `reload` no modo dev); `python -m anko.hashpw` define a senha |
 | `core/vault.py` | acesso ao vault (layout, leitura, escrita atômica, conflitos do Syncthing, criar nota pelo template) |

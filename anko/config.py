@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
+# build do cliente React (npm run build em web/); usado quando ANKO_CLIENTE não é dado
+CLIENTE_PADRAO = Path(__file__).resolve().parent.parent / "web" / "dist"
 
 
 def _bool(value: str | None, default: bool) -> bool:
@@ -30,6 +32,7 @@ class Settings:
     rescan_seconds: int = 300
     watch: bool = True
     dev: bool = False  # recarga automática (servidor e navegador); só local
+    cliente: Path | None = None  # web/dist do cliente React; None = só o cliente antigo (htmx)
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> Settings:
@@ -49,6 +52,7 @@ class Settings:
             rescan_seconds=int(g("RESCAN_SECONDS", "300") or 300),
             watch=_bool(g("WATCH"), True),
             dev=_bool(g("DEV"), False),
+            cliente=Path(g("CLIENTE")) if g("CLIENTE") else (CLIENTE_PADRAO if CLIENTE_PADRAO.is_dir() else None),
         )
 
     def validate(self) -> None:

@@ -310,3 +310,37 @@ def test_explorador_categorias_e_organizacao(client, vault_dir):
     r = client.post("/org/apagar", data={"origem": "notas/Matemática"}).json()
     assert r["ok"] and "/nota/C%C3%A1lculo" in r["fechar"] and (vault_dir / ".trash/Matemática").is_dir()
     assert client.post("/org/apagar", data={"origem": "notas/../config.yml"}).status_code == 400
+
+
+@pytest.fixture
+def com_cliente(settings, tmp_path):
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><div id=raiz></div>")
+    (dist / "assets" / "app-123.js").write_text("console.log(1)")
+    settings.cliente = dist
+    with TestClient(create_app(settings)) as c:
+        yield c
+
+
+def test_cliente_react_serve_as_telas(com_cliente):
+    c = com_cliente
+    for url in ("/", "/nota/Cálculo", "/cards/todos", "/grafo"):
+        r = c.get(url, follow_redirects=False)  # sem login: o app mostra a tela de entrar
+        assert r.status_code == 200 and "raiz" in r.text and "Content-Security-Policy" in r.headers, url
+    r = c.get("/assets/app-123.js")
+    assert r.status_code == 200 and "immutable" in r.headers["cache-control"]
+    assert c.get("/api/notas").status_code == 401
+    assert c.get("/p/explorador", follow_redirects=False).status_code == 303  # rotas antigas pedem login
+
+
+def test_cliente_antigo_pelo_cookie(com_cliente):
+    c = com_cliente
+    login(c)
+    r = c.get("/legado", follow_redirects=False)
+    assert r.status_code == 303 and "anko_cliente=legado" in r.headers["set-cookie"]
+    c.cookies.set("anko_cliente", "legado")
+    assert "links quebrados" in c.get("/").text  # início do cliente antigo
+    c.get("/legado/sair")
+    c.cookies.delete("anko_cliente")
+    assert "raiz" in c.get("/").text

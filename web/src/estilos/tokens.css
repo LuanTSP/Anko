@@ -1,0 +1,134 @@
+/* Tokens do visual (GNOME / libadwaita, destaque laranja Ubuntu). Regras gerais: ver o comentário abaixo.
+   Cores só por estes tokens: nada de hex solto fora do :root. */
+
+/* Anko: visual do GNOME (GTK 4 / libadwaita 1.10), destaque laranja Ubuntu.
+   Claro/escuro conforme o sistema. Regras do arquivo:
+   - cores só pelos tokens abaixo (nada de hex solto fora do :root);
+   - densidade compacta: texto base 14px, espaços na grade de 5px (--s1..--s5; 2–4px só
+     para ajuste fino), controles de 30px (--h-botao), linhas de lista de 28px (--h-linha),
+     botões miúdos de 22px (--h-mini);
+   - raios concêntricos, só três: --r-painel 13 (painéis, cards, popovers),
+     --r 8 (controles de 30px: botões, entradas, linhas, abas) e --r-mini 5 (miúdos:
+     etiquetas, contagens, kbd, botões pequenos). Algo encostado na borda de um
+     contêiner usa o raio do contêiner menos a distância (13 − 5 = 8; 8 − 3 = 5);
+   - barras (.barra): padding --barra-pad em TODOS os lados e gap igual, então todo
+     botão de 30px fica a 5px de cada borda e a barra mede 30 + 2×5 = 40px;
+   - atenção (pendente, atrasado, quebrado, alerta) usa o laranja em 4 intensidades:
+     --atencao-1 (10%) · -2 (20%) · -3 (35%) · -4 (sólido). Vermelho só para erro e
+     ação destrutiva. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("./fontes/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ====================================================================== */
+/* Tokens                                                                  */
+/* ====================================================================== */
+:root {
+  color-scheme: light dark;
+
+  /* cores com nome da libadwaita (modo claro) */
+  --shell-bg: #d6d6da;              /* fundo atrás dos painéis flutuantes */
+  --window-bg: #f0f0f2;
+  --window-fg: rgb(0 0 6 / 85%);
+  --view-bg: #ffffff;
+  --view-fg: rgb(0 0 6 / 85%);
+  --headerbar-bg: #ffffff;
+  --headerbar-shade: rgb(0 0 6 / 14%);
+  --sidebar-bg: #e3e3e7;
+  --sidebar-shade: rgb(0 0 6 / 10%);
+  --secondary-sidebar-bg: #eaeaed;
+  --card-bg: #ffffff;
+  --card-shade: rgb(0 0 6 / 10%);
+  --popover-bg: #ffffff;
+  --shade: rgb(0 0 6 / 10%);
+  --toast-bg: #505053;
+  --scrim: rgb(0 0 6 / 32%);
+
+  /* destaque: laranja Ubuntu. --accent é a versão para texto: a regra da libadwaita
+     (oklab L 0.5 claro / 0.85 escuro), com croma reduzido para não sair do gamut e
+     virar vermelho. Contraste ≥ 5:1 sobre view, window e sidebar. */
+  --accent-bg: #e95420;
+  --accent-fg: #ffffff;
+  --accent: #b53702;
+
+  /* status */
+  --destructive: #e01b24;
+  --destructive-fg: #ffffff;
+  --destructive-text: #c01c28;
+  --success: #2ec27e;
+  --success-text: #1b8553;
+  --warning: #e5a50a;
+  --warning-text: #9c6e03;
+
+  --border-opacity: 18%;
+  --dim-opacity: 65%;
+  --cinza-1: color-mix(in srgb, currentColor 8%, transparent);    /* hover plano */
+  --cinza-2: color-mix(in srgb, currentColor 13%, transparent);   /* botão, entrada, selecionado */
+  --cinza-3: color-mix(in srgb, currentColor 19%, transparent);   /* hover de botão */
+  --cinza-4: color-mix(in srgb, currentColor 30%, transparent);   /* pressionado */
+
+  /* atenção: o laranja em intensidades crescentes (texto em --accent; no 4, --accent-fg) */
+  --atencao-1: color-mix(in srgb, var(--accent-bg) 10%, transparent);
+  --atencao-2: color-mix(in srgb, var(--accent-bg) 20%, transparent);
+  --atencao-3: color-mix(in srgb, var(--accent-bg) 35%, transparent);
+  --atencao-4: var(--accent-bg);
+  --borda: color-mix(in srgb, currentColor var(--border-opacity), transparent);
+  --realce: color-mix(in srgb, var(--accent-bg) 50%, transparent);   /* anel de foco */
+  --marca-busca: var(--atencao-3);
+
+  /* grafo (o canvas não entende color-mix: valores prontos) */
+  --grafo-texto: rgb(0 0 6 / 80%);
+  --grafo-link: rgb(0 0 6 / 18%);
+
+  /* métricas */
+  --s1: 5px; --s2: 10px; --s3: 15px; --s4: 20px; --s5: 30px;
+  --r-mini: 5px; --r: 8px; --r-painel: 13px;
+  --h-botao: 30px; --h-linha: 28px; --h-mini: 22px;
+  --barra-pad: var(--s1);
+  --h-barra: calc(var(--h-botao) + 2 * var(--barra-pad));   /* 40px */
+  --curva: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --transicao: 200ms var(--curva);
+  --sombra-card: 0 0 0 1px rgb(0 0 6 / 3%), 0 1px 3px 1px rgb(0 0 6 / 7%), 0 2px 6px 2px rgb(0 0 6 / 3%);
+  --sombra-popover: 0 0 0 1px rgb(0 0 0 / 5%), 0 1px 5px 1px rgb(0 0 0 / 9%), 0 2px 14px 3px rgb(0 0 0 / 5%);
+
+  --fonte: "Inter", "Adwaita Sans", Cantarell, system-ui, sans-serif;
+  --mono: "Adwaita Mono", "JetBrains Mono", "Source Code Pro", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --shell-bg: #111113;
+    --window-bg: #1c1c1f;
+    --window-fg: #ffffff;
+    --view-bg: #19191c;
+    --view-fg: #ffffff;
+    --headerbar-bg: #19191c;
+    --headerbar-shade: rgb(0 0 6 / 50%);
+    --sidebar-bg: #242428;
+    --sidebar-shade: rgb(0 0 6 / 36%);
+    --secondary-sidebar-bg: #212125;
+    --card-bg: rgb(255 255 255 / 8%);
+    --card-shade: rgb(0 0 6 / 36%);
+    --popover-bg: #2e2e32;
+    --shade: rgb(0 0 6 / 25%);
+    --scrim: rgb(0 0 6 / 50%);
+
+    --accent: #ff9a6a;
+
+    --destructive: #c01c28;
+    --destructive-text: #ff7b63;
+    --success-text: #8ff0a4;
+    --warning: #cd9309;
+    --warning-text: #f8e45c;
+
+    --grafo-texto: rgb(255 255 255 / 85%);
+    --grafo-link: rgb(255 255 255 / 18%);
+
+    --sombra-card: 0 0 0 1px rgb(0 0 6 / 9%), 0 1px 3px 1px rgb(0 0 6 / 20%), 0 2px 6px 2px rgb(0 0 6 / 9%);
+    --sombra-popover: 0 0 0 1px rgb(0 0 6 / 36%), 0 1px 5px 1px rgb(0 0 6 / 36%), 0 2px 14px 3px rgb(0 0 6 / 25%);
+  }
+}

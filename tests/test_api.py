@@ -173,3 +173,17 @@ def test_eventos_fluxo(settings):
         eventos = asyncio.run(rodar())
     assert all(e.startswith("event: vault\ndata: {") for e in eventos)
     assert eventos[0] != eventos[1]
+
+
+def test_eventos_fluxo_encerra_pela_duracao(settings):
+    with TestClient(create_app(settings)) as c:
+        st = c.app.state.anko
+
+        async def nunca():
+            return False
+
+        async def rodar():
+            return [ev async for ev in fluxo(st, nunca, intervalo=0.01, duracao=0.05)]
+
+        eventos = asyncio.run(rodar())
+    assert len(eventos) == 1 and eventos[0].startswith("event: vault")
