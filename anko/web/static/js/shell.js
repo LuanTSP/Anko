@@ -13,6 +13,7 @@
   var spyFrame = 0;
 
   // ------------------------------------------------------------------ estado
+
   function get(key, dflt) {
     try { var v = window.localStorage.getItem("anko:" + key); return v === null ? dflt : v; } catch (e) { return dflt; }
   }
@@ -365,23 +366,30 @@
   }
 
   // ------------------------------------------------------------------ pastas do explorador
-  function pastasFechadas() {
-    try { return JSON.parse(get("pastas-fechadas", "[]")); } catch (e) { return []; }
+  // Pastas começam fechadas; as abertas ficam no sessionStorage (só nesta sessão do navegador).
+  var CHAVE_PASTAS = "anko:pastas-abertas";
+
+  function pastasAbertas() {
+    try { return JSON.parse(window.sessionStorage.getItem(CHAVE_PASTAS) || "[]"); } catch (e) { return []; }
+  }
+
+  function guardarPastas(lista) {
+    try { window.sessionStorage.setItem(CHAVE_PASTAS, JSON.stringify(lista)); } catch (e) { /* sem armazenamento */ }
   }
 
   function restaurarPastas() {
-    var fechadas = pastasFechadas();
+    var abertas = pastasAbertas();
     document.querySelectorAll("#arvore details[data-pasta]").forEach(function (d) {
-      if (fechadas.indexOf(d.dataset.pasta) !== -1 && !d.querySelector(".arvore-item.ativo")) d.open = false;
+      if (abertas.indexOf(d.dataset.pasta) !== -1) d.open = true;
     });
   }
 
   document.addEventListener("toggle", function (evt) {
     var d = evt.target;
     if (!d.matches || !d.matches("#arvore details[data-pasta]")) return;
-    var fechadas = pastasFechadas().filter(function (p) { return p !== d.dataset.pasta; });
-    if (!d.open) fechadas.push(d.dataset.pasta);
-    set("pastas-fechadas", JSON.stringify(fechadas));
+    var abertas = pastasAbertas().filter(function (p) { return p !== d.dataset.pasta; });
+    if (d.open) abertas.push(d.dataset.pasta);
+    guardarPastas(abertas);
   }, true);
 
   // ------------------------------------------------------------------ tópicos (scroll-spy)

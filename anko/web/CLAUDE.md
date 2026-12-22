@@ -43,12 +43,14 @@ As regras completas estão no comentário do topo do `app.css`. Em resumo:
   `--cinza-1..4` para fundos neutros, `--accent-bg #e95420`, `--accent` = laranja para
   texto). Claro/escuro segue o sistema. Nada de hex solto fora do `:root`.
 - **Painéis flutuantes**: explorador, centro e direita têm raio `--r-painel` e um vão de
-  6px (`--vao`) sobre `--shell-bg`; as divisórias são esse vão.
-- **Raios concêntricos, só três**: `--r-painel` 15 · `--r` 9 (controles de 34px) ·
-  `--r-mini` 6 (etiquetas, contagens, botões pequenos). Encostado na borda de um contêiner
+  5px (`--vao`) sobre `--shell-bg`; as divisórias são esse vão.
+- **Densidade compacta**: texto 14px, grade de 5px (`--s1..--s5`), controles 30px
+  (`--h-botao`), linhas 28px (`--h-linha`), miúdos 22px (`--h-mini`). Tamanho novo = token.
+- **Raios concêntricos, só três**: `--r-painel` 13 · `--r` 8 (controles de 30px) ·
+  `--r-mini` 5 (etiquetas, contagens, botões pequenos). Encostado na borda de um contêiner
   = raio do contêiner − distância.
-- **Barras**: toda barra usa `.barra` (padding `--barra-pad` = 6px em todos os lados, gap
-  igual, altura 46px). `.vertical` para a barra de atividades, `.continua` para uma barra
+- **Barras**: toda barra usa `.barra` (padding `--barra-pad` = 5px em todos os lados, gap
+  igual, altura 40px). `.vertical` para a barra de atividades, `.continua` para uma barra
   logo abaixo de outra sem linha, `.barra-titulo` para texto, `.barra-espaco` para empurrar.
 - **Atenção** (pendente, atrasado, link quebrado, alerta, contagem a revisar): laranja em
   intensidades `--atencao-1..4` (classes `.atencao-1..4`, `.atencao` para texto). Links

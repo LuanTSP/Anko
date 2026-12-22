@@ -18,7 +18,7 @@ const digitarEOk = async (valor) => {
 };
 
 await ir("/");
-await ev(`localStorage.clear()`);
+await ev(`localStorage.clear(); sessionStorage.clear()`);
 await ir("/");
 check("pasta notas/ não aparece", await ev(`!document.querySelector('${B} [data-pasta="notas"]')`));
 
@@ -29,6 +29,7 @@ await escolher("Nova pasta aqui");
 check("diálogo aberto", await ev(`document.getElementById('dialogo').open`));
 await digitarEOk("Matemática");
 check("pasta criada", await ev(`!!document.querySelector('${B} summary[data-categoria="Matemática"]')`));
+check("pasta começa fechada", await ev(`!document.querySelector('${B} details[data-pasta="Matemática"]').open`));
 
 // subpasta pelo menu da pasta
 await menuDe(`${B} summary[data-categoria="Matemática"]`);
@@ -36,6 +37,7 @@ check("menu da pasta", (await itens()).join("|") === "Nova nota aqui|Nova pasta 
 await escolher("Nova pasta aqui");
 await digitarEOk("Cálculo");
 check("subpasta criada", await ev(`!!document.querySelector('${B} summary[data-categoria="Matemática/Cálculo"]')`));
+check("pasta mãe abre para mostrar a subpasta", await ev(`document.querySelector('${B} details[data-pasta="Matemática"]').open`));
 
 // nome repetido: erro dentro do diálogo (menu da raiz pelo cabeçalho do explorador)
 await menuDe("#explorador .painel-cab .barra-titulo");
@@ -62,8 +64,19 @@ await arrastar(`${B} a[data-path="notas/Álgebra Linear.md"]`, `${B} summary[dat
 await arrastar(`${B} a[data-path="notas/Matemática.md"]`, `${B} summary[data-categoria="Matemática"]`);
 await sleep(800);
 
-// ícone de pasta aberta / fechada e reticências
+// estado das pastas: lembrado na sessão do navegador (sessionStorage), não para sempre
+await ir("/");
+check("pastas abertas lembradas ao recarregar", await ev(`['Matemática', 'Matemática/Cálculo'].every(p => document.querySelector('${B} details[data-pasta="' + p + '"]').open)`));
+await ev(`document.querySelector('${B} details[data-pasta="Matemática"] > summary').click()`);
+await sleep(100);
+await ir("/");
+check("pasta fechada lembrada ao recarregar", await ev(`!document.querySelector('${B} details[data-pasta="Matemática"]').open && !localStorage.getItem('anko:pastas-abertas')`));
+await ev(`document.querySelector('${B} details[data-pasta="Matemática"] > summary').click()`);
+await sleep(100);
+
+// ícone de pasta aberta / fechada (toda no laranja) e reticências
 check("pasta aberta usa ícone aberto", await ev(`getComputedStyle(document.querySelector('${B} details[open] > summary .pasta-aberta')).display === 'block'`));
+check("ícone aberto todo pintado", await ev(`(() => { const i = document.querySelector('${B} details[open] > summary .pasta-aberta'); const s = document.querySelector('#i-pasta-aberta'); return getComputedStyle(i).color === getComputedStyle(document.documentElement).getPropertyValue('--accent-bg').trim().replace(/^#e95420$/i, 'rgb(233, 84, 32)') && s.querySelectorAll('path')[1].getAttribute('fill') === 'currentColor'; })()`));
 await ev(`document.querySelector('${B} details[data-pasta="Matemática/Cálculo"]').open = false`);
 check("pasta fechada usa ícone fechado", await ev(`getComputedStyle(document.querySelector('${B} details[data-pasta="Matemática/Cálculo"] > summary .pasta-fechada')).display === 'block'`));
 await ev(`document.querySelector('${B} details[data-pasta="Matemática/Cálculo"]').open = true`);

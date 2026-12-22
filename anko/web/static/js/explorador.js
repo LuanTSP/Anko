@@ -21,6 +21,19 @@
     if (window.htmx) window.htmx.trigger(document.body, "arvore-mudou");
   }
 
+  // Pastas começam fechadas (shell.js guarda as abertas na sessão). Depois de criar ou mover
+  // algo para dentro de uma pasta, ela e as de cima ficam abertas para o resultado aparecer.
+  function abrirPasta(cat) {
+    var partes = (cat || "").split("/").filter(Boolean);
+    var chave = "anko:pastas-abertas", abertas;
+    try { abertas = JSON.parse(window.sessionStorage.getItem(chave) || "[]"); } catch (e) { abertas = []; }
+    for (var i = 1; i <= partes.length; i++) {
+      var c = partes.slice(0, i).join("/");
+      if (abertas.indexOf(c) === -1) abertas.push(c);
+    }
+    try { window.sessionStorage.setItem(chave, JSON.stringify(abertas)); } catch (e) { /* sem armazenamento */ }
+  }
+
   function aviso(msg) {
     abrirDialogo({ titulo: "Não foi possível", texto: msg, semCampo: true, ok: "OK", soOk: true });
   }
@@ -93,7 +106,10 @@
       texto: "Pastas são categorias: as notas de dentro pertencem a ela e às categorias acima.",
       ok: "Criar",
       acao: function (nome) {
-        return postar("/org/pasta", { pai: cat, nome: nome }).then(function (r) { if (r.ok) arvoreMudou(); return r; });
+        return postar("/org/pasta", { pai: cat, nome: nome }).then(function (r) {
+          if (r.ok) { abrirPasta(cat); arvoreMudou(); }
+          return r;
+        });
       },
     });
   }
@@ -103,7 +119,11 @@
       titulo: "Renomear pasta", valor: nomeDe(cat), ok: "Renomear",
       texto: "Os links entre notas não mudam (eles usam o nome da nota, não a pasta).",
       acao: function (nome) {
-        return postar("/org/renomear-pasta", { categoria: cat, nome: nome }).then(function (r) { if (r.ok) arvoreMudou(); return r; });
+        var aberta = !!document.querySelector('#arvore details[open][data-pasta="' + cat.replace(/"/g, '\\"') + '"]');
+        return postar("/org/renomear-pasta", { categoria: cat, nome: nome }).then(function (r) {
+          if (r.ok) { abrirPasta(aberta ? r.categoria : r.categoria.split("/").slice(0, -1).join("/")); arvoreMudou(); }
+          return r;
+        });
       },
     });
   }
@@ -145,7 +165,7 @@
 
   function moverPara(origem, destino) {
     postar("/org/mover", { origem: origem, destino: destino }).then(function (r) {
-      if (r.ok) arvoreMudou(); else aviso(r.erro);
+      if (r.ok) { abrirPasta(destino); arvoreMudou(); } else aviso(r.erro);
     });
   }
 
