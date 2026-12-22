@@ -75,5 +75,6 @@
 .markdown li.dobra-fechado::after { content: " …"; opacity: 0.5; }
 .markdown :is(h1, h2, h3, h4, h5, h6).dobra-fechado::after { content: " …"; font-weight: 400; opacity: 0.45; }
 @media (hover: none) { .dobra { opacity: 0.4; } }
+@media (max-width: 899px) { .dobra { left: -15px; width: 14px; } } /* margem da nota menor no celular */
 
 .nota-meta { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; margin-bottom: var(--s2); }

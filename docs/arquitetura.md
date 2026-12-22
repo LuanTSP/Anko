@@ -19,7 +19,7 @@ autorização do usuário.
 | 4 | remover Jinja, htmx, `static/js` e `vendor/` antigos | feita |
 | 4b | limpeza: formatos do cliente antigo fora, código morto, arquivos grandes divididos | feita |
 | 5 | rodapé Links / Backlinks; grafo por categorias | a fazer |
-| 6 | editor (só quando o usuário pedir) | a fazer |
+| 6 | editor: modos Ler/Editar (CodeMirror), gravação automática, tags, imagens, menu, dobras | feita |
 
 Ao terminar uma fase, atualize a tabela no mesmo commit.
 
@@ -99,7 +99,7 @@ Detalhes e regras em `web/CLAUDE.md`.
 - base: react, react-router, @tanstack/react-query, zustand;
 - contrato: openapi-typescript e openapi-fetch;
 - grafo e matemática: force-graph e katex;
-- editor (fase 6): @codemirror/*;
+- editor: @codemirror/* (carregado sob demanda, fora do bundle inicial);
 - testes e lint: vitest e eslint. O e2e é o harness CDP de `scripts/e2e/` (sem Playwright):
   o cliente React mantém os ids e classes do antigo, então os mesmos roteiros testam os dois.
 
