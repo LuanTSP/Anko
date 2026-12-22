@@ -4,16 +4,11 @@
   <button type="button" class="icone-botao" data-recolher="dir" title="Ocultar painel" aria-label="Ocultar painel">{{ icone("fechar") }}</button>
 </header>
 <form class="filtros-grafo" id="grafo-filtros">
-  <label>Tag
-    <select id="grafo-tag" name="tag">
-      <option value="">Todas as notas</option>
-      {% for t, n in todas_tags %}<option value="{{ t }}" {% if t == tag %}selected{% endif %}>#{{ t }} ({{ n }})</option>{% endfor %}
-    </select>
+  <label>Filtrar
+    <input type="search" id="grafo-busca" name="q" value="{{ q }}" placeholder="#tag @categoria texto" autocomplete="off">
+    <small class="sutil caption">#tag e @categoria filtram (incluindo filhas); o texto destaca.</small>
   </label>
   <label class="chip"><input type="checkbox" id="grafo-orfas" checked> Mostrar órfãs</label>
-  <label>Destacar nota
-    <input type="search" id="grafo-busca" placeholder="Título…" autocomplete="off">
-  </label>
   <p id="grafo-info" class="sutil pequeno"></p>
 </form>
 <section class="ilhas">

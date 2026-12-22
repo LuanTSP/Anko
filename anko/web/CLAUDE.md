@@ -20,7 +20,9 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
 ## Rotas (em `routes.py`)
 `/` início · `/nota/{slug}` · `/nova` · `/grafo` + `/api/grafo` · `/cards` (revisar) ·
 `/cards/todos` (lista; filtros `tag`, `nota`, `q`, `estado`) · `POST /cards/responder` ·
-`/p/explorador` (árvore/busca; `poll=1&v=<versão>` devolve 204 se nada mudou) ·
+`/p/explorador` (árvore/busca; `poll=1&v=<versão>` devolve 204 se nada mudou; a versão
+inclui as pastas, porque pasta vazia não mexe no índice) · `POST /org/{pasta,renomear-pasta,
+renomear-nota,mover,apagar}` (JSON `{ok, erro}` + `HX-Trigger: arvore-mudou`) ·
 `/tags`, `/notas`, `/arquivo/...`, `/login`, `/health`. `/revisar` redireciona para `/cards`.
 
 ## JavaScript (`static/js`, ES5, sem build)
@@ -30,6 +32,8 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
   Links com `data-abrir-atividade="cards"` abrem/usam a aba daquela atividade.
 - `grafo.js` – force-graph; `window.AnkoGrafo.init()/destroy()` chamados pelo shell.
 - `rolagem.js` – barras de rolagem flutuantes (as nativas ficam ocultas por CSS).
+- `explorador.js` – menu de contexto (botão direito), diálogo (`<dialog id="dialogo">`) e
+  arrastar para mover no explorador; chama `/org/*` e usa `AnkoAbas.renomear/fechar/nova`.
 - `app.js` – KaTeX após cada troca e a sessão de revisão (Espaço, teclas 1–4).
 - `dev.js` – só no modo dev: recarrega a página quando `/dev/versao` muda.
 
@@ -58,6 +62,15 @@ As regras completas estão no comentário do topo do `app.css`. Em resumo:
 - Grafo: ilhas na paleta GNOME validada; o resto pelos tokens `--grafo-*` e `--accent-bg`.
 - Conferir: `node scripts/e2e/fotos.mjs` (com o `dev.sh` rodando) gera prints claro/escuro,
   desktop/celular em `dev/fotos`.
+
+## Explorador e busca
+- Categorias = pastas dentro de `notas/` (a própria `notas/` não aparece; ver `anko/categorias.py`).
+  Itens: `summary[data-categoria]` (pasta) e `a.arvore-item[data-path][data-slug]` (nota).
+- Toda caixa de busca usa a mesma sintaxe: `#tag` e `@categoria` filtram (com filhas) e o
+  resto é texto (`ler_consulta`). Explorador e grafo: tudo precisa casar. Painel dos cards:
+  qualquer tag marcada e qualquer categoria marcada (parâmetros `tag` e `cat`).
+- Notas têm nome único no vault (os links são pelo nome): `/nova` recusa repetidos.
+- `scripts/e2e/explorador.mjs` ALTERA o vault: depois rode `scripts/dev.sh --limpar`.
 
 ## Armadilhas já encontradas
 - Âncoras acentuadas (`#s%C3%A9rie`) quebram o `querySelector` do htmx: o shell tira a

@@ -12,13 +12,16 @@
 | `render.py` | markdown-it → HTML: wikilinks, `#tags`, LaTeX, ids nos cabeçalhos (`render_note` devolve os tópicos) |
 | `graph.py` | grafo pai→filho, ilhas, estatísticas |
 | `cards.py` | revisões e FSRS: `ReviewStore`, `build_queue`, `list_cards`, `forecast`, `due_label` |
-| `tags.py`, `search.py` | renomear/apagar tag em massa; busca (rapidfuzz + FTS) |
+| `tags.py`, `search.py` | renomear/apagar tag em massa; busca (rapidfuzz + FTS, filtros de tag e categoria) |
+| `categorias.py` | categoria = pasta dentro de `notas/`; `ler_consulta` (`#tag @categoria texto`) |
+| `organizar.py` | criar/renomear pasta, mover, lixeira (`.trash/`), renomear nota reescrevendo `[[links]]` |
 | `auth.py`, `hashpw.py` | login (argon2 + cookie assinado), limite de tentativas |
 
 ## Regras que não podem quebrar
 - **O vault é a fonte da verdade.** O app só escreve nele para: criar nota (template),
-  renomear/apagar tag e registrar revisões. Ao reescrever YAML, preservar comentários e
-  indentação (ruamel, edição no lugar).
+  renomear/apagar tag, registrar revisões e organizar pelo explorador (pastas, mover,
+  renomear nota com seus links, mandar para `.trash/`). Apagar nunca remove do disco.
+  Ao reescrever YAML, preservar comentários e indentação (ruamel, edição no lugar).
 - **Revisões por dispositivo:** cada instância só anexa em `vault/.anko/reviews/<ANKO_DEVICE>.jsonl`.
   O estado dos cards é reconstruído reproduzindo todos os arquivos em ordem de horário
   (por isso o `Scheduler` usa `enable_fuzzing=False`). Nada de banco para revisões:

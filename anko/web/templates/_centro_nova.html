@@ -12,6 +12,12 @@
       <input name="tags" value="{{ tags }}" list="lista-tags" placeholder="matematica sinais">
       <datalist id="lista-tags">{% for t, n in todas_tags %}<option value="{{ t }}">{% endfor %}</datalist>
     </label>
+    <label>Categoria <span class="sutil">(pasta dentro de notas/)</span>
+      <select name="categoria">
+        <option value="">(raiz)</option>
+        {% for c in categorias %}<option value="{{ c }}" {% if c == categoria %}selected{% endif %}>{{ c.replace('/', ' › ') }}</option>{% endfor %}
+      </select>
+    </label>
     <label>Nota pai <span class="sutil">(opcional: recebe um link para a nova nota)</span>
       <input name="pai" value="{{ pai }}" list="lista-notas" placeholder="Nome da nota pai">
       <datalist id="lista-notas">{% for n in notas %}<option value="{{ n.slug }}">{{ n.title }}</option>{% endfor %}</datalist>

@@ -25,5 +25,12 @@
     <li><label><input type="checkbox" name="tag" value="{{ t }}" {% if t in tags_sel %}checked{% endif %}><span>#{{ t }}</span><small>{{ n }}</small></label></li>
     {% else %}<li class="sutil pequeno">Nenhuma tag.</li>{% endfor %}
   </ul>
-  {% if tags_sel %}<a class="pequeno" href="{{ base }}{{ ('?nota=' ~ (nota_filtro.slug|q)) if nota_filtro }}">Limpar tags</a>{% endif %}
+  {% if tags_sel %}<a class="pequeno" href="{{ base }}{{ ('?' ~ qs_sem_tags) if qs_sem_tags }}">Limpar tags</a>{% endif %}
+  <h3>Categorias</h3>
+  <ul class="lista-tags lista-categorias">
+    {% for c in todas_categorias %}{% set nivel = c.count('/') %}
+    <li style="--nivel: {{ nivel }}"><label title="@{{ c }}"><input type="checkbox" name="cat" value="{{ c }}" {% if c in cats_sel %}checked{% endif %}>{{ icone('pasta') }}<span>{{ c.rsplit('/', 1)[-1] }}</span></label></li>
+    {% else %}<li class="sutil pequeno">Nenhuma categoria. Crie pastas no explorador.</li>{% endfor %}
+  </ul>
+  {% if cats_sel %}<a class="pequeno" href="{{ base }}{{ ('?' ~ qs_sem_cats) if qs_sem_cats }}">Limpar categorias</a>{% endif %}
 </form>

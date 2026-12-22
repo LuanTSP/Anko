@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from rapidfuzz import fuzz, process, utils
 
+from .categorias import em_todas
 from .core.index import Index, NoteRow
 
 
@@ -21,10 +22,13 @@ def _has_tags(note: NoteRow, tags: list[str]) -> bool:
 
 
 def search_notes(index: Index, query: str = "", tags: list[str] | None = None,
-                 order: str = "title", limit: int = 200) -> list[Result]:
+                 order: str = "title", limit: int = 200, categorias: list[str] | None = None) -> list[Result]:
+    """Tags e categorias filtram (todas precisam casar, incluindo filhas); o texto ordena."""
     tags = [t for t in (tags or []) if t]
+    categorias = [c for c in (categorias or []) if c]
     notes = {n.path: n for n in index.all_notes(order=order)}
-    pool = {p: n for p, n in notes.items() if _has_tags(n, tags)} if tags else notes
+    pool = {p: n for p, n in notes.items()
+            if (not tags or _has_tags(n, tags)) and (not categorias or em_todas(p, categorias))}
     query = query.strip()
     if not query:
         return [Result(n) for n in list(pool.values())[:limit]]

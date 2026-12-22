@@ -20,6 +20,7 @@
       <input type="hidden" name="card_id" value="{{ card.id }}">
       <input type="hidden" name="tags" value="{{ tags_sel|join(' ') }}">
       <input type="hidden" name="nota" value="{{ nota_sel }}">
+      <input type="hidden" name="cats" value="{{ cats_sel|join('\n') }}">
       <input type="hidden" name="ms" value="">
       {% for r, label in labels.items() %}
         <button type="submit" name="rating" value="{{ r }}" class="botao nota-{{ r }}" data-tecla="{{ r }}">
