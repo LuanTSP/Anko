@@ -18,6 +18,7 @@ import { registrarNavegador, sincronizarAbaAtiva } from "../navegacao";
 import { Centro, Direita } from "../rotas";
 import { Divisoria } from "./Divisoria";
 import { ehCelular, usePaineis } from "./paineis";
+import { REVELAR } from "../../ui/dobras";
 
 /** Espera a condição valer por até ~2 s (o conteúdo chega depois da troca de URL). */
 function quando(cond: () => boolean, fazer: () => void): () => void {
@@ -36,7 +37,10 @@ function irParaHash(centro: HTMLElement): () => void {
   const alvo = () => document.getElementById(id);
   return quando(
     () => !!alvo() && centro.contains(alvo()),
-    () => alvo()?.scrollIntoView(),
+    () => {
+      alvo()?.dispatchEvent(new CustomEvent(REVELAR, { bubbles: true })); // abre a seção recolhida que a esconde
+      alvo()?.scrollIntoView();
+    },
   );
 }
 

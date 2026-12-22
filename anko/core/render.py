@@ -176,6 +176,8 @@ class Renderer:
             src = tok.attrGet("src") or ""
             if _local(src):
                 tok.attrSet("src", file_url(unquote(src)))
+            elif SCHEME_RE.match(src):
+                tok.attrSet("referrerpolicy", "no-referrer")  # imagem online: o site não vê de qual nota veio
             tok.attrSet("loading", "lazy")
             return default_image(tokens, idx, options, env)
 

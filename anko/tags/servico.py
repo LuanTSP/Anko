@@ -7,78 +7,15 @@ Altera o frontmatter (``tags``/``tag``) e as ``#tags`` inline, preservando o res
 
 from __future__ import annotations
 
-import io
-import re
 from collections.abc import Callable
 
-from ruamel.yaml import YAML
-
+from ..core.frontmatter import ItemFn, rewrite_tags
 from ..core.index import Index
 from ..core.parser import is_valid_tag, iter_inline_tags, mask_code, normalize_tag, split_frontmatter
 
 
 class TagError(Exception):
     pass
-
-
-ItemFn = Callable[[str], "str | None"]  # tag do frontmatter -> novo valor (None = remover)
-
-
-def _rt_yaml(fm_text: str) -> YAML:
-    y = YAML()  # round-trip: preserva comentários, ordem e estilo
-    y.preserve_quotes = True
-    y.width = 4096
-    if re.search(r"^[ \t]+- ", fm_text, re.M):  # listas indentadas ("  - item")
-        y.indent(mapping=2, sequence=4, offset=2)
-    return y
-
-
-def _rewrite_frontmatter(fm_text: str, item_fn: ItemFn) -> str | None:
-    y = _rt_yaml(fm_text)
-    data = y.load(fm_text)
-    if not isinstance(data, dict):
-        return None
-    changed = False
-    for key in ("tags", "tag"):
-        if key not in data or data[key] is None:
-            continue
-        val = data[key]
-        seen: set[str] = set()
-        if isinstance(val, list):
-            # altera no lugar para manter comentários e estilo de cada item
-            drop: list[int] = []
-            for i, item in enumerate(list(val)):
-                if item is None:
-                    continue
-                new = item_fn(str(item))
-                norm = normalize_tag(new) if new else None
-                if norm is None or norm in seen:
-                    drop.append(i)
-                    continue
-                seen.add(norm)
-                if new != str(item):
-                    val[i] = new
-                    changed = True
-            for i in reversed(drop):
-                del val[i]
-                changed = True
-        elif isinstance(val, str):
-            items = [x for x in re.split(r"[,\s]+", val) if x]
-            out = []
-            for item in items:
-                new = item_fn(item)
-                norm = normalize_tag(new) if new else None
-                if norm and norm not in seen:
-                    seen.add(norm)
-                    out.append(new)
-            if out != items:
-                data[key] = (", " if "," in val else " ").join(out)
-                changed = True
-    if not changed:
-        return None
-    buf = io.StringIO()
-    y.dump(data, buf)
-    return buf.getvalue()
 
 
 def _rewrite_inline(body: str, match: Callable[[str], bool], replace: Callable[[str], str | None]) -> str:
@@ -101,7 +38,7 @@ def _rewrite_text(text: str, fm_fn: ItemFn, match, replace) -> str:
     if fm_text is None:
         return new_body
     lines = text.splitlines(keepends=True)
-    new_fm = _rewrite_frontmatter(fm_text, fm_fn)
+    new_fm = rewrite_tags(fm_text, fm_fn)
     return lines[0] + (new_fm if new_fm is not None else fm_text) + lines[offset - 1] + new_body
 
 

@@ -4,6 +4,30 @@
  */
 
 export interface paths {
+    "/api/anexos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar
+         * @description Imagens de ``anexos/`` (para o autocompletar de ``![[``).
+         */
+        get: operations["listar_api_anexos_get"];
+        put?: never;
+        /**
+         * Enviar
+         * @description Recebe a imagem no corpo cru (sem multipart) e grava em ``anexos/`` com nome único.
+         */
+        post: operations["enviar_api_anexos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/entrar": {
         parameters: {
             query?: never;
@@ -256,6 +280,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notas/{slug}/fonte": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ler Texto
+         * @description Texto da nota para o editor: o corpo sem o frontmatter e as tags do frontmatter.
+         */
+        get: operations["ler_texto_api_notas__slug__fonte_get"];
+        /**
+         * Gravar Texto
+         * @description Grava o corpo (e as tags). 409 se a nota mudou desde ``versao``, com o texto atual.
+         */
+        put: operations["gravar_texto_api_notas__slug__fonte_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/organizar/apagar": {
         parameters: {
             query?: never;
@@ -455,6 +503,11 @@ export interface components {
             /** Alteradas */
             alteradas: number;
         };
+        /** AnexoSalvo */
+        AnexoSalvo: {
+            /** Nome */
+            nome: string;
+        };
         /** Apagado */
         Apagado: {
             /** Slugs */
@@ -535,6 +588,12 @@ export interface components {
             /** Verso Html */
             verso_html: string;
         };
+        /** ConflitoFonte */
+        ConflitoFonte: {
+            atual: components["schemas"]["FonteNota"];
+            /** Detail */
+            detail: string;
+        };
         /** Consulta */
         Consulta: {
             /** Categorias */
@@ -583,6 +642,20 @@ export interface components {
         Fila: {
             carta: components["schemas"]["Carta"] | null;
             resumo: components["schemas"]["ResumoFila"];
+        };
+        /**
+         * FonteNota
+         * @description O que o editor edita: o corpo (sem o frontmatter) e as tags do frontmatter.
+         */
+        FonteNota: {
+            /** Corpo */
+            corpo: string;
+            /** Path */
+            path: string;
+            /** Tags Yaml */
+            tags_yaml: string[];
+            /** Versao */
+            versao: string;
         };
         /** Grafo */
         Grafo: {
@@ -719,6 +792,8 @@ export interface components {
             slug: string;
             /** Tags */
             tags: string[];
+            /** Tags Yaml */
+            tags_yaml: string[];
             /** Tem Titulo */
             tem_titulo: boolean;
             /** Titulo */
@@ -866,6 +941,15 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** SalvarFonte */
+        SalvarFonte: {
+            /** Corpo */
+            corpo: string;
+            /** Tags */
+            tags?: string[] | null;
+            /** Versao */
+            versao: string;
+        };
         /** Sessao */
         Sessao: {
             /** Dev */
@@ -913,6 +997,86 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listar_api_anexos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    enviar_api_anexos_post: {
+        parameters: {
+            query: {
+                nome: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/*": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnexoSalvo"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Arquivo grande demais */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     entrar_api_auth_entrar_post: {
         parameters: {
             query?: never;
@@ -1426,6 +1590,117 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ler_texto_api_notas__slug__fonte_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FonteNota"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    gravar_texto_api_notas__slug__fonte_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvarFonte"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FonteNota"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description A nota mudou no disco */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConflitoFonte"];
                 };
             };
             /** @description Validation Error */

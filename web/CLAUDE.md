@@ -28,7 +28,7 @@ npm run typecheck | lint | test -- --run   # o scripts/check.sh roda os três e 
     `abrirNaAtividade`, `renomearUrl`, `fecharUrls`…); `links.ts` – interceptador global de
     cliques: qualquer `<a href="/...">` ganha a semântica de abas (meio/Ctrl = nova aba;
     `data-abrir-atividade="cards"` abre na aba da atividade). Não use `<Link>` do router.
-- `ui/` – `Icone` (sprite copiado do `_icones.html`), `abrirDialogo`/`avisar`, `abrirMenu`,
+- `ui/` – `Icone` (sprite copiado do `_icones.html`), `abrirDialogo`/`avisar`, `abrirMenu` (com submenus),
   `useRolagem` (barras flutuantes), `Markdown` (HTML do servidor + KaTeX), `useCampo`/`useAtrasado`.
 - `features/<feature>/` – `consultas.ts` (useQuery/useMutation), componentes e o CSS da tela:
   explorador, notas (leitura, tópicos, nova), inicio, grafo, cards, tags, auth.
@@ -81,6 +81,23 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   quem rola é a árvore (cabeçalho e filtro ficam fora), com o polegar laranja (`.rolagem-destaque`).
 - Grafo: só 3 ilhas coloridas (paleta GNOME validada, `features/grafo/cores.ts`) + "Outras
   ilhas" em cinza; o resto pelos tokens `--grafo-*` e `--accent-bg`.
+
+## Editor (`features/editor/`, carregado sob demanda)
+- Modo por aba na URL: `/nota/X?modo=editar` (`chave()` ignora o `modo`, então Ler/Editar é a mesma
+  aba). Ctrl+E alterna; a nota nova abre já em edição.
+- `sessao.ts` (`useEdicao`): texto + tags, gravação ~1 s depois de parar de digitar, no Ctrl+S, ao
+  sair (keepalive) e ao desmontar; 409 abre o diálogo "Manter a minha / Usar a do disco".
+  O `Editor` nasce com `corpoAtual()` (nunca o texto da primeira carga) e só troca o texto quando
+  `externo.n` muda, sem entrar no desfazer.
+- `markdown.ts` (sintaxe: `[[wikilink]]`, `$…$`/`$$…$$`, `#tag`), `tema.ts` (classes de destaque e frases
+  pt-BR), `completar.ts` (`[[` notas, `![[` imagens, `#` tags), `imagens.ts` (colar/arrastar envia para
+  `/api/anexos`), `EtiquetasTags.tsx` (nos dois modos; as #tags do texto só aparecem).
+- `comandos.ts`: formatação como **funções puras** (texto + seleção → texto + seleção, com testes);
+  `menu.ts` monta o menu de botão direito / botão "Aa" e os atalhos Ctrl+B/I/K, aplicando só o trecho
+  que mudou. Comando novo: função em `comandos.ts` + teste + item em `itensDoMenu`.
+- Leitura: `ui/dobras.ts` recolhe seções (títulos) e sublistas sobre o HTML do servidor; estado em
+  `sessionStorage` `anko:dobras:<slug>`. O Shell manda `anko:revelar` antes de rolar até uma âncora.
+- `scripts/e2e/editor.mjs` ALTERA o vault (Receitas, anexos colados): depois rode `scripts/dev.sh --limpar`.
 
 ## Explorador e busca
 - Categorias = pastas dentro de `notas/` (a própria `notas/` não aparece). Pastas começam

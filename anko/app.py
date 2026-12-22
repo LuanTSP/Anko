@@ -37,8 +37,10 @@ def _tela(path: str) -> bool:
     return path in TELAS or path.startswith("/nota/")
 
 
+# img-src https: deixa as notas usarem imagens online (![](https://...)); o site da imagem vê o IP de quem
+# abre a nota, mas não a página (o renderizador põe referrerpolicy=no-referrer nelas).
 CSP = (
-    "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
+    "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; "
     "script-src 'self'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
     "base-uri 'self'; form-action 'self'"
 )
@@ -140,15 +142,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     for r in api_routers():
         app.include_router(r)
-    from .notas.anexos import router as anexos
+    from .anexos.api import router as arquivos
 
-    app.include_router(anexos)
+    app.include_router(arquivos)
     return app
 
 
 def api_routers():
     """Routers da API JSON (``/api/*``), um por fatia."""
     from . import eventos
+    from .anexos import api as anexos
     from .auth import api as auth
     from .busca import api as busca
     from .cards import api as cards
@@ -161,4 +164,4 @@ def api_routers():
     from .tags import api as tags
 
     mods = (auth, inicio, notas, explorador, busca, categorias, organizar, tags, grafo, cards, eventos)
-    return [m.router for m in mods]
+    return [m.router for m in mods] + [anexos.api]

@@ -73,6 +73,36 @@ def test_notas_criar(api):
     assert api.post("/api/notas", json={"titulo": ""}).status_code == 422
 
 
+def test_notas_fonte_ler_e_gravar(api):
+    f = api.get("/api/notas/Cálculo/fonte").json()
+    assert f["path"] == "notas/Cálculo.md" and f["tags_yaml"] == ["mat/calculo", "estudo"]
+    assert "titulo:" not in f["corpo"]
+    assert api.get("/api/notas/Cálculo").json()["tags_yaml"] == ["mat/calculo", "estudo"]
+    r = api.put(
+        "/api/notas/Cálculo/fonte", json={"corpo": f["corpo"] + "\nfim\n", "versao": f["versao"], "tags": ["estudo"]}
+    )
+    g = r.json()
+    assert r.status_code == 200 and g["tags_yaml"] == ["estudo"] and g["versao"] != f["versao"]
+    assert "fim" in api.get("/api/notas/Cálculo").json()["html"]
+    r = api.put("/api/notas/Cálculo/fonte", json={"corpo": "velho", "versao": f["versao"]})  # versão antiga
+    assert r.status_code == 409 and r.json()["atual"]["versao"] == g["versao"] and r.json()["detail"]
+    assert api.get("/api/notas/Nada/fonte").status_code == 404
+    assert api.put("/api/notas/Nada/fonte", json={"corpo": "", "versao": "x"}).status_code == 404
+    assert api.put("/api/notas/Cálculo/fonte", json={"corpo": ""}).status_code == 422
+
+
+def test_anexos_api(api):
+    assert api.get("/api/anexos").json() == ["espectro.png"]
+    r = api.post(
+        "/api/anexos", params={"nome": "foto.png"}, content=b"\x89PNG...", headers={"Content-Type": "image/png"}
+    )
+    assert r.status_code == 201 and r.json() == {"nome": "foto.png"}
+    assert api.get("/arquivo/foto.png").content == b"\x89PNG..."
+    r = api.post("/api/anexos", params={"nome": "x.exe"}, content=b"1", headers={"Content-Type": "image/png"})
+    assert r.status_code == 400 and r.json()["detail"]
+    assert api.post("/api/anexos", params={"nome": "x.png"}, content=b"").status_code == 400
+
+
 def test_explorador_e_categorias(api):
     a = api.get("/api/explorador").json()
     assert a["versao"] and len(a["itens"]) == 7 and a["itens"][0]["tipo"] == "nota"

@@ -25,6 +25,7 @@ class NotaDetalhe(NotaResumo):
     topicos: list[Topico]
     links: list[LinkSaida]  # rodapé: para onde a nota liga
     backlinks: list[NotaRef]  # rodapé: quem liga para ela
+    tags_yaml: list[str]  # tags do frontmatter (editáveis); as #tags do texto ficam no corpo
     versao: str  # hash do texto lido
 
 
@@ -37,3 +38,23 @@ class NovaNota(BaseModel):
 class NotaCriada(BaseModel):
     slug: str
     path: str
+
+
+class FonteNota(BaseModel):
+    """O que o editor edita: o corpo (sem o frontmatter) e as tags do frontmatter."""
+
+    path: str
+    corpo: str
+    tags_yaml: list[str]
+    versao: str  # hash do arquivo inteiro; devolva no PUT para detectar mudança no disco
+
+
+class SalvarFonte(BaseModel):
+    corpo: str
+    versao: str
+    tags: list[str] | None = None  # None = não mexe nas tags
+
+
+class ConflitoFonte(BaseModel):
+    detail: str
+    atual: FonteNota  # o que está no disco agora

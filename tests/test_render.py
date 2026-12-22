@@ -34,3 +34,9 @@ def test_section_links():
 def test_hashtag_vira_link_de_tag():
     html = Renderer().render("texto #mat/calculo")
     assert 'class="tag"' in html and 'data-tag="mat/calculo"' in html and "hx-" not in html
+
+
+def test_imagem_online_sem_referrer_e_local_por_arquivo():
+    html = Renderer().render("![a](https://exemplo.com/x.png) ![b](foto.png)")
+    assert 'src="https://exemplo.com/x.png"' in html and 'referrerpolicy="no-referrer"' in html
+    assert 'src="/arquivo/foto.png"' in html and html.count("referrerpolicy") == 1

@@ -9,9 +9,10 @@ para traduzir). Commits em pt-BR.
 ## Decisões de escopo (não reabrir sem o usuário pedir)
 - **Sem Obsidian.** Nada no app depende dele (nem botões, nem links `obsidian://`, nem
   configuração). O vault markdown é a fonte da verdade.
-- **Editor próprio planejado** (fase 6 de `docs/arquitetura.md`), **só quando o usuário pedir**.
-  Até lá, o app cria nota pelo template e faz edições pontuais: renomear/apagar tag e organizar
-  pelo explorador (pastas = categorias, mover, renomear nota com seus links, lixeira).
+- **Editor próprio** (fase 6, feita): markdown **estilizado** no CodeMirror (o LaTeX e os sinais
+  ficam visíveis; nada de WYSIWYG) e leitura pelo HTML do servidor. O YAML fica fora do editor:
+  as tags são etiquetas no topo e o servidor regrava o cabeçalho. Gravação automática, com aviso
+  de conflito (409) quando o arquivo muda por fora. Organizar continua pelo explorador.
 - **Sem hierarquia entre notas.** `[[X]]` é um link simples: o grafo não tem direção e não há
   nota pai/filha, raízes nem folhas.
 - **Rodapé da nota (fase 5):** automático e não editável, só **Links** (para onde a nota liga)
@@ -43,6 +44,7 @@ scripts/check.sh                  # ruff, pytest, contrato da API, tsc, eslint, 
 .venv/bin/ruff format anko tests  # formata (o check.sh só confere)
 node scripts/e2e/smoke.mjs        # fumaça no navegador (Chrome headless), com o dev.sh rodando
 ANKO_URL=http://127.0.0.1:5173 node scripts/e2e/smoke.mjs  # o mesmo no Vite
+node scripts/e2e/editor.mjs       # editor (ALTERA o vault: depois scripts/dev.sh --limpar)
 node scripts/e2e/login.mjs        # login com senha: sobe a própria instância (:8097), não precisa do dev.sh
 ```
 - **Modo dev** (`ANKO_DEV=true`, ligado pelo `dev.sh`): uvicorn reinicia ao mudar `.py`; no React,

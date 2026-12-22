@@ -13,6 +13,15 @@
     "gen:api:check": "mkdir -p node_modules/.tmp && openapi-typescript openapi.json -o node_modules/.tmp/tipos.gen.ts >/dev/null && cmp -s node_modules/.tmp/tipos.gen.ts src/api/tipos.gen.ts || (echo 'src/api/tipos.gen.ts desatualizado: rode npm run gen:api' >&2; exit 1)"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/markdown": "^1.8.3",
     "@tanstack/react-query": "^5.108.9",
     "force-graph": "^1.52.1",
     "katex": "^0.19.1",

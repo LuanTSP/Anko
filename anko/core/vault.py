@@ -126,12 +126,16 @@ class Vault:
         return self.abs(rel).read_text(encoding="utf-8")
 
     def atomic_write(self, rel: str, text: str) -> None:
+        self.atomic_write_bytes(rel, text.encode("utf-8"))
+
+    def atomic_write_bytes(self, rel: str, data: bytes) -> None:
+        """Grava num temporário ao lado e troca de uma vez (o Syncthing nunca vê meio arquivo)."""
         target = self.abs(rel)
         target.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".anko-tmp", dir=target.parent)
         try:
-            with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
-                fh.write(text)
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(data)
                 fh.flush()
                 os.fsync(fh.fileno())
             if target.exists():

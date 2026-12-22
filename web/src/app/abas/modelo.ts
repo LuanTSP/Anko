@@ -51,6 +51,7 @@ export function atividadeDe(modo: Modo): Atividade {
 /** Chave que identifica o conteúdo de uma aba: caminho + busca (a âncora não distingue). */
 export function chave(url: string): string {
   const u = new URL(url, "http://x");
+  u.searchParams.delete("modo"); // ler ou editar: é a mesma nota, a mesma aba
   return u.pathname + u.search;
 }
 
