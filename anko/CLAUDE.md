@@ -10,7 +10,7 @@
 | `core/index.py` | índice SQLite **descartável** (`data/cache.db`): notas, links, tags, cards, FTS5; `version` muda a cada alteração |
 | `core/watcher.py` | watchdog + varredura periódica que mantêm o índice em dia |
 | `render.py` | markdown-it → HTML: wikilinks, `#tags`, LaTeX, ids nos cabeçalhos (`render_note` devolve os tópicos) |
-| `graph.py` | grafo pai→filho, ilhas, estatísticas |
+| `graph.py` | grafo sem direção (links), ilhas, notas isoladas, estatísticas |
 | `cards.py` | revisões e FSRS: `ReviewStore`, `build_queue`, `list_cards`, `forecast`, `due_label` |
 | `tags.py`, `search.py` | renomear/apagar tag em massa; busca (rapidfuzz + FTS, filtros de tag e categoria) |
 | `categorias.py` | categoria = pasta dentro de `notas/`; `ler_consulta` (`#tag @categoria texto`), comparação aproximada |
@@ -26,11 +26,11 @@
   O estado dos cards é reconstruído reproduzindo todos os arquivos em ordem de horário
   (por isso o `Scheduler` usa `enable_fuzzing=False`). Nada de banco para revisões:
   assim o Syncthing nunca gera conflito.
-- `card_id` vem do texto da frente: mudar a pergunta no Obsidian cria um card novo.
+- `card_id` vem do texto da frente: mudar a pergunta cria um card novo.
 - O índice pode ser apagado a qualquer momento (`/reindexar` ou apagar `data/`).
 
 ## Formato do vault
 `notas/` (nome do arquivo = slug), `anexos/`, `templates/nota.md`, `.anko/reviews/`.
-Frontmatter: `id`, `titulo`, `criado`, `atualizado`, `tags`. `[[X]]` = esta nota é pai de X.
+Frontmatter: `id`, `titulo`, `criado`, `atualizado`, `tags`. `[[X]]` = link para X (sem hierarquia).
 Cards: `frente :: verso` numa linha, ou frente, linha só com `?`, verso até a linha em branco.
 Cards dentro de blocos de código são ignorados.

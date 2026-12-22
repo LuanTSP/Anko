@@ -95,14 +95,14 @@ await ev(`document.querySelector('${B} a[data-path="notas/Matemática/Cálculo/C
 await sleep(900);
 await foto("explorador-categorias");
 await menuDe(`${B} a[data-path="notas/Matemática/Cálculo/Cálculo.md"]`);
-check("menu da nota", (await itens()).join("|") === "Abrir|Abrir em nova aba|Abrir no Obsidian|Nova nota filha|Renomear…|Apagar…", (await itens()).join("|"));
+check("menu da nota", (await itens()).join("|") === "Abrir|Abrir em nova aba|Renomear…|Apagar…", (await itens()).join("|"));
 await foto("explorador-menu");
 await escolher("Renomear");
 await digitarEOk("Cálculo I");
 await sleep(600);
 let a = await abas();
 check("aba renomeada e URL nova", a.ativa === "Cálculo I" && a.url === "/nota/C%C3%A1lculo%20I", JSON.stringify(a));
-check("link na nota mãe reescrito", await ev(`fetch('/nota/Matem%C3%A1tica').then(r => r.text()).then(t => t.includes('/nota/C%C3%A1lculo%20I'))`));
+check("link na nota que cita reescrito", await ev(`fetch('/nota/Matem%C3%A1tica').then(r => r.text()).then(t => t.includes('/nota/C%C3%A1lculo%20I'))`));
 
 // apagar a pasta Matemática (com notas): diálogo destrutivo e abas fechadas
 await menuDe(`${B} summary[data-categoria="Matemática"]`);

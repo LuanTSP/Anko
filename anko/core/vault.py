@@ -18,7 +18,7 @@ ANKO_DIR = ".anko"
 REVIEWS_DIR = ".anko/reviews"
 TEMPLATE_FILE = "templates/nota.md"
 
-IGNORED_DIRS = {TEMPLATES_DIR, ANKO_DIR, ".obsidian", ".stfolder", ".stversions", ".trash", ".git"}
+IGNORED_DIRS = {TEMPLATES_DIR, ANKO_DIR, ".stfolder", ".stversions", ".trash", ".git"}
 CONFLICT_MARK = ".sync-conflict-"
 
 DEFAULT_TEMPLATE = """---
@@ -35,7 +35,6 @@ tags: [{{tags}}]
 
 DEFAULT_STIGNORE = """// Gerado pelo Anko: arquivos temporários que não devem ser sincronizados
 *.anko-tmp
-.obsidian/workspace*.json
 """
 
 INVALID_FILENAME_CHARS = re.compile(r'[\\/:*?"<>|#^\[\]\x00-\x1f]')
@@ -103,7 +102,7 @@ class Vault:
         return sorted(out)
 
     def find_attachment(self, name: str) -> Path | None:
-        """Resolve um anexo pelo nome, como o Obsidian (pasta anexos/ primeiro)."""
+        """Resolve um anexo pelo nome (pasta anexos/ primeiro, depois o vault todo)."""
         base = Path(name).name
         if not base or base.startswith("."):
             return None
@@ -170,7 +169,6 @@ class Vault:
         self,
         title: str,
         tags: list[str] | None = None,
-        parent_rel: str | None = None,
         now: datetime | None = None,
         categoria: str = "",
     ) -> str:
@@ -197,12 +195,6 @@ class Vault:
             raise VaultError(f"Já existe uma nota chamada {name!r}.")
         now = now or datetime.now().astimezone()
         self.atomic_write(rel, self.render_template(title, clean_tags, now))
-        if parent_rel:
-            parent_text = self.read_text(parent_rel)
-            if parent_text and not parent_text.endswith("\n"):
-                parent_text += "\n"
-            parent_text += f"\n[[{name}]]\n"
-            self.atomic_write(parent_rel, parent_text)
         return rel
 
     # ------------------------------------------------------------------ revisões

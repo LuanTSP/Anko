@@ -18,12 +18,8 @@
         {% for c in categorias %}<option value="{{ c }}" {% if c == categoria %}selected{% endif %}>{{ c.replace('/', ' › ') }}</option>{% endfor %}
       </select>
     </label>
-    <label>Nota pai <span class="sutil">(opcional: recebe um link para a nova nota)</span>
-      <input name="pai" value="{{ pai }}" list="lista-notas" placeholder="Nome da nota pai">
-      <datalist id="lista-notas">{% for n in notas %}<option value="{{ n.slug }}">{{ n.title }}</option>{% endfor %}</datalist>
-    </label>
     <button class="botao primario pilula" type="submit">Criar nota</button>
-    <p class="sutil">A nota é criada em <code>notas/</code> a partir de <code>templates/nota.md</code>. Depois, escreva no Obsidian.</p>
+    <p class="sutil">A nota é criada em <code>notas/</code> a partir de <code>templates/nota.md</code>.</p>
   </form>
   </div>
 </div>

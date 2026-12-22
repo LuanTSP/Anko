@@ -157,8 +157,7 @@ def versao_arvore(st) -> str:
 
 def arvore_ctx(st) -> dict:
     cats = listar_categorias(st.vault)
-    return {"arvore": build_tree(st.index.all_notes(), cats), "versao": versao_arvore(st),
-            "obsidian_vault": st.settings.obsidian_vault}
+    return {"arvore": build_tree(st.index.all_notes(), cats), "versao": versao_arvore(st)}
 
 
 def shell(request: Request, centro: str, direita: str, modo: str, titulo_aba: str, status: int = 200, **ctx):
@@ -278,58 +277,41 @@ def note_view(request: Request, slug: str, criada: int = 0):
     parsed = parse_note(text, note.slug)
     resolve = st.resolver()
     corpo, topicos = st.renderer.render_note(parsed.body, resolve)
-    obsidian = (f"obsidian://open?vault={quote(st.settings.obsidian_vault, safe='')}"
-                f"&file={quote(note.path[:-3], safe='')}")
     return shell(
         request, "_centro_nota.html", "_direita_topicos.html", "nota", note.title,
         nota=note, parsed=parsed, corpo=corpo, topicos=topicos,
         nivel_min=min((t[0] for t in topicos), default=1),
         tem_titulo=first_heading(mask_code(parsed.body)) is not None,
-        pais=st.index.incoming(note.path),
-        filhos=st.index.outgoing(note.path),
-        n_cartoes=len(st.index.cards_for(note.path)),
-        obsidian_url=obsidian,
         criada=bool(criada),
     )
 
 
-def _new_note_ctx(st, titulo="", pai="", tags="", erro=None, categoria="") -> dict:
-    return dict(titulo=titulo, pai=pai, tags=tags, erro=erro, categoria=categoria,
-                categorias=listar_categorias(st.vault),
-                notas=st.index.all_notes(), todas_tags=st.index.tag_counts())
+def _new_note_ctx(st, titulo="", tags="", erro=None, categoria="") -> dict:
+    return dict(titulo=titulo, tags=tags, erro=erro, categoria=categoria,
+                categorias=listar_categorias(st.vault), todas_tags=st.index.tag_counts())
 
 
 @router.get("/nova", response_class=HTMLResponse)
-def new_note_form(request: Request, titulo: str = "", pai: str = "", categoria: str = ""):
+def new_note_form(request: Request, titulo: str = "", categoria: str = ""):
     st = S(request)
-    if not categoria and pai:  # nota filha nasce na categoria da mãe
-        mae = st.index.resolve(pai)
-        categoria = (categoria_de(mae.path) or "") if mae else ""
     return shell(request, "_centro_nova.html", "_direita_vazia.html", "nova", "Nova nota",
-                 **_new_note_ctx(st, titulo, pai, categoria=categoria))
+                 **_new_note_ctx(st, titulo, categoria=categoria))
 
 
 @router.post("/nova")
-def new_note(request: Request, titulo: str = Form(...), tags: str = Form(""), pai: str = Form(""),
-             categoria: str = Form("")):
+def new_note(request: Request, titulo: str = Form(...), tags: str = Form(""), categoria: str = Form("")):
     st = S(request)
-    parent_rel = None
     try:
-        if pai.strip():
-            parent = st.index.resolve(pai.strip())
-            if parent is None:
-                raise VaultError(f"Nota pai {pai!r} não encontrada.")
-            parent_rel = parent.path
         if titulo.strip() and st.index.resolve(Vault.filename_for(titulo)) is not None:
             # os [[links]] são pelo nome: dois arquivos iguais em pastas diferentes seriam ambíguos
             raise VaultError(f"Já existe uma nota chamada {Vault.filename_for(titulo)!r}.")
-        rel = st.vault.create_note(titulo, split_tags(tags), parent_rel, categoria=categoria)
+        rel = st.vault.create_note(titulo, split_tags(tags), categoria=categoria)
     except VaultError as exc:
-        ctx = _new_note_ctx(st, titulo, pai, tags, str(exc), categoria)
+        ctx = _new_note_ctx(st, titulo, tags, str(exc), categoria)
         if is_htmx(request):
             return page(request, "_centro_nova.html", **ctx)
         return shell(request, "_centro_nova.html", "_direita_vazia.html", "nova", "Nova nota", 400, **ctx)
-    st.index.update_paths({rel} | ({parent_rel} if parent_rel else set()))
+    st.index.update_paths({rel})
     url = note_url(PurePosixPath(rel).stem) + "?criada=1"
     if is_htmx(request):
         return Response(status_code=200, headers={

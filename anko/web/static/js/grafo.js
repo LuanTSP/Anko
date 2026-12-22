@@ -1,5 +1,5 @@
 // Grafo interativo (force-graph) no centro da página única.
-// Setas: pai -> filho. Cores: as 3 maiores ilhas têm cor própria; as demais, cinza ("outras").
+// Links sem direção (nota ligada a nota). Cores: as 3 maiores ilhas têm cor própria; as demais, cinza ("outras").
 // Os controles ficam no painel direito (#direita). API: window.AnkoGrafo.init() / .destroy().
 (function () {
   "use strict";
@@ -63,8 +63,6 @@
       .nodeColor(function (n) { return corIlha(n.group); })
       .nodeVal(function (n) { return 1 + (n.deg || 0); })
       .linkColor(function () { return linkColor; })
-      .linkDirectionalArrowLength(4)
-      .linkDirectionalArrowRelPos(1)
       .cooldownTime(4000)
       .onNodeClick(function (n) {
         var url = "/nota/" + encodeURIComponent(n.slug);

@@ -9,7 +9,7 @@ barra de atividades (Notas, Grafo, Cards) · explorador (esquerda) · barra de a
 - Requisição htmx com `HX-Target: centro` → só `_parcial.html`: o centro + o `#direita`
   com `hx-swap-oob="true"` + `<title>`. O servidor manda `HX-Push-Url` (percent-encoded).
 - `#centro`, `#arvore` e `#direita` têm `hx-boost` com alvo `#centro`. Links que **não**
-  devem ir pelo htmx levam `hx-boost="false"` (anexos, Obsidian, tags, páginas antigas).
+  devem ir pelo htmx levam `hx-boost="false"` (anexos, tags, páginas antigas).
 - Cada tela do centro tem a raiz `div.centro-conteudo[data-modo=...]`
   (`inicio`, `nota`, `grafo`, `cards`, `nova`); o JS decide atividade e abas por ela.
 - Respostas parciais dentro de uma tela usam outro `HX-Target` (ex.: `cards-lista`,

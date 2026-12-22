@@ -48,12 +48,12 @@ def test_pages_render(client):
     assert nota.status_code == 200
     assert 'href="/nota/Transformada%20de%20Fourier"' in nota.text
     assert "quebrado" in nota.text  # [[Limites]]
-    assert "Matemática" in nota.text  # pai
-    assert "obsidian://open?vault=vault&amp;file=notas%2FC%C3%A1lculo" in nota.text
+    assert "obsidian" not in nota.text.lower()  # nada de Obsidian
+    assert "nota-rodape" not in nota.text and "Nova nota filha" not in nota.text  # sem rodapé nem pai/filho
     assert client.get("/nota/NaoExiste").status_code == 404
     assert client.get("/grafo").status_code == 200
     data = client.get("/api/grafo").json()
-    assert len(data["nodes"]) == 7 and len(data["links"]) == 5
+    assert len(data["nodes"]) == 7 and len(data["links"]) == 4
     assert client.get("/tags").status_code == 200
     assert "3 nota(s)" in client.get("/tags/previa?tag=mat&acao=apagar").text
     assert client.get("/arquivo/espectro.png").status_code == 200
@@ -68,7 +68,7 @@ def test_htmx_partial_search(client):
 
 def test_create_note_flow(client, settings):
     login(client)
-    r = client.post("/nova", data={"titulo": "Limites", "tags": "mat calc", "pai": ""}, follow_redirects=False)
+    r = client.post("/nova", data={"titulo": "Limites", "tags": "mat calc", }, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/nota/Limites?criada=1"
     assert (settings.vault / "notas" / "Limites.md").exists()
     page = client.get("/nota/Cálculo").text
@@ -132,11 +132,10 @@ def test_cards_list_partial(client):
     assert 'id="cards-busca"' in c.text and 'hx-swap-oob="true"' in c.text and 'id="explorador"' not in c.text
 
 
-def test_note_and_home_link_to_cards_tab(client):
+def test_home_links_to_cards_tab(client):
     login(client)
     nota = client.get("/nota/Cálculo").text
-    assert 'data-abrir-atividade="cards" href="/cards/todos?nota=C%C3%A1lculo"' in nota
-    assert 'href="/cards?nota=C%C3%A1lculo"' in nota and "lista-cartoes" not in nota
+    assert "/cards?nota=" not in nota and "/cards/todos?nota=" not in nota  # sem atalhos de cards na nota
     assert 'data-abrir-atividade="cards" href="/cards"' in client.get("/").text
 
 
@@ -198,7 +197,7 @@ def test_explorer_partial(client):
 
 def test_create_note_via_htmx(client):
     login(client)
-    r = client.post("/nova", data={"titulo": "Limites", "tags": "", "pai": ""}, headers=HX_CENTRO)
+    r = client.post("/nova", data={"titulo": "Limites", "tags": "", }, headers=HX_CENTRO)
     assert r.status_code == 200 and "/nota/Limites" in r.headers["HX-Location"]
     assert r.headers["HX-Trigger"] == "arvore-mudou"
     dup = client.post("/nova", data={"titulo": "Limites"}, headers=HX_CENTRO)
@@ -283,7 +282,8 @@ def test_explorador_categorias_e_organizacao(client, vault_dir):
     assert r.status_code == 303 and (vault_dir / "notas/Matemática/Cálculo/Limites.md").exists()
     r = client.post("/nova", data={"titulo": "Farinha", "categoria": "Matemática"})
     assert r.status_code == 400 and "Já existe" in r.text
-    assert 'value="Matemática/Cálculo" selected' in client.get("/nova", params={"pai": "Cálculo"}).text
+    assert 'value="Matemática/Cálculo" selected' in client.get("/nova", params={"categoria": "Matemática/Cálculo"}).text
+    assert 'name="pai"' not in client.get("/nova").text
     # renomear nota devolve as URLs para as abas; apagar devolve as abas a fechar
     r = client.post("/org/renomear-nota", data={"path": "notas/Farinha.md", "nome": "Trigo"}).json()
     assert r["ok"] and r["de"] == "/nota/Farinha" and r["para"] == "/nota/Trigo" and r["reescritas"] == 1

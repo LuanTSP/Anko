@@ -57,7 +57,7 @@
     </form>
     <div hx-get="/p/explorador?poll=1" hx-include="#explorador-busca" hx-target="#arvore" hx-trigger="every 30s" hidden></div>
     <div hx-get="/p/explorador" hx-include="#explorador-busca" hx-target="#arvore" hx-trigger="arvore-mudou from:body" hidden></div>
-    <div id="arvore" class="arvore" data-obsidian-vault="{{ obsidian_vault }}" hx-boost="true" hx-target="#centro" hx-swap="innerHTML scroll:#centro:top">
+    <div id="arvore" class="arvore" hx-boost="true" hx-target="#centro" hx-swap="innerHTML scroll:#centro:top">
       {% include "_explorador_arvore.html" %}
     </div>
   </aside>

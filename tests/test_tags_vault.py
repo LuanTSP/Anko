@@ -46,18 +46,19 @@ def test_invalid_tag_names(index):
         rename_tag(index, "mat", "mat")
 
 
-def test_create_note_from_template_with_parent(index, vault):
+def test_create_note_from_template(index, vault):
     now = datetime(2026, 12, 21, 14, 30)
-    rel = vault.create_note('Série: "de" Taylor', ["Mat", "#calc"], "notas/Cálculo.md", now=now)
+    antes = vault.read_text("notas/Cálculo.md")
+    rel = vault.create_note('Série: "de" Taylor', ["Mat", "#calc"], now=now)
     assert rel == "notas/Série de Taylor.md"
     text = vault.read_text(rel)
     assert text.startswith("---\nid: 20261221-143000\ntitulo: \"Série: \\\"de\\\" Taylor\"\ncriado: 2026-12-21\n")
     assert "tags: [mat, calc]" in text
-    assert vault.read_text("notas/Cálculo.md").endswith("\n[[Série de Taylor]]\n")
-    index.update_paths({rel, "notas/Cálculo.md"})
+    assert vault.read_text("notas/Cálculo.md") == antes  # nenhuma outra nota é tocada (sem nota pai)
+    index.update_paths({rel})
     note = index.resolve("Série de Taylor")
     assert note.title == 'Série: "de" Taylor' and note.tags == ["mat", "calc"]
-    assert [n.title for n in index.incoming(rel)] == ["Cálculo"]
+    assert index.incoming(rel) == []
 
 
 def test_create_note_rejects_duplicates_and_bad_input(vault):

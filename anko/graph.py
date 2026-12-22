@@ -1,4 +1,4 @@
-"""Grafo direcional das notas (pai -> filho) e estatísticas da teia."""
+"""Grafo das notas: links sem direção (A cita B = A e B ligadas), ilhas e estatísticas."""
 
 from __future__ import annotations
 
@@ -14,16 +14,14 @@ class GraphStats:
     links: int = 0
     broken: list[tuple[str, str]] = field(default_factory=list)  # (nota_origem, alvo)
     islands: int = 0
-    orphans: list[str] = field(default_factory=list)
-    roots: list[str] = field(default_factory=list)
-    leaves: list[str] = field(default_factory=list)
+    orphans: list[str] = field(default_factory=list)  # notas sem nenhum link (isoladas)
     largest_island: int = 0
 
 
 @dataclass
 class Graph:
     nodes: dict[str, dict]  # path -> {title, tags}
-    edges: set[tuple[str, str]]
+    edges: set[tuple[str, str]]  # sem direção: (a, b) com a < b
     broken: list[tuple[str, str]]
     component: dict[str, int]
 
@@ -64,16 +62,15 @@ def build_graph(index: Index) -> Graph:
         if dst is None:
             broken.append((src, target))
         elif dst != src:
-            edges.add((src, dst))
+            edges.add((min(src, dst), max(src, dst)))
     return Graph(nodes, edges, broken, _components(list(nodes), edges))
 
 
 def compute_stats(graph: Graph) -> GraphStats:
-    indeg = {n: 0 for n in graph.nodes}
-    outdeg = {n: 0 for n in graph.nodes}
+    grau = {n: 0 for n in graph.nodes}
     for a, b in graph.edges:
-        outdeg[a] += 1
-        indeg[b] += 1
+        grau[a] += 1
+        grau[b] += 1
     sizes: dict[int, int] = {}
     for c in graph.component.values():
         sizes[c] = sizes.get(c, 0) + 1
@@ -83,9 +80,7 @@ def compute_stats(graph: Graph) -> GraphStats:
         links=len(graph.edges),
         broken=sorted(graph.broken),
         islands=len(sizes),
-        orphans=sorted((n for n in graph.nodes if indeg[n] == 0 and outdeg[n] == 0), key=by_title),
-        roots=sorted((n for n in graph.nodes if indeg[n] == 0 and outdeg[n] > 0), key=by_title),
-        leaves=sorted((n for n in graph.nodes if outdeg[n] == 0 and indeg[n] > 0), key=by_title),
+        orphans=sorted((n for n in graph.nodes if grau[n] == 0), key=by_title),
         largest_island=max(sizes.values(), default=0),
     )
 

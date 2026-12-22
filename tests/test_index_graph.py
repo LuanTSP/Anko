@@ -26,13 +26,12 @@ def test_graph_stats(index):
     g = build_graph(index)
     s = compute_stats(g)
     assert s.notes == 7
-    assert s.links == 5
+    assert s.links == 4  # sem direção: Matemática <-> Álgebra Linear conta uma vez
     assert s.islands == 3
     assert s.largest_island == 4
     assert s.broken == [("notas/Cálculo.md", "Limites")]
     assert [g.nodes[p]["title"] for p in s.orphans] == ["Nota isolada"]
-    assert [g.nodes[p]["title"] for p in s.roots] == ["Receitas"]
-    assert sorted(g.nodes[p]["title"] for p in s.leaves) == ["Farinha", "Transformada de Fourier"]
+    assert not hasattr(s, "roots") and not hasattr(s, "leaves")  # sem hierarquia
 
 
 def test_graph_json_filters(index):

@@ -5,7 +5,7 @@ para o chamador passar a ``Index.update_paths``. Erros viram ``OrgError`` com me
 para o usuário. Regras:
 
 - Categorias são pastas dentro de ``notas/`` (ver ``categorias.py``).
-- Apagar = mover para ``.trash/`` do vault (a lixeira do Obsidian), nunca remover.
+- Apagar = mover para ``.trash/`` do vault (a lixeira do vault), nunca remover.
 - Renomear nota renomeia o arquivo e reescreve os ``[[links]]`` para ela em todo o vault
   (mantendo pasta, ``#seção`` e ``|apelido``), fora de blocos de código. O ``titulo`` do
   frontmatter e o primeiro ``# título`` mudam só se eram iguais ao nome antigo.

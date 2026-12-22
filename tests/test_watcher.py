@@ -16,15 +16,15 @@ def test_watcher_reindexes_created_modified_and_deleted(index, vault):
     w = VaultWatcher(index, debounce=0.2, rescan_seconds=3600)
     w.start()
     try:
-        p = vault.root / "notas" / "Nova do Obsidian.md"
-        p.write_text("# Nova do Obsidian\nLink para [[Cálculo]] #sync\n", encoding="utf-8")
-        assert wait_for(lambda: index.resolve("Nova do Obsidian") is not None)
+        p = vault.root / "notas" / "Nova de fora.md"
+        p.write_text("# Nova de fora\nLink para [[Cálculo]] #sync\n", encoding="utf-8")
+        assert wait_for(lambda: index.resolve("Nova de fora") is not None)
         assert ("sync", 1) in index.tag_counts()
 
-        p.write_text("# Nova do Obsidian\n#outra\n", encoding="utf-8")
+        p.write_text("# Nova de fora\n#outra\n", encoding="utf-8")
         assert wait_for(lambda: ("outra", 1) in index.tag_counts())
 
         p.unlink()
-        assert wait_for(lambda: index.resolve("Nova do Obsidian") is None)
+        assert wait_for(lambda: index.resolve("Nova de fora") is None)
     finally:
         w.stop()
