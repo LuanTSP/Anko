@@ -1,4 +1,5 @@
 // Uma nota: modo leitura (markdown renderizado pelo servidor) ou edição (?modo=editar, CodeMirror).
+import "./nota.css";
 import { lazy, Suspense, useCallback, useEffect } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router";
 import { ErroApi } from "../../api/cliente";
@@ -7,6 +8,7 @@ import { navegar } from "../../app/navegacao";
 import { Icone } from "../../ui/Icone";
 import { Markdown } from "../../ui/Markdown";
 import { dataHora } from "../../ui/formatos";
+import { EtiquetasTags } from "../editor/EtiquetasTags";
 import { useEdicao, type Status } from "../editor/sessao";
 import { useNota } from "./consultas";
 
@@ -105,11 +107,7 @@ function Nota({ slug }: { slug: string }) {
         )}
         {nota.erro && <p className="aviso erro">{nota.erro}</p>}
         <div className="nota-meta">
-          {nota.tags.map((t) => (
-            <a key={t} className="tag" data-tag={t} href="#">
-              #{t}
-            </a>
-          ))}
+          <EtiquetasTags yaml={edicao.tags} doTexto={nota.tags} aoMudar={edicao.definirTags} />
           <span className="sutil">
             {nota.criada ? `criada ${nota.criada} · ` : ""}modificada {dataHora(nota.modificada)}
           </span>

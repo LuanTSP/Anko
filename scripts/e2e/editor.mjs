@@ -6,8 +6,9 @@ import { abrir, sleep } from "./h.mjs";
 
 const VAULT = process.env.ANKO_VAULT_DIR || "dev/vault";
 const { send, ev, check, ir, foto, fim } = await abrir(9356);
+const CODIGOS = { Enter: 13, Escape: 27, End: 35, Home: 36 };
 const tecla = async (key, mods = 0, code = key) => {
-  for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code, modifiers: mods, windowsVirtualKeyCode: key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0 });
+  for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code, modifiers: mods, windowsVirtualKeyCode: key.length === 1 ? key.toUpperCase().charCodeAt(0) : (CODIGOS[key] ?? 0) });
 };
 const CTRL = 2;
 const digitar = (texto) => send("Input.insertText", { text: texto });
@@ -66,5 +67,49 @@ const texto = await ev(`document.querySelector('.cm-content').innerText`);
 check("usar a do disco troca o texto do editor", texto.includes("Versão do disco.") && !texto.includes("Descartar isto."), texto.slice(-60));
 await sleep(1500);
 check("e não grava a versão descartada", !arquivo("Receitas").includes("Descartar isto."));
+
+// --- autocompletar: [[ sugere notas, ![[ imagens, # tags
+await irParaFim();
+await tecla("Enter"); await tecla("Enter");
+await digitar("Ver "); await digitar("["); await digitar("["); await digitar("Cálc");
+await sleep(700);
+const sugestoes = await ev(`[...document.querySelectorAll('.cm-tooltip-autocomplete li')].map(li => li.textContent)`);
+check("[[ sugere notas", sugestoes.some((t) => t.startsWith("Cálculo")), JSON.stringify(sugestoes));
+await foto("editor-autocompletar");
+await tecla("Enter"); await sleep(300);
+let doc = await ev(`document.querySelector('.cm-content').innerText`);
+check("aceitar fecha o link sem duplicar ]]", doc.includes("Ver [[Cálculo]]") && !doc.includes("]]]]"), doc.slice(-40));
+await digitar(" e #revis"); await sleep(700);
+check("# sugere tags", (await ev(`[...document.querySelectorAll(".cm-tooltip-autocomplete li")].map(li => li.textContent)`)).some((t) => t.startsWith("revisar")));
+await tecla("Escape");
+await digitar(" "); await digitar("!"); await digitar("["); await digitar("["); await sleep(700);
+check("![[ sugere imagens", (await ev(`[...document.querySelectorAll('.cm-tooltip-autocomplete li')].map(li => li.textContent)`)).includes("espectro.png"));
+await tecla("Escape");
+await tecla("End");
+
+// --- colar uma imagem envia para anexos/ e insere ![[...]]
+await ev(`(() => {
+  const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
+  const dt = new DataTransfer(); dt.items.add(new File([png], 'image.png', { type: 'image/png' }));
+  document.querySelector('.cm-content').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+})()`);
+await sleep(1200);
+doc = await ev(`document.querySelector('.cm-content').innerText`);
+const colada = /!\[\[(colado-[\d-]+\.png)\]\]/.exec(doc);
+check("colar imagem insere o anexo", !!colada, doc.slice(-60));
+check("o anexo existe no servidor", colada ? (await ev(`fetch('/arquivo/${colada?.[1]}').then(r => r.status)`)) === 200 : false);
+await tecla("s", CTRL, "KeyS"); await sleep(800);
+
+// --- tags: + acrescenta, × remove (gravam no YAML)
+await ev(`document.querySelector('.tag-mais').click()`); await sleep(200);
+await ev(`document.querySelector('.tag-nova').focus()`);
+await digitar("Editada");
+await tecla("Enter"); await sleep(1200);
+check("+ acrescenta a tag no cabeçalho", (await fonte("Receitas")).tags_yaml.includes("editada") && /^---\ntags:\n- editada\n---\n/.test(arquivo("Receitas")), arquivo("Receitas").slice(0, 40));
+await tecla("e", CTRL, "KeyE"); await sleep(1200);
+check("etiqueta aparece no modo leitura", await ev(`!!document.querySelector('.tag-yaml [data-tag=editada]')`));
+await ev(`document.querySelector('.tag-yaml [data-tag=editada]').parentElement.querySelector('.tag-remover').click()`); await sleep(1200);
+check("× remove a tag (também no modo leitura)", !(await fonte("Receitas")).tags_yaml.includes("editada") && !(await ev(`!!document.querySelector('.tag-yaml [data-tag=editada]')`)));
+await foto("editor-tags");
 
 fim();

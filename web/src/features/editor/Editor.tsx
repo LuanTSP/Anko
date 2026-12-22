@@ -1,6 +1,7 @@
 // Editor do texto da nota (CodeMirror 6): markdown estilizado, com o LaTeX e os sinais visíveis.
 // Carregado sob demanda (React.lazy) para o modo leitura não baixar o CodeMirror.
 import "./editor.css";
+import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { markdown, markdownLanguage, pasteURLAsLink } from "@codemirror/lang-markdown";
 import { indentUnit } from "@codemirror/language";
@@ -8,6 +9,8 @@ import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/sea
 import { EditorState, Prec, Transaction, type Extension } from "@codemirror/state";
 import { drawSelection, dropCursor, EditorView, keymap, placeholder } from "@codemirror/view";
 import { useEffect, useRef } from "react";
+import { completarLinks, completarTags } from "./completar";
+import { colarImagens } from "./imagens";
 import { sintaxeAnko } from "./markdown";
 import { destaque, frases } from "./tema";
 
@@ -52,13 +55,17 @@ export default function Editor({ inicial, externo, aoMudar, aoSalvar, aoAlternar
           highlightSelectionMatches(),
           markdown({ base: markdownLanguage, extensions: [sintaxeAnko], addKeymap: true }),
           pasteURLAsLink,
+          colarImagens,
+          closeBrackets(),
+          EditorState.languageData.of(() => [{ closeBrackets: { brackets: ["[", "("] } }]), // aspas não: atrapalham o texto
+          autocompletion({ override: [completarLinks, completarTags], icons: false }),
           destaque,
           indentUnit.of("  "),
           EditorView.lineWrapping,
           EditorState.phrases.of(frases),
           placeholder("Escreva a nota em markdown…"),
           EditorView.contentAttributes.of({ spellcheck: "true", lang: "pt-BR", "aria-label": "Texto da nota" }),
-          keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
+          keymap.of([...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
           EditorView.updateListener.of((u) => {
             if (u.docChanged) cb.current.aoMudar(u.state.doc.toString());
           }),

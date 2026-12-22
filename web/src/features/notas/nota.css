@@ -1,0 +1,18 @@
+/* Página da nota (nos dois modos): Ler | Editar, estado da gravação e etiquetas de tags. */
+.modo-nota { display: inline-flex; }
+.estado-gravacao { font-size: 12px; opacity: 0.7; white-space: nowrap; }
+.estado-gravacao.erro, .estado-gravacao.conflito { color: var(--accent); opacity: 1; }
+.modo-nota > [aria-pressed="false"] { background: var(--cinza-1); font-weight: 400; }
+.modo-nota > [aria-pressed="true"] { background: var(--cinza-3); }
+
+/* etiquetas de tags (nos dois modos) */
+.etiquetas-tags { display: contents; }
+.tag-yaml { padding-right: 0; gap: 0; }
+.tag-yaml .tag-nome { color: inherit; text-decoration: none; }
+.tag-remover { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 2px; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; opacity: 0.55; cursor: pointer; }
+.tag-remover:hover { opacity: 1; background: var(--cinza-3); }
+.tag-remover .icone { width: 10px; height: 10px; }
+.tag-texto { opacity: 0.6; font-weight: 500; }
+.tag-mais { border: 0; cursor: pointer; padding: 0 4px; }
+.tag-mais .icone { width: 11px; height: 11px; }
+.tag-nova { width: 10em; height: 22px; min-height: 22px; padding: 0 var(--s1); font-size: 82%; border-radius: var(--r-mini); }

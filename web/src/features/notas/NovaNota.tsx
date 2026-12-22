@@ -31,7 +31,7 @@ export function NovaNota() {
         tags: separarTags(String(f.get("tags") ?? "")),
         categoria: String(f.get("categoria") ?? ""),
       });
-      navegar(urlNota(r.slug), { replace: true, state: { criada: r.path } });
+      navegar(urlNota(r.slug) + "?modo=editar", { replace: true, state: { criada: r.path } }); // nota nova: já para escrever
     } catch (err) {
       setErro(textoDoErro(err));
     }
