@@ -88,7 +88,7 @@ def _render_wikilink(self, tokens, idx, options, env) -> str:
             width = f' width="{int(alias)}"' if alias and alias.isdigit() else ""
             alt = html.escape(alias if alias and not alias.isdigit() else PurePosixPath(target).name)
             return f'<img src="{url}" alt="{alt}" loading="lazy"{width}>'
-        return f'<a class="anexo" hx-boost="false" href="{url}">{html.escape(alias or PurePosixPath(target).name)}</a>'
+        return f'<a class="anexo" href="{url}">{html.escape(alias or PurePosixPath(target).name)}</a>'
 
     head = inner.split("|", 1)[0]
     section = head.split("#", 1)[1].strip() if "#" in head else ""
@@ -146,7 +146,7 @@ def _heading_ids(state) -> None:
 def _render_hashtag(self, tokens, idx, options, env) -> str:
     tag = tokens[idx].meta["tag"]
     return (
-        f'<a class="tag" hx-boost="false" data-tag="{html.escape(tag.lower())}" '
+        f'<a class="tag" data-tag="{html.escape(tag.lower())}" '
         f'href="/notas?tag={quote(tag.lower())}">#{html.escape(tag)}</a>'
     )
 

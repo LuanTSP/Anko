@@ -12,8 +12,7 @@ def main() -> None:
     settings.validate()
     dev = {}
     if settings.dev:
-        # reinicia ao mudar código Python; templates e estáticos não precisam (o navegador
-        # recarrega sozinho pelo /dev/versao)
+        # reinicia ao mudar código Python; o cliente React tem a recarga do Vite (:5173)
         dev = {"reload": True, "reload_dirs": [str(Path(__file__).parent)]}
     uvicorn.run(
         "anko.app:create_app",

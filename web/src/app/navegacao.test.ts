@@ -7,6 +7,7 @@ import {
   abrirNaAtividade,
   fecharAba,
   fecharUrls,
+  iniciarAbas,
   registrarNavegador,
   renomearUrl,
   sincronizarAbaAtiva,
@@ -64,5 +65,15 @@ describe("navegação com abas", () => {
     expect(titulos()).toEqual(["/"]);
     fecharAba(useAbas.getState().ativa!);
     expect(titulos()).toEqual(["/"]);
+  });
+
+  it("/login nunca vira aba (senão o / reabriria o login em ciclo)", () => {
+    abrirDoExplorador("/nota/A", "A");
+    window.history.pushState(null, "", "/login?next=//x");
+    sincronizarAbaAtiva();
+    expect(iniciarAbas("navigate")).toBeNull();
+    expect(titulos()).toEqual(["/nota/A"]);
+    window.history.pushState(null, "", "/");
+    expect(iniciarAbas("navigate")).toBe("/nota/A");
   });
 });

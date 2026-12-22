@@ -16,7 +16,7 @@ autorização do usuário.
 | 1 | backend em fatias por feature, **sem mudar comportamento** | feita |
 | 2 | API JSON (`/api/*`, Pydantic), SSE `/api/eventos`, contrato `web/openapi.json` | feita |
 | 3 | cliente React + TypeScript + Vite com **paridade** total, em `/` (antigo em `/legado`) | feita |
-| 4 | remover Jinja, htmx, `static/js` e `vendor/` antigos | a fazer |
+| 4 | remover Jinja, htmx, `static/js` e `vendor/` antigos | feita |
 | 5 | rodapé Links / Backlinks; grafo por categorias | a fazer |
 | 6 | editor (só quando o usuário pedir) | a fazer |
 
@@ -102,11 +102,12 @@ Detalhes e regras em `web/CLAUDE.md`.
 - testes e lint: vitest e eslint. O e2e é o harness CDP de `scripts/e2e/` (sem Playwright):
   o cliente React mantém os ids e classes do antigo, então os mesmos roteiros testam os dois.
 
-Sem kit de UI: os componentes seguem o visual atual (ver `anko/web/CLAUDE.md`, seção Visual).
+Sem kit de UI: os componentes seguem o visual do GNOME (ver `web/CLAUDE.md`, seção Visual).
 
-**Convivência até a fase 4:** o servidor entrega o `index.html` do build nas telas (`/`,
-`/nota/*`, `/grafo`, `/cards*`, `/nova`, `/tags`, `/login`). `GET /legado` grava o cookie
-`anko_cliente=legado` e as mesmas URLs voltam ao cliente htmx; `/legado/sair` desfaz.
+**Servidor e cliente:** o servidor entrega o `index.html` do build nas telas (`/`, `/nota/*`,
+`/grafo`, `/cards*`, `/nova`, `/tags`, `/login`), sem login (o app mostra a tela de entrar).
+Fora da API só restam `/health` e `/arquivo/*`. O cliente htmx conviveu atrás de `/legado`
+durante a fase 3 e saiu na fase 4 (Jinja2 e python-multipart deixaram as dependências).
 
 **Entrega:** o `Dockerfile` passa a ter duas etapas. O `node:22` faz o build do `web/dist`, que
 é copiado para a imagem Python, então não há Node no runtime. No dev, o `scripts/dev.sh` sobe o

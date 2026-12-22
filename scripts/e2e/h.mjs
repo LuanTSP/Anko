@@ -1,5 +1,5 @@
 // Harness CDP mínimo (sem dependências; Node 22+ e google-chrome): abre um Chrome headless
-// com perfil novo e expõe helpers. URL: ANKO_URL (padrão: servidor de dev). Prints: ANKO_FOTOS. Cliente antigo: ANKO_LEGADO=1.
+// com perfil novo e expõe helpers. URL: ANKO_URL (padrão: servidor de dev). Prints: ANKO_FOTOS.
 import { spawn } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -32,8 +32,6 @@ export async function abrir(porta = 9340) {
   const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   const ev = async (expr) => (await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result.result.value;
   await send("Runtime.enable"); await send("Page.enable");
-  // ANKO_LEGADO=1: usa o cliente antigo (htmx) nas mesmas URLs, até a fase 4
-  if (process.env.ANKO_LEGADO) { await send("Page.navigate", { url: B + "/legado" }); await sleep(800); }
   let falhas = 0;
   const check = (nome, ok, extra = "") => { if (!ok) falhas++; console.log((ok ? "OK   " : "FALHA") + " " + nome + (extra ? "  -> " + extra : "")); };
   const ir = async (url, ms = 1500) => { await send("Page.navigate", { url: B + url }); await sleep(ms); };

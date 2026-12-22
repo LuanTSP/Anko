@@ -1,3 +1,0 @@
-<ul id="cards-previsao" class="previsao"{% if oob %} hx-swap-oob="true"{% endif %}>
-  {% for rotulo, n in previsao %}<li{% if loop.first and n %} class="atencao-1"{% endif %}><span>{{ rotulo }}</span><span class="{{ 'sutil' if not n }}">{{ n }}</span></li>{% endfor %}
-</ul>

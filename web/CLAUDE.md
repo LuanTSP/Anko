@@ -1,8 +1,10 @@
 # Cliente React (`web/`)
 
-React 19 + TypeScript + Vite. Substitui o cliente htmx de `anko/web/` com paridade (fase 3 de
+React 19 + TypeScript + Vite: o único cliente do Anko (o htmx saiu na fase 4 de
 `docs/arquitetura.md`). Fala com o servidor **só pela API JSON** (`/api/*`), mais `/arquivo/*`
-para anexos e o SSE `/api/eventos`.
+para anexos e o SSE `/api/eventos`. Página única no estilo VS Code: barra de atividades (Notas,
+Grafo, Cards) · explorador (esquerda) · barra de abas + **centro** · painel **direita** (tópicos
+da nota, filtros do grafo ou painel dos cards).
 
 ## Comandos (dentro de `web/`)
 ```bash
@@ -42,11 +44,68 @@ npm run typecheck | lint | test -- --run   # o scripts/check.sh roda os três e 
 5. Roteiro em `scripts/e2e/` e regra pura com teste vitest ao lado (`*.test.ts`).
 
 ## Regras
-- **Mesmos ids e classes do cliente antigo** (`#centro`, `#direita`, `#explorador`,
-  `.arvore-item[data-slug]`, `#dialogo`…): os roteiros de `scripts/e2e/` testam os dois clientes.
-  Mudou um seletor? Ajuste o roteiro e confira com `ANKO_LEGADO=1` se ainda vale para o antigo.
-- CSS só por tokens (seção Visual de `anko/web/CLAUDE.md`); cada tela importa o seu CSS.
+- **Seletores estáveis para o e2e** (`#centro`, `#direita`, `#explorador`, `#abas .aba`,
+  `.arvore-item[data-slug][data-path]`, `summary[data-categoria]`, `#dialogo`, `#menu-contexto`,
+  `div.centro-conteudo[data-modo]`): os roteiros de `scripts/e2e/` dependem deles. Mudou um? Ajuste o roteiro.
+- CSS só por tokens (seção Visual abaixo); cada tela importa o seu CSS.
 - CSP estrita (`script-src 'self'`): nada de `eval`, nada de script inline no `index.html`.
 - Links internos são `<a href>` comuns (o interceptador cuida); botões que navegam chamam `navegacao.ts`.
 - URLs de nota: `urlNota(slug)` (percent-encoded). Âncoras acentuadas: o Shell rola por conta própria.
-- Mexeu no visual? `node scripts/e2e/fotos.mjs` e compare com os prints do antigo (`ANKO_LEGADO=1`).
+- Mexeu no visual? `node scripts/e2e/fotos.mjs` (com o `dev.sh` rodando) gera prints claro/escuro,
+  desktop/celular em `dev/fotos`; confira com `Read` antes de commitar.
+
+## Visual (GNOME / libadwaita, destaque laranja Ubuntu)
+As regras completas estão no comentário do topo de `estilos/tokens.css`. Em resumo:
+- **Cores** só por tokens (`--window-bg`, `--view-bg`, `--sidebar-bg`, `--shell-bg`,
+  `--cinza-1..4` para fundos neutros, `--accent-bg #e95420`, `--accent` = laranja para
+  texto). Claro/escuro segue o sistema. Nada de hex solto fora do `:root`.
+- **Painéis flutuantes**: explorador, centro e direita têm raio `--r-painel` e um vão de
+  5px (`--vao`) sobre `--shell-bg`; as divisórias são esse vão.
+- **Densidade compacta**: texto 14px, grade de 5px (`--s1..--s5`), controles 30px
+  (`--h-botao`), linhas 28px (`--h-linha`), miúdos 22px (`--h-mini`). Tamanho novo = token.
+- **Raios concêntricos, só três**: `--r-painel` 13 · `--r` 8 (controles de 30px) ·
+  `--r-mini` 5 (etiquetas, contagens, botões pequenos). Encostado na borda de um contêiner
+  = raio do contêiner − distância.
+- **Barras**: toda barra usa `.barra` (padding `--barra-pad` = 5px em todos os lados, gap
+  igual, altura 40px). `.vertical` para a barra de atividades, `.continua` para uma barra
+  logo abaixo de outra sem linha, `.barra-titulo` para texto, `.barra-espaco` para empurrar.
+- **Atenção** (pendente, atrasado, link quebrado, alerta, contagem a revisar): laranja em
+  intensidades `--atencao-1..4` (classes `.atencao-1..4`, `.atencao` para texto). Links
+  comuns e etiquetas são neutros; vermelho só para erro e ação destrutiva.
+- Botões: `.botao`, `.fantasma`/`.plano`, `.primario` (laranja), `.perigo`, `.pilula`
+  (largo), `.pequeno`, `.icone-botao`, `.ligados`. Superfícies: `.cartao`, `.lista-caixa`,
+  `.status`, `.estado-*`, `.tag`, `.chip`.
+- Ícones: `<Icone nome="..." />` (`ui/Icone.tsx`, sprite 16×16, traço 1.5, `currentColor`).
+- Fonte: Inter variável embutida (`estilos/fontes`, licença OFL ao lado).
+- Barras de rolagem: flutuantes (`useRolagem`; as nativas ficam ocultas por CSS). No explorador
+  quem rola é a árvore (cabeçalho e filtro ficam fora), com o polegar laranja (`.rolagem-destaque`).
+- Grafo: só 3 ilhas coloridas (paleta GNOME validada, `features/grafo/cores.ts`) + "Outras
+  ilhas" em cinza; o resto pelos tokens `--grafo-*` e `--accent-bg`.
+
+## Explorador e busca
+- Categorias = pastas dentro de `notas/` (a própria `notas/` não aparece). Pastas começam
+  fechadas e lembram o estado na sessão do navegador (`sessionStorage` `anko:pastas-abertas`).
+- Toda caixa de busca usa a mesma sintaxe: `#tag` e `@categoria` filtram (com filhas) e o
+  resto é texto (`ler_consulta` no servidor). Explorador (filtra no cliente, `filtrarExplorador`)
+  e grafo: tudo precisa casar. Painel dos cards: qualquer tag marcada e qualquer categoria marcada.
+- `#` e `@` são aproximados por segmento (`parecido` em `anko/categorias/servico.py`): `@caclulo`,
+  `@calc` e `#calculi` funcionam.
+- Notas têm nome único no vault (os links são pelo nome): a nova nota recusa repetidos.
+- `scripts/e2e/explorador.mjs` ALTERA o vault: depois rode `scripts/dev.sh --limpar`.
+
+## Armadilhas já encontradas
+- `offsetLeft` é relativo ao `offsetParent`: contêineres medidos assim precisam de `position: relative`.
+- Uma `EventSource` aberta por página no cache de voltar/avançar segura uma conexão: por isso
+  `eventos.ts` fecha no `pagehide`. O servidor também encerra cada fluxo (`DURACAO`).
+- Depois de mudar esquemas da API, `npm run gen:api`: o `check.sh` falha se `tipos.gen.ts` ficou velho.
+- `/login` é tela de passagem: nunca vira aba (`iniciarAbas`/`sincronizarAbaAtiva`); com sessão, segue
+  para o `next` (`features/auth/destino.ts`, só caminhos deste site).
+- 401 só reconsulta a sessão se havia uma aberta (`api/consultas.ts`): na tela de login, reconsultar
+  desmontaria o formulário e apagaria o erro.
+
+## Testar no navegador
+`scripts/e2e/h.mjs` abre um Chrome headless via CDP (`abrir()`), com helpers `ir`, `ev`,
+`check`, `abas`, `foto` e `send` (eventos reais: `Input.dispatchMouseEvent`, `...KeyEvent`,
+`...TouchEvent`). Copie `smoke.mjs` como modelo. `ANKO_URL` muda o alvo (padrão :8000, que serve
+o build; `ANKO_URL=http://127.0.0.1:5173` testa o Vite); prints em `dev/fotos`. O `login.mjs` sobe
+sozinho uma instância com senha (o dev.sh roda sem login) para testar a tela de entrar e o `?next=`.

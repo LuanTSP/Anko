@@ -31,6 +31,6 @@ def test_section_links():
     assert "quebrado" in html
 
 
-def test_hashtag_is_not_boosted():
+def test_hashtag_vira_link_de_tag():
     html = Renderer().render("texto #mat/calculo")
-    assert 'hx-boost="false"' in html and 'data-tag="mat/calculo"' in html
+    assert 'class="tag"' in html and 'data-tag="mat/calculo"' in html and "hx-" not in html
