@@ -1,10 +1,13 @@
-// Leitura de uma nota: trilha pela categoria, tags, datas e o markdown renderizado pelo servidor.
-import { useLocation, useParams } from "react-router";
+// Uma nota: modo leitura (markdown renderizado pelo servidor) ou edição (?modo=editar, CodeMirror).
+import { lazy, Suspense, useCallback, useEffect } from "react";
+import { useLocation, useParams, useSearchParams } from "react-router";
 import { ErroApi } from "../../api/cliente";
 import { CentroTopo, Trilha, useTitulo } from "../../app/layout/partes";
+import { navegar } from "../../app/navegacao";
 import { Icone } from "../../ui/Icone";
 import { Markdown } from "../../ui/Markdown";
 import { dataHora } from "../../ui/formatos";
+import { useEdicao, type Status } from "../editor/sessao";
 import { useNota } from "./consultas";
 
 function NaoEncontrada({ slug }: { slug: string }) {
@@ -26,20 +29,74 @@ function NaoEncontrada({ slug }: { slug: string }) {
   );
 }
 
+const Editor = lazy(() => import("../editor/Editor"));
+
+const TEXTO_ESTADO: Record<Status, string> = {
+  salvo: "Salvo",
+  pendente: "Alterado",
+  salvando: "Salvando…",
+  erro: "Erro ao salvar: tentando de novo",
+  conflito: "Conflito: escolha uma versão",
+};
+
+/** URL da nota no modo pedido (o modo fica na URL: vale para a aba e para o recarregar). */
+function urlNoModo(editar: boolean): string {
+  const u = new URL(window.location.href);
+  if (editar) u.searchParams.set("modo", "editar");
+  else u.searchParams.delete("modo");
+  return u.pathname + u.search;
+}
+
 export function NotaPagina() {
   const slug = useParams().slug ?? "";
+  return <Nota key={slug} slug={slug} />; // cada nota com a sua sessão de edição
+}
+
+function Nota({ slug }: { slug: string }) {
   const { data: nota, error } = useNota(slug);
+  const [busca] = useSearchParams();
+  const editando = busca.get("modo") === "editar";
+  const edicao = useEdicao(slug);
   const criada = (useLocation().state as { criada?: string } | null)?.criada;
   useTitulo(nota?.titulo ?? (error ? undefined : slug));
+
+  const alternar = useCallback(() => {
+    if (editando) edicao.salvarAgora();
+    navegar(urlNoModo(!editando), { replace: true });
+  }, [editando, edicao]);
+
+  // Ctrl+E alterna (no editor quem trata é o próprio CodeMirror, que marca o evento como usado)
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "e" || e.altKey || e.shiftKey) return;
+      e.preventDefault();
+      alternar();
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [alternar]);
 
   if (error instanceof ErroApi && error.status === 404) return <NaoEncontrada slug={slug} />;
   if (!nota) return <div className="centro-conteudo" data-modo="nota" />;
 
   const partes = nota.path.split("/");
   if (partes[0] === "notas") partes.shift();
+  const acoes = (
+    <>
+      {editando && <span className={"estado-gravacao " + edicao.status}>{TEXTO_ESTADO[edicao.status]}</span>}
+      <span className="ligados modo-nota" role="group" aria-label="Modo">
+        <button type="button" className="botao" aria-pressed={!editando} title="Ler (Ctrl+E)" onClick={() => editando && alternar()}>
+          Ler
+        </button>
+        <button type="button" className="botao" aria-pressed={editando} title="Editar (Ctrl+E)" onClick={() => !editando && alternar()}>
+          Editar
+        </button>
+      </span>
+    </>
+  );
   return (
-    <div className="centro-conteudo" data-modo="nota" data-path={nota.path}>
-      <CentroTopo trilha={<Trilha partes={partes.slice(0, -1)} atual={nota.slug} />} />
+    <div className="centro-conteudo" data-modo="nota" data-path={nota.path} data-editando={editando ? "1" : undefined}>
+      <CentroTopo trilha={<Trilha partes={partes.slice(0, -1)} atual={nota.slug} />} acoes={acoes} />
       <article className="nota">
         {criada && (
           <p className="aviso ok">
@@ -57,8 +114,18 @@ export function NotaPagina() {
             {nota.criada ? `criada ${nota.criada} · ` : ""}modificada {dataHora(nota.modificada)}
           </span>
         </div>
-        {!nota.tem_titulo && <h1>{nota.titulo}</h1>}
-        <Markdown html={nota.html} />
+        {editando ? (
+          edicao.externo.n > 0 && (
+            <Suspense fallback={<p className="sutil">Abrindo o editor…</p>}>
+              <Editor inicial={edicao.corpoAtual()} externo={edicao.externo} aoMudar={edicao.definirCorpo} aoSalvar={edicao.salvarAgora} aoAlternarModo={alternar} />
+            </Suspense>
+          )
+        ) : (
+          <>
+            {!nota.tem_titulo && <h1>{nota.titulo}</h1>}
+            <Markdown html={nota.html} />
+          </>
+        )}
       </article>
     </div>
   );

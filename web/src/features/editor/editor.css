@@ -1,0 +1,54 @@
+/* Editor de notas (CodeMirror). Os tamanhos dos títulos acompanham o modo leitura (ui/markdown.css). */
+.editor-nota { min-height: 60vh; }
+.editor-nota .cm-editor { background: transparent; color: inherit; font-size: 100%; }
+.editor-nota .cm-editor.cm-focused { outline: none; }
+.editor-nota .cm-scroller { font-family: inherit; line-height: 1.6; overflow: visible; }
+.editor-nota .cm-content { padding: 0 0 40vh; caret-color: var(--accent-bg); }
+.editor-nota .cm-line { padding: 0; }
+.editor-nota .cm-cursor { border-left: 2px solid var(--accent-bg); }
+.editor-nota .cm-selectionBackground,
+.editor-nota .cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: color-mix(in srgb, var(--accent-bg) 25%, transparent); }
+.editor-nota .cm-selectionMatch { background: color-mix(in srgb, var(--accent-bg) 12%, transparent); }
+.editor-nota .cm-placeholder { color: inherit; opacity: 0.45; }
+
+/* texto */
+.editor-nota .cm-h1 { font-size: 181%; font-weight: 800; line-height: 1.25; }
+.editor-nota .cm-h2 { font-size: 136%; font-weight: 800; line-height: 1.25; }
+.editor-nota .cm-h3 { font-size: 118%; font-weight: 700; }
+.editor-nota :is(.cm-h4, .cm-h5, .cm-h6) { font-weight: 700; }
+.editor-nota .cm-forte { font-weight: 700; }
+.editor-nota .cm-italico { font-style: italic; }
+.editor-nota .cm-riscado { text-decoration: line-through; }
+.editor-nota .cm-marca { opacity: 0.45; font-weight: 400; }
+.editor-nota .cm-link, .editor-nota .cm-wikilink { color: var(--accent); }
+.editor-nota .cm-wikilink { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 2px; }
+.editor-nota .cm-codigo, .editor-nota .cm-mat { font-family: var(--mono); font-size: 0.9em; }
+.editor-nota .cm-mat { background: color-mix(in srgb, var(--accent-bg) 9%, transparent); border-radius: 3px; }
+.editor-nota .cm-codigo { background: color-mix(in srgb, currentColor 6%, transparent); border-radius: 3px; }
+.editor-nota .cm-tag { color: var(--accent); }
+.editor-nota .cm-citacao { opacity: 0.85; font-style: italic; }
+.editor-nota .cm-hr, .editor-nota .cm-tarefa { opacity: 0.6; }
+
+/* busca (Ctrl+F) */
+.editor-nota .cm-panels { background: var(--view-bg); color: inherit; border-color: var(--borda); position: sticky; top: 0; }
+.editor-nota .cm-panel.cm-search { padding: var(--s1) var(--s2); display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; font-size: 13px; }
+.editor-nota .cm-panel.cm-search input[type=text], .editor-nota .cm-textfield { background: var(--cinza-2); border: 0; border-radius: var(--r-mini); color: inherit; padding: 3px var(--s1); font: inherit; }
+.editor-nota .cm-panel.cm-search button, .editor-nota .cm-button { background: var(--cinza-2); background-image: none; border: 0; border-radius: var(--r-mini); color: inherit; padding: 3px var(--s2); font: inherit; }
+.editor-nota .cm-panel.cm-search label { display: inline-flex; gap: 3px; align-items: center; }
+.editor-nota .cm-searchMatch { background: color-mix(in srgb, var(--accent-bg) 22%, transparent); outline: none; }
+.editor-nota .cm-searchMatch-selected { background: color-mix(in srgb, var(--accent-bg) 45%, transparent); }
+
+/* sugestões ([[nota, ![[imagem, #tag) */
+.cm-tooltip.cm-tooltip-autocomplete { background: var(--popover-bg, var(--view-bg)); border: 1px solid var(--borda); border-radius: var(--r); box-shadow: 0 4px 16px rgb(0 0 0 / 18%); padding: 3px; overflow: hidden; }
+.cm-tooltip.cm-tooltip-autocomplete > ul { font-family: inherit; max-height: 16em; }
+.cm-tooltip.cm-tooltip-autocomplete > ul > li { padding: 3px var(--s2); border-radius: var(--r-mini); line-height: 1.5; }
+.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--accent-bg); color: #fff; }
+.cm-tooltip .cm-completionDetail { opacity: 0.65; font-style: normal; margin-left: var(--s2); }
+.cm-tooltip .cm-completionMatchedText { text-decoration: none; font-weight: 700; }
+
+/* cabeçalho da nota: Ler | Editar e o estado da gravação */
+.modo-nota { display: inline-flex; }
+.estado-gravacao { font-size: 12px; opacity: 0.7; white-space: nowrap; }
+.estado-gravacao.erro, .estado-gravacao.conflito { color: var(--accent); opacity: 1; }
+.modo-nota > [aria-pressed="false"] { background: var(--cinza-1); font-weight: 400; }
+.modo-nota > [aria-pressed="true"] { background: var(--cinza-3); }

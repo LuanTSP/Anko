@@ -13,6 +13,8 @@ export interface OpcoesDialogo {
   ok?: string;
   perigo?: boolean;
   soOk?: boolean;
+  cancelar?: string; // rótulo do botão de cancelar (padrão: Cancelar)
+  aoCancelar?: () => void; // só pelo botão: fechar por fora ou Esc não escolhe nada
   acao?: (valor: string) => Promise<unknown> | unknown;
 }
 
@@ -96,8 +98,18 @@ export function Dialogo() {
           {erro}
         </p>
         <div className="dialogo-botoes">
-          <button type="button" className="botao" data-dialogo-cancelar hidden={!!atual?.soOk} onClick={fechar}>
-            Cancelar
+          <button
+            type="button"
+            className="botao"
+            data-dialogo-cancelar
+            hidden={!!atual?.soOk}
+            onClick={() => {
+              const cancelar = atual?.aoCancelar;
+              fechar();
+              cancelar?.();
+            }}
+          >
+            {atual?.cancelar ?? "Cancelar"}
           </button>
           <button type="submit" className={"botao " + (atual?.perigo ? "destrutivo" : "primario")} id="dialogo-ok" ref={okRef} disabled={ocupado}>
             {atual?.ok ?? "OK"}

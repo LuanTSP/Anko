@@ -1,0 +1,90 @@
+// Editor do texto da nota (CodeMirror 6): markdown estilizado, com o LaTeX e os sinais visíveis.
+// Carregado sob demanda (React.lazy) para o modo leitura não baixar o CodeMirror.
+import "./editor.css";
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { markdown, markdownLanguage, pasteURLAsLink } from "@codemirror/lang-markdown";
+import { indentUnit } from "@codemirror/language";
+import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
+import { EditorState, Prec, Transaction, type Extension } from "@codemirror/state";
+import { drawSelection, dropCursor, EditorView, keymap, placeholder } from "@codemirror/view";
+import { useEffect, useRef } from "react";
+import { sintaxeAnko } from "./markdown";
+import { destaque, frases } from "./tema";
+
+export interface PropsEditor {
+  /** Texto com que o editor nasce (o atual da sessão, não o da primeira carga). */
+  inicial: string;
+  /** Quando `n` muda depois de montado, `corpo` substitui o texto (veio de fora: outro aparelho, conflito). */
+  externo: { corpo: string; n: number };
+  aoMudar: (corpo: string) => void;
+  aoSalvar: () => void;
+  aoAlternarModo: () => void;
+  /** Extensões a mais (autocompletar, menu, colar imagem), montadas pela tela. */
+  extras?: Extension[];
+  aoCriar?: (view: EditorView) => void;
+}
+
+export default function Editor({ inicial, externo, aoMudar, aoSalvar, aoAlternarModo, extras = [], aoCriar }: PropsEditor) {
+  const host = useRef<HTMLDivElement>(null);
+  const view = useRef<EditorView | null>(null);
+  const nVisto = useRef(externo.n);
+  const cb = useRef({ aoMudar, aoSalvar, aoAlternarModo });
+  useEffect(() => {
+    cb.current = { aoMudar, aoSalvar, aoAlternarModo };
+  });
+
+  useEffect(() => {
+    const v = new EditorView({
+      parent: host.current!,
+      state: EditorState.create({
+        doc: inicial,
+        extensions: [
+          Prec.high(
+            keymap.of([
+              { key: "Mod-s", preventDefault: true, run: () => (cb.current.aoSalvar(), true) },
+              { key: "Mod-e", preventDefault: true, run: () => (cb.current.aoAlternarModo(), true) },
+            ]),
+          ),
+          history(),
+          drawSelection(),
+          dropCursor(),
+          search({ top: true }),
+          highlightSelectionMatches(),
+          markdown({ base: markdownLanguage, extensions: [sintaxeAnko], addKeymap: true }),
+          pasteURLAsLink,
+          destaque,
+          indentUnit.of("  "),
+          EditorView.lineWrapping,
+          EditorState.phrases.of(frases),
+          placeholder("Escreva a nota em markdown…"),
+          EditorView.contentAttributes.of({ spellcheck: "true", lang: "pt-BR", "aria-label": "Texto da nota" }),
+          keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
+          EditorView.updateListener.of((u) => {
+            if (u.docChanged) cb.current.aoMudar(u.state.doc.toString());
+          }),
+          ...extras,
+        ],
+      }),
+    });
+    view.current = v;
+    aoCriar?.(v);
+    v.focus();
+    return () => {
+      v.destroy();
+      view.current = null;
+    };
+    // o editor nasce uma vez; mudanças de fora chegam pelo efeito abaixo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const v = view.current;
+    if (!v || externo.n === nVisto.current) return;
+    nVisto.current = externo.n;
+    if (v.state.doc.toString() === externo.corpo) return;
+    // texto de fora (outro aparelho, conflito): não entra no desfazer
+    v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: externo.corpo }, annotations: Transaction.addToHistory.of(false) });
+  }, [externo]);
+
+  return <div className="editor-nota" ref={host} />;
+}

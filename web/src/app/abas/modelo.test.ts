@@ -28,6 +28,7 @@ describe("abas", () => {
   it("a âncora não distingue abas", () => {
     expect(chave("/nota/X#secao")).toBe(chave("/nota/X"));
     expect(chave("/cards?tag=a")).not.toBe(chave("/cards"));
+    expect(chave("/nota/X?modo=editar")).toBe(chave("/nota/X")); // ler e editar: a mesma aba
   });
 
   it("nova aba entra ao lado da ativa e fechar ativa a vizinha", () => {
