@@ -62,8 +62,9 @@ def parecido(digitado: str, nome: str) -> bool:
         return True
     if len(digitado) < 4:
         return False
-    return (fuzz.ratio(digitado, nome) >= LIMIAR
-            or (len(nome) > len(digitado) and fuzz.ratio(digitado, nome[:len(digitado)]) >= LIMIAR))
+    return fuzz.ratio(digitado, nome) >= LIMIAR or (
+        len(nome) > len(digitado) and fuzz.ratio(digitado, nome[: len(digitado)]) >= LIMIAR
+    )
 
 
 def _segmentos(caminho: str) -> list[str]:
@@ -77,9 +78,10 @@ def casa_sequencia(caminho: str, filtro: str, aprox: bool = True) -> bool:
         return False
     n = len(alvo)
     if not aprox:
-        return any(segs[i:i + n] == alvo for i in range(len(segs) - n + 1))
-    return any(all(parecido(a, s) for a, s in zip(alvo, segs[i:i + n]))
-               for i in range(len(segs) - n + 1))
+        return any(segs[i : i + n] == alvo for i in range(len(segs) - n + 1))
+    return any(
+        all(parecido(a, s) for a, s in zip(alvo, segs[i : i + n], strict=True)) for i in range(len(segs) - n + 1)
+    )
 
 
 def na_categoria(path: str, filtro: str, aprox: bool = True) -> bool:

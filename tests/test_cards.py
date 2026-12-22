@@ -1,10 +1,10 @@
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from anko.cards import ReviewStore, build_queue, due_label, forecast, format_interval, list_cards
 from anko.core.parser import card_id
 
-T0 = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 DERIVADA = card_id("O que é uma derivada?")
 FT = card_id("O que a FT decompõe?")
 
@@ -49,7 +49,7 @@ def test_merge_logs_from_two_devices_in_time_order(index, vault):
     sequential = ReviewStore(vault, "x")
     sequential.dir = vault.root / "seq"
     sequential.dir.mkdir()
-    for i, (r, dt) in enumerate([(3, T0), (3, T0 + timedelta(minutes=15)), (4, T0 + timedelta(days=2))]):
+    for r, dt in [(3, T0), (3, T0 + timedelta(minutes=15)), (4, T0 + timedelta(days=2))]:
         sequential.record(DERIVADA, r, ts=dt)
 
     a = ReviewStore(vault, "outro").states()[DERIVADA]
@@ -69,7 +69,7 @@ def test_corrupt_lines_are_ignored(index, vault):
 
 def test_new_today_counts_against_limit(index, vault):
     store = ReviewStore(vault, "servidor")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     store.record(DERIVADA, 3, ts=now)
     q = build_queue(index, store, new_per_day=1, now=now)
     assert q.new_today == 1 and q.new == 0

@@ -89,12 +89,20 @@ def _tem_tag(n: dict, tag: str) -> bool:
     return tem_tag(n["tags"], tag)
 
 
-def graph_json(graph: Graph, tag: str | None = None, hide_orphans: bool = False,
-               tags: list[str] | None = None, categorias: list[str] | None = None) -> dict:
+def graph_json(
+    graph: Graph,
+    tag: str | None = None,
+    hide_orphans: bool = False,
+    tags: list[str] | None = None,
+    categorias: list[str] | None = None,
+) -> dict:
     """Nós e arestas do grafo; ``tag``/``tags`` e ``categorias`` filtram (todas precisam casar)."""
     exigidas = [t for t in ([tag] if tag else []) + list(tags or []) if t]
-    keep = {p for p, n in graph.nodes.items()
-            if all(_tem_tag(n, t) for t in exigidas) and (not categorias or em_todas(p, categorias))}
+    keep = {
+        p
+        for p, n in graph.nodes.items()
+        if all(_tem_tag(n, t) for t in exigidas) and (not categorias or em_todas(p, categorias))
+    }
     edges = [(a, b) for a, b in graph.edges if a in keep and b in keep]
     if hide_orphans:
         linked = {p for e in edges for p in e}

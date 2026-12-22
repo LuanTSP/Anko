@@ -9,12 +9,12 @@ from __future__ import annotations
 
 import io
 import re
-from typing import Callable
+from collections.abc import Callable
 
 from ruamel.yaml import YAML
 
 from .core.index import Index
-from .core.parser import iter_inline_tags, is_valid_tag, mask_code, normalize_tag, split_frontmatter
+from .core.parser import is_valid_tag, iter_inline_tags, mask_code, normalize_tag, split_frontmatter
 
 
 class TagError(Exception):
@@ -136,7 +136,7 @@ def rename_tag(index: Index, old: str, new: str) -> list[str]:
         return t == old or t.startswith(old + "/")
 
     def rename_one(t: str) -> str:
-        return new + normalize_tag(t)[len(old):]
+        return new + normalize_tag(t)[len(old) :]
 
     def fm_fn(item: str) -> str:
         return rename_one(item) if match(normalize_tag(item)) else item

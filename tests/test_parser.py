@@ -26,15 +26,16 @@ def test_links_embeds_and_attachments():
         "![[Outra]] e ![[img.png|300]] e [[#seção local]]\n",
         "x",
     )
-    assert [(l.target, l.embed) for l in note.links] == [("Nyquist", False), ("pasta/Séries", False), ("Outra", True)]
+    assert [(lk.target, lk.embed) for lk in note.links] == [
+        ("Nyquist", False),
+        ("pasta/Séries", False),
+        ("Outra", True),
+    ]
     assert note.attachments == ["img.png"]
 
 
 def test_inline_tags_skip_code_headings_links_and_numbers():
-    text = (
-        "# Título\n#tag1 texto #área/sub e #123 e http://x.com/#frag\n"
-        "`#codigo` [[nota#seção]]\n```\n#dentro\n```\n"
-    )
+    text = "# Título\n#tag1 texto #área/sub e #123 e http://x.com/#frag\n`#codigo` [[nota#seção]]\n```\n#dentro\n```\n"
     assert parse_note(text, "x").tags == ["tag1", "área/sub"]
 
 

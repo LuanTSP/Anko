@@ -23,8 +23,23 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
 ATTACHMENT_EXTS = {
-    ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".bmp", ".avif", ".ico",
-    ".pdf", ".mp3", ".mp4", ".webm", ".ogg", ".wav", ".m4a", ".mov",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".svg",
+    ".webp",
+    ".bmp",
+    ".avif",
+    ".ico",
+    ".pdf",
+    ".mp3",
+    ".mp4",
+    ".webm",
+    ".ogg",
+    ".wav",
+    ".m4a",
+    ".mov",
 }
 
 WIKILINK_RE = re.compile(r"(!?)\[\[([^\[\]\n]+?)\]\]")
@@ -120,7 +135,7 @@ def mask_code(text: str) -> str:
     fence: str | None = None
     for line in text.splitlines(keepends=True):
         content = line.rstrip("\r\n")
-        ending = line[len(content):]
+        ending = line[len(content) :]
         m = FENCE_RE.match(content)
         if fence is None and m:
             fence = m.group(1)[0] * 3

@@ -32,7 +32,7 @@ class Settings:
     dev: bool = False  # recarga automática (servidor e navegador); só local
 
     @classmethod
-    def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
+    def from_env(cls, env: dict[str, str] | None = None) -> Settings:
         e = os.environ if env is None else env
         g = lambda k, d="": e.get(f"ANKO_{k}", d)  # noqa: E731
         return cls(
