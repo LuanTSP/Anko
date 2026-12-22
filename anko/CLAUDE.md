@@ -15,7 +15,7 @@ Organizado em **fatias por funcionalidade** (ver `docs/arquitetura.md`): cada pa
 | `__main__.py`, `hashpw.py` | `python -m anko` (uvicorn; `reload` no modo dev); `python -m anko.hashpw` define a senha |
 | `core/vault.py` | acesso ao vault (layout, leitura, escrita atômica, conflitos do Syncthing, criar nota pelo template) |
 | `core/parser.py` | frontmatter, links `[[X]]`, tags, flashcards, `card_id` (hash do texto da frente) |
-| `core/index.py` | índice SQLite **descartável** (`data/cache.db`): notas, links, tags, cards, FTS5; `version` muda a cada alteração |
+| `core/index.py` | índice SQLite **descartável** (`data/cache.db`): notas, links, tags, cards, FTS5; `version` muda a cada alteração. Esquema e `NoteRow` em `core/index_schema.py` (mudou o esquema? suba `SCHEMA_VERSION`) |
 | `core/watcher.py` | watchdog + varredura periódica que mantêm o índice em dia |
 | `core/render.py` | markdown-it → HTML: wikilinks, `#tags`, LaTeX, ids nos cabeçalhos (`render_note` devolve os tópicos) |
 | `notas/` | abrir nota (ler + renderizar), criar pelo template com nome único no vault |
@@ -26,7 +26,7 @@ Organizado em **fatias por funcionalidade** (ver `docs/arquitetura.md`): cada pa
 | `organizar/` | criar/renomear pasta, mover, lixeira (`.trash/`), renomear nota reescrevendo `[[links]]` |
 | `tags/` | renomear/apagar tag em massa (YAML preservado com ruamel) |
 | `grafo/` | grafo sem direção (links), ilhas, notas isoladas, estatísticas; `visoes/` registra as visões da API |
-| `cards/` | `revisoes.py`: histórico por dispositivo e FSRS (`ReviewStore`); `servico.py`: fila, lista, previsão, filtros |
+| `cards/` | `revisoes.py`: histórico por dispositivo e FSRS (`ReviewStore`); `servico.py`: fila; `lista.py`: lista e previsão; `filtros.py` |
 | `auth/` | login (argon2 + cookie assinado), limite de tentativas; `/api/auth/*` é público |
 
 ## Regras que não podem quebrar

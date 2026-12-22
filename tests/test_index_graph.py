@@ -2,7 +2,7 @@ import os
 import time
 
 from anko.busca.servico import search_notes
-from anko.grafo.servico import build_graph, compute_stats, graph_json
+from anko.grafo.servico import build_graph, compute_stats, filtrar
 
 
 def test_index_counts(index):
@@ -34,12 +34,14 @@ def test_graph_stats(index):
     assert not hasattr(s, "roots") and not hasattr(s, "leaves")  # sem hierarquia
 
 
-def test_graph_json_filters(index):
+def test_graph_filtrar(index):
     g = build_graph(index)
-    data = graph_json(g, tag="mat")
-    assert {n["title"] for n in data["nodes"]} == {"Matemática", "Cálculo", "Transformada de Fourier", "Álgebra Linear"}
-    no_orphans = graph_json(g, hide_orphans=True)
-    assert "Nota isolada" not in {n["title"] for n in no_orphans["nodes"]}
+    paths, edges = filtrar(g, tags=["mat"])
+    titulos = {g.nodes[p]["title"] for p in paths}
+    assert titulos == {"Matemática", "Cálculo", "Transformada de Fourier", "Álgebra Linear"}
+    assert all(a in paths and b in paths for a, b in edges)
+    sem_isoladas, _ = filtrar(g, isoladas=False)
+    assert "Nota isolada" not in {g.nodes[p]["title"] for p in sem_isoladas}
 
 
 def test_incremental_update_and_removal(index, vault):

@@ -2,8 +2,9 @@
 
 Cliente web (FastAPI com API JSON + React + TypeScript, ver `docs/arquitetura.md`) para aquisição e fixação de conhecimento sobre um
 vault de notas markdown: explorador, notas renderizadas, grafo de links,
-flashcards com FSRS. Interface e código em **português (pt-BR)**: nomes, comentários,
-mensagens e commits.
+flashcards com FSRS. **Tudo o que o usuário vê é em português (pt-BR)**: interface, mensagens e
+erros da API. Nomes e comentários no código podem ser em inglês ou português (não renomear só
+para traduzir). Commits em pt-BR.
 
 ## Decisões de escopo (não reabrir sem o usuário pedir)
 - **Sem Obsidian.** Nada no app depende dele (nem botões, nem links `obsidian://`, nem

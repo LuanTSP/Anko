@@ -1,8 +1,9 @@
 import json
 from datetime import UTC, datetime, timedelta
 
+from anko.cards.lista import due_label, forecast, list_cards
 from anko.cards.revisoes import ReviewStore, format_interval
-from anko.cards.servico import build_queue, due_label, forecast, list_cards
+from anko.cards.servico import build_queue
 from anko.core.parser import card_id
 
 T0 = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)

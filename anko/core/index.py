@@ -1,4 +1,7 @@
-"""Índice SQLite do vault. É só um cache: pode ser apagado e é recriado."""
+"""Índice SQLite do vault. É só um cache: pode ser apagado e é recriado.
+
+O esquema e ``NoteRow`` ficam em ``index_schema.py`` (``NoteRow`` continua importável daqui).
+"""
 
 from __future__ import annotations
 
@@ -6,64 +9,11 @@ import html
 import re
 import sqlite3
 import threading
-from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from .index_schema import SCHEMA, SCHEMA_VERSION, NoteRow
 from .parser import link_key, parse_note
 from .vault import Vault
-
-SCHEMA_VERSION = 2
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
-CREATE TABLE IF NOT EXISTS notes (
-    path TEXT PRIMARY KEY,
-    slug TEXT NOT NULL,
-    slug_lc TEXT NOT NULL,
-    title TEXT NOT NULL,
-    mtime REAL NOT NULL,
-    size INTEGER NOT NULL,
-    created TEXT,
-    updated TEXT,
-    error TEXT
-);
-CREATE INDEX IF NOT EXISTS notes_slug_lc ON notes(slug_lc);
-CREATE TABLE IF NOT EXISTS links (
-    src TEXT NOT NULL,
-    target TEXT NOT NULL,
-    target_lc TEXT NOT NULL,
-    embed INTEGER NOT NULL DEFAULT 0
-);
-CREATE INDEX IF NOT EXISTS links_src ON links(src);
-CREATE INDEX IF NOT EXISTS links_target ON links(target_lc);
-CREATE TABLE IF NOT EXISTS tags (path TEXT NOT NULL, tag TEXT NOT NULL);
-CREATE INDEX IF NOT EXISTS tags_tag ON tags(tag);
-CREATE INDEX IF NOT EXISTS tags_path ON tags(path);
-CREATE TABLE IF NOT EXISTS cards (
-    id TEXT NOT NULL,
-    path TEXT NOT NULL,
-    front TEXT NOT NULL,
-    back TEXT NOT NULL,
-    line INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS cards_path ON cards(path);
-CREATE INDEX IF NOT EXISTS cards_id ON cards(id);
-CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
-    path UNINDEXED, title, body, tokenize = 'unicode61 remove_diacritics 2'
-);
-"""
-
-
-@dataclass
-class NoteRow:
-    path: str
-    slug: str
-    title: str
-    mtime: float
-    created: str | None
-    updated: str | None
-    error: str | None
-    tags: list[str]
 
 
 def _s(value) -> str | None:
@@ -293,9 +243,6 @@ class Index:
             "SELECT c.id, c.path, c.front, c.back, c.line, n.title FROM cards c "
             "JOIN notes n ON n.path = c.path ORDER BY c.path, c.line"
         )
-
-    def cards_for(self, rel: str) -> list[sqlite3.Row]:
-        return self._rows("SELECT * FROM cards WHERE path = ? ORDER BY line", (rel,))
 
     def fts(self, query: str, limit: int = 50) -> list[tuple[str, str]]:
         """Busca de texto completo. Retorna (path, trecho_html)."""

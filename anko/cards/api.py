@@ -10,7 +10,9 @@ from ..categorias.servico import ler_consulta
 from ..esquemas import ERROS
 from ..estado import AppState, Estado
 from .esquemas import CardItem, Carta, DiaPrevisao, Fila, ListaCards, Resposta, ResumoFila
-from .servico import ESTADOS, build_queue, due_label, forecast, list_cards, resolver_filtros, somar_digitados
+from .filtros import resolver_filtros, somar_digitados
+from .lista import ESTADOS, due_label, forecast, list_cards
+from .servico import build_queue
 
 router = APIRouter(prefix="/api/cards", tags=["cards"])
 

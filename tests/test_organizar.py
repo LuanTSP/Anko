@@ -3,10 +3,10 @@
 import pytest
 
 from anko.busca.servico import search_notes
+from anko.cards.lista import list_cards
 from anko.cards.revisoes import ReviewStore
-from anko.cards.servico import list_cards
 from anko.categorias.servico import categoria_de, categorias_aprox, ler_consulta, na_categoria, tags_aprox, tem_tag
-from anko.grafo.servico import build_graph, graph_json
+from anko.grafo.servico import build_graph, filtrar
 from anko.organizar.servico import (
     OrgError,
     criar_categoria,
@@ -144,8 +144,8 @@ def test_busca_e_filtros_por_categoria(vault, index, tmp_path):
     assert slugs(search_notes(index, categorias=["matematica"])) == ["Cálculo", "Álgebra Linear"]
     assert slugs(search_notes(index, categorias=["calculo"])) == ["Cálculo"]
     assert slugs(search_notes(index, tags=["mat"], categorias=["matematica"])) == ["Cálculo", "Álgebra Linear"]
-    g = graph_json(build_graph(index), categorias=["calculo"])
-    assert [n["title"] for n in g["nodes"]] == ["Cálculo"] and g["nodes"][0]["categoria"] == "Matemática/Cálculo"
+    paths, _ = filtrar(build_graph(index), categorias=["calculo"])
+    assert paths == ["notas/Matemática/Cálculo/Cálculo.md"]  # categoria Matemática/Cálculo
     store = ReviewStore(vault, "teste")
     cards, _ = list_cards(index, store, categorias=["matematica"])
     assert {c.title for c in cards} == {"Cálculo"}

@@ -54,7 +54,7 @@ export function chave(url: string): string {
   return u.pathname + u.search;
 }
 
-export function urlValida(url: unknown): url is string {
+function urlValida(url: unknown): url is string {
   return typeof url === "string" && url.charAt(0) === "/" && url.charAt(1) !== "/";
 }
 
@@ -70,7 +70,7 @@ export function abaDaAtividade(s: EstadoAbas, atv: Atividade): Aba | null {
 }
 
 let seq = 0;
-export function novoId(): string {
+function novoId(): string {
   return Date.now().toString(36) + (seq++).toString(36);
 }
 

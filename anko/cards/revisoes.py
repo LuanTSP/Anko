@@ -21,7 +21,6 @@ from fsrs import Rating, Scheduler, State
 from ..core.vault import Vault
 
 RATINGS = {1: Rating.Again, 2: Rating.Hard, 3: Rating.Good, 4: Rating.Easy}
-RATING_LABELS = {1: "De novo", 2: "Difícil", 3: "Bom", 4: "Fácil"}
 
 
 @dataclass
@@ -39,7 +38,6 @@ class CardState:
     reps: int = 0
     lapses: int = 0
     first_review: datetime | None = None
-    last_review: datetime | None = None
 
 
 def _parse_ts(value: str) -> datetime:
@@ -124,7 +122,6 @@ class ReviewStore:
             st.reps += 1
             if ev.rating == 1 and prev_state == State.Review:
                 st.lapses += 1
-            st.last_review = ev.ts
         self._events, self._states, self._key = events, states, key
 
     def states(self) -> dict[str, CardState]:

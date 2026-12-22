@@ -17,6 +17,7 @@ autorização do usuário.
 | 2 | API JSON (`/api/*`, Pydantic), SSE `/api/eventos`, contrato `web/openapi.json` | feita |
 | 3 | cliente React + TypeScript + Vite com **paridade** total, em `/` (antigo em `/legado`) | feita |
 | 4 | remover Jinja, htmx, `static/js` e `vendor/` antigos | feita |
+| 4b | limpeza: formatos do cliente antigo fora, código morto, arquivos grandes divididos | feita |
 | 5 | rodapé Links / Backlinks; grafo por categorias | a fazer |
 | 6 | editor (só quando o usuário pedir) | a fazer |
 

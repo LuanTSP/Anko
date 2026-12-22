@@ -1,5 +1,4 @@
 // Layout: larguras e painéis recolhidos (localStorage, para sempre) e gavetas no celular.
-import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 
 export type Lado = "esq" | "dir";
@@ -64,15 +63,7 @@ export const usePaineis = create<StorePaineis>((set, get) => ({
 }));
 
 const CELULAR = "(max-width: 899px)";
-function assinar(cb: () => void) {
-  const m = window.matchMedia(CELULAR);
-  m.addEventListener("change", cb);
-  return () => m.removeEventListener("change", cb);
-}
 export const ehCelular = () => window.matchMedia(CELULAR).matches;
-export function useCelular(): boolean {
-  return useSyncExternalStore(assinar, ehCelular);
-}
 
 /** Mostrar/ocultar um painel: no celular abre a gaveta; no desktop recolhe. */
 export function alternarPainel(lado: Lado): void {
