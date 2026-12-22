@@ -3,8 +3,8 @@
 import pytest
 
 from anko.busca.servico import search_notes
+from anko.cards.lista import list_cards
 from anko.cards.revisoes import ReviewStore
-from anko.cards.servico import list_cards
 from anko.categorias.servico import categoria_de, categorias_aprox, ler_consulta, na_categoria, tags_aprox, tem_tag
 from anko.grafo.servico import build_graph, filtrar
 from anko.organizar.servico import (
