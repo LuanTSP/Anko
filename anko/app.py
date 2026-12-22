@@ -6,12 +6,11 @@ import logging
 import mimetypes
 import time
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import FastAPI, Request
-from fastapi.responses import PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .auth.servico import COOKIE, Auth
@@ -21,7 +20,7 @@ from .core.index import Index
 from .core.render import Renderer
 from .core.vault import Vault
 from .core.watcher import VaultWatcher
-from .grafo.servico import Graph, build_graph
+from .estado import AppState
 
 # a imagem slim não tem /etc/mime.types: sem isto a fonte sai como octet-stream
 mimetypes.add_type("font/woff2", ".woff2")
@@ -36,32 +35,6 @@ CSP = (
     "script-src 'self'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
     "base-uri 'self'; form-action 'self'"
 )
-
-
-@dataclass
-class AppState:
-    settings: Settings
-    vault: Vault
-    index: Index
-    store: ReviewStore
-    renderer: Renderer
-    auth: Auth
-    watcher: VaultWatcher | None = None
-    _graph: tuple[int, Graph] | None = field(default=None, repr=False)
-
-    def graph(self) -> Graph:
-        if self._graph is None or self._graph[0] != self.index.version:
-            self._graph = (self.index.version, build_graph(self.index))
-        return self._graph[1]
-
-    def resolver(self):
-        smap = self.index.slug_map()
-
-        def resolve(name: str) -> str | None:
-            path = smap.get(name.rsplit("/", 1)[-1].lower())
-            return path.rsplit("/", 1)[-1][:-3] if path else None
-
-        return resolve
 
 
 def _check_writable(path: Path) -> None:
@@ -111,7 +84,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 state.watcher.stop()
             index.close()
 
-    app = FastAPI(title="Anko", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Anko", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url="/api/openapi.json")
     app.state.anko = state
 
     @app.middleware("http")
@@ -122,6 +95,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if client not in LOCAL_CLIENTS:
                 return PlainTextResponse("Instância local: acesso permitido só a partir desta máquina.", 403)
         elif not (state.auth.is_public(path) or state.auth.valid_token(request.cookies.get(COOKIE))):
+            if path.startswith("/api/"):
+                return JSONResponse({"detail": "Não autenticado."}, 401)
             if request.headers.get("HX-Request"):
                 return Response(status_code=401, headers={"HX-Redirect": "/login"})
             if request.method != "GET":
@@ -149,7 +124,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             mtimes = [p.stat().st_mtime_ns for p in WEB_DIR.rglob("*") if p.is_file()]
             return PlainTextResponse(f"{boot}-{max(mtimes, default=0):x}", headers={"Cache-Control": "no-store"})
 
-    from .web.rotas import router
+    for r in api_routers():
+        app.include_router(r)
+    from .web.rotas import router as legado  # cliente antigo (htmx), fora do OpenAPI; sai na fase 4
 
-    app.include_router(router)
+    app.include_router(legado, include_in_schema=False)
     return app
+
+
+def api_routers():
+    """Routers da API JSON (``/api/*``), um por fatia."""
+    from . import eventos
+    from .auth import api as auth
+    from .busca import api as busca
+    from .cards import api as cards
+    from .categorias import api as categorias
+    from .explorador import api as explorador
+    from .grafo import api as grafo
+    from .inicio import api as inicio
+    from .notas import api as notas
+    from .organizar import api as organizar
+    from .tags import api as tags
+
+    mods = (auth, inicio, notas, explorador, busca, categorias, organizar, tags, grafo, cards, eventos)
+    return [m.router for m in mods]

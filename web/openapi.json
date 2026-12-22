@@ -1,0 +1,2606 @@
+{
+  "components": {
+    "schemas": {
+      "Alteradas": {
+        "properties": {
+          "alteradas": {
+            "title": "Alteradas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alteradas"
+        ],
+        "title": "Alteradas",
+        "type": "object"
+      },
+      "Apagado": {
+        "properties": {
+          "slugs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Slugs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slugs"
+        ],
+        "title": "Apagado",
+        "type": "object"
+      },
+      "Apagar": {
+        "properties": {
+          "origem": {
+            "title": "Origem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origem"
+        ],
+        "title": "Apagar",
+        "type": "object"
+      },
+      "ApagarTag": {
+        "properties": {
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag"
+        ],
+        "title": "ApagarTag",
+        "type": "object"
+      },
+      "Aresta": {
+        "properties": {
+          "destino": {
+            "title": "Destino",
+            "type": "string"
+          },
+          "origem": {
+            "title": "Origem",
+            "type": "string"
+          },
+          "tipo": {
+            "default": "link",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origem",
+          "destino"
+        ],
+        "title": "Aresta",
+        "type": "object"
+      },
+      "Arvore": {
+        "properties": {
+          "itens": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "nota": "#/components/schemas/ItemNota",
+                  "pasta": "#/components/schemas/ItemPasta"
+                },
+                "propertyName": "tipo"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ItemPasta"
+                },
+                {
+                  "$ref": "#/components/schemas/ItemNota"
+                }
+              ]
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versao",
+          "itens"
+        ],
+        "title": "Arvore",
+        "type": "object"
+      },
+      "CardItem": {
+        "properties": {
+          "estado": {
+            "title": "Estado",
+            "type": "string"
+          },
+          "frente_html": {
+            "title": "Frente Html",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lapsos": {
+            "title": "Lapsos",
+            "type": "integer"
+          },
+          "linha": {
+            "title": "Linha",
+            "type": "integer"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "pendente": {
+            "title": "Pendente",
+            "type": "boolean"
+          },
+          "quando": {
+            "title": "Quando",
+            "type": "string"
+          },
+          "repeticoes": {
+            "title": "Repeticoes",
+            "type": "integer"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "vence": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vence"
+          },
+          "verso_html": {
+            "title": "Verso Html",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "titulo",
+          "frente_html",
+          "verso_html",
+          "linha",
+          "estado",
+          "pendente",
+          "vence",
+          "quando",
+          "repeticoes",
+          "lapsos"
+        ],
+        "title": "CardItem",
+        "type": "object"
+      },
+      "Carta": {
+        "properties": {
+          "frente_html": {
+            "title": "Frente Html",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "intervalos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Intervalos",
+            "type": "object"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "verso_html": {
+            "title": "Verso Html",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "titulo",
+          "tipo",
+          "frente_html",
+          "verso_html",
+          "intervalos"
+        ],
+        "title": "Carta",
+        "type": "object"
+      },
+      "Consulta": {
+        "properties": {
+          "categorias": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categorias",
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "tags",
+          "categorias"
+        ],
+        "title": "Consulta",
+        "type": "object"
+      },
+      "DiaPrevisao": {
+        "properties": {
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rotulo",
+          "n"
+        ],
+        "title": "DiaPrevisao",
+        "type": "object"
+      },
+      "Entrar": {
+        "properties": {
+          "senha": {
+            "title": "Senha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "senha"
+        ],
+        "title": "Entrar",
+        "type": "object"
+      },
+      "Erro": {
+        "description": "Corpo de toda resposta de erro (400, 401, 404, 409, 429).",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "Erro",
+        "type": "object"
+      },
+      "Estatisticas": {
+        "properties": {
+          "ilhas": {
+            "title": "Ilhas",
+            "type": "integer"
+          },
+          "isoladas": {
+            "items": {
+              "$ref": "#/components/schemas/NotaRef"
+            },
+            "title": "Isoladas",
+            "type": "array"
+          },
+          "links": {
+            "title": "Links",
+            "type": "integer"
+          },
+          "maior_ilha": {
+            "title": "Maior Ilha",
+            "type": "integer"
+          },
+          "notas": {
+            "title": "Notas",
+            "type": "integer"
+          },
+          "quebrados": {
+            "items": {
+              "$ref": "#/components/schemas/LinkQuebrado"
+            },
+            "title": "Quebrados",
+            "type": "array"
+          }
+        },
+        "required": [
+          "notas",
+          "links",
+          "ilhas",
+          "maior_ilha",
+          "isoladas",
+          "quebrados"
+        ],
+        "title": "Estatisticas",
+        "type": "object"
+      },
+      "Fila": {
+        "properties": {
+          "carta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Carta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoFila"
+          }
+        },
+        "required": [
+          "resumo",
+          "carta"
+        ],
+        "title": "Fila",
+        "type": "object"
+      },
+      "Grafo": {
+        "properties": {
+          "arestas": {
+            "items": {
+              "$ref": "#/components/schemas/Aresta"
+            },
+            "title": "Arestas",
+            "type": "array"
+          },
+          "nos": {
+            "items": {
+              "$ref": "#/components/schemas/No"
+            },
+            "title": "Nos",
+            "type": "array"
+          },
+          "visao": {
+            "title": "Visao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "visao",
+          "nos",
+          "arestas"
+        ],
+        "title": "Grafo",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Inicio": {
+        "properties": {
+          "com_erro": {
+            "items": {
+              "$ref": "#/components/schemas/NotaRef"
+            },
+            "title": "Com Erro",
+            "type": "array"
+          },
+          "conflitos": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conflitos",
+            "type": "array"
+          },
+          "estatisticas": {
+            "$ref": "#/components/schemas/Estatisticas"
+          },
+          "fila": {
+            "$ref": "#/components/schemas/ResumoFila"
+          },
+          "recentes": {
+            "items": {
+              "$ref": "#/components/schemas/NotaResumo"
+            },
+            "title": "Recentes",
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/TagContagem"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "estatisticas",
+          "fila",
+          "recentes",
+          "com_erro",
+          "conflitos",
+          "tags"
+        ],
+        "title": "Inicio",
+        "type": "object"
+      },
+      "ItemNota": {
+        "properties": {
+          "nota": {
+            "$ref": "#/components/schemas/NotaRef"
+          },
+          "tipo": {
+            "const": "nota",
+            "default": "nota",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nota"
+        ],
+        "title": "ItemNota",
+        "type": "object"
+      },
+      "ItemPasta": {
+        "properties": {
+          "filhos": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "nota": "#/components/schemas/ItemNota",
+                  "pasta": "#/components/schemas/ItemPasta"
+                },
+                "propertyName": "tipo"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ItemPasta"
+                },
+                {
+                  "$ref": "#/components/schemas/ItemNota"
+                }
+              ]
+            },
+            "title": "Filhos",
+            "type": "array"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "tipo": {
+            "const": "pasta",
+            "default": "pasta",
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "path",
+          "filhos"
+        ],
+        "title": "ItemPasta",
+        "type": "object"
+      },
+      "LinkQuebrado": {
+        "properties": {
+          "alvo": {
+            "title": "Alvo",
+            "type": "string"
+          },
+          "origem": {
+            "$ref": "#/components/schemas/NotaRef"
+          }
+        },
+        "required": [
+          "origem",
+          "alvo"
+        ],
+        "title": "LinkQuebrado",
+        "type": "object"
+      },
+      "LinkSaida": {
+        "properties": {
+          "alvo": {
+            "title": "Alvo",
+            "type": "string"
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "alvo",
+          "nota"
+        ],
+        "title": "LinkSaida",
+        "type": "object"
+      },
+      "ListaCards": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/CardItem"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "contagem": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Contagem",
+            "type": "object"
+          }
+        },
+        "required": [
+          "cards",
+          "contagem"
+        ],
+        "title": "ListaCards",
+        "type": "object"
+      },
+      "Mover": {
+        "properties": {
+          "destino": {
+            "default": "",
+            "title": "Destino",
+            "type": "string"
+          },
+          "origem": {
+            "title": "Origem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origem"
+        ],
+        "title": "Mover",
+        "type": "object"
+      },
+      "Movido": {
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "Movido",
+        "type": "object"
+      },
+      "No": {
+        "properties": {
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria"
+          },
+          "grupo": {
+            "title": "Grupo",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "rotulo": {
+            "title": "Rotulo",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "tags": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "rotulo",
+          "grupo"
+        ],
+        "title": "No",
+        "type": "object"
+      },
+      "NotaCriada": {
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "path"
+        ],
+        "title": "NotaCriada",
+        "type": "object"
+      },
+      "NotaDetalhe": {
+        "properties": {
+          "backlinks": {
+            "items": {
+              "$ref": "#/components/schemas/NotaRef"
+            },
+            "title": "Backlinks",
+            "type": "array"
+          },
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria"
+          },
+          "criada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criada"
+          },
+          "erro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erro"
+          },
+          "html": {
+            "title": "Html",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LinkSaida"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "modificada": {
+            "title": "Modificada",
+            "type": "number"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "tem_titulo": {
+            "title": "Tem Titulo",
+            "type": "boolean"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "topicos": {
+            "items": {
+              "$ref": "#/components/schemas/Topico"
+            },
+            "title": "Topicos",
+            "type": "array"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "titulo",
+          "path",
+          "categoria",
+          "tags",
+          "modificada",
+          "criada",
+          "html",
+          "tem_titulo",
+          "topicos",
+          "links",
+          "backlinks",
+          "versao"
+        ],
+        "title": "NotaDetalhe",
+        "type": "object"
+      },
+      "NotaRef": {
+        "description": "Referência a uma nota: o suficiente para listar e abrir.",
+        "properties": {
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "titulo",
+          "path",
+          "categoria"
+        ],
+        "title": "NotaRef",
+        "type": "object"
+      },
+      "NotaRenomeada": {
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "reescritas": {
+            "title": "Reescritas",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "slug_antigo": {
+            "title": "Slug Antigo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug_antigo",
+          "slug",
+          "path",
+          "reescritas"
+        ],
+        "title": "NotaRenomeada",
+        "type": "object"
+      },
+      "NotaResumo": {
+        "properties": {
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria"
+          },
+          "erro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erro"
+          },
+          "modificada": {
+            "title": "Modificada",
+            "type": "number"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "titulo",
+          "path",
+          "categoria",
+          "tags",
+          "modificada"
+        ],
+        "title": "NotaResumo",
+        "type": "object"
+      },
+      "NovaNota": {
+        "properties": {
+          "categoria": {
+            "default": "",
+            "title": "Categoria",
+            "type": "string"
+          },
+          "tags": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "titulo": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "titulo"
+        ],
+        "title": "NovaNota",
+        "type": "object"
+      },
+      "NovaPasta": {
+        "properties": {
+          "nome": {
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          },
+          "pai": {
+            "default": "",
+            "title": "Pai",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome"
+        ],
+        "title": "NovaPasta",
+        "type": "object"
+      },
+      "PastaResultado": {
+        "properties": {
+          "categoria": {
+            "title": "Categoria",
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoria"
+        ],
+        "title": "PastaResultado",
+        "type": "object"
+      },
+      "Reindexado": {
+        "properties": {
+          "alteracoes": {
+            "title": "Alteracoes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alteracoes"
+        ],
+        "title": "Reindexado",
+        "type": "object"
+      },
+      "RenomearNota": {
+        "properties": {
+          "nome": {
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "nome"
+        ],
+        "title": "RenomearNota",
+        "type": "object"
+      },
+      "RenomearPasta": {
+        "properties": {
+          "categoria": {
+            "title": "Categoria",
+            "type": "string"
+          },
+          "nome": {
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoria",
+          "nome"
+        ],
+        "title": "RenomearPasta",
+        "type": "object"
+      },
+      "RenomearTag": {
+        "properties": {
+          "novo": {
+            "minLength": 1,
+            "title": "Novo",
+            "type": "string"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "novo"
+        ],
+        "title": "RenomearTag",
+        "type": "object"
+      },
+      "Resposta": {
+        "properties": {
+          "card_id": {
+            "title": "Card Id",
+            "type": "string"
+          },
+          "ms": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ms"
+          },
+          "nota": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Nota",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "card_id",
+          "nota"
+        ],
+        "title": "Resposta",
+        "type": "object"
+      },
+      "Resultado": {
+        "properties": {
+          "nota": {
+            "$ref": "#/components/schemas/NotaRef"
+          },
+          "por_titulo": {
+            "title": "Por Titulo",
+            "type": "boolean"
+          },
+          "trecho": {
+            "title": "Trecho",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nota",
+          "trecho",
+          "por_titulo"
+        ],
+        "title": "Resultado",
+        "type": "object"
+      },
+      "ResultadoBusca": {
+        "properties": {
+          "consulta": {
+            "$ref": "#/components/schemas/Consulta"
+          },
+          "resultados": {
+            "items": {
+              "$ref": "#/components/schemas/Resultado"
+            },
+            "title": "Resultados",
+            "type": "array"
+          }
+        },
+        "required": [
+          "consulta",
+          "resultados"
+        ],
+        "title": "ResultadoBusca",
+        "type": "object"
+      },
+      "ResumoFila": {
+        "properties": {
+          "aprendendo_em_breve": {
+            "title": "Aprendendo Em Breve",
+            "type": "integer"
+          },
+          "novos": {
+            "title": "Novos",
+            "type": "integer"
+          },
+          "novos_hoje": {
+            "title": "Novos Hoje",
+            "type": "integer"
+          },
+          "novos_restantes": {
+            "title": "Novos Restantes",
+            "type": "integer"
+          },
+          "pendentes": {
+            "title": "Pendentes",
+            "type": "integer"
+          },
+          "revisados_hoje": {
+            "title": "Revisados Hoje",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pendentes",
+          "novos",
+          "aprendendo_em_breve",
+          "revisados_hoje",
+          "novos_hoje",
+          "total",
+          "novos_restantes"
+        ],
+        "title": "ResumoFila",
+        "type": "object"
+      },
+      "Sessao": {
+        "properties": {
+          "dev": {
+            "title": "Dev",
+            "type": "boolean"
+          },
+          "dispositivo": {
+            "title": "Dispositivo",
+            "type": "string"
+          },
+          "login": {
+            "title": "Login",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "login",
+          "dispositivo",
+          "dev"
+        ],
+        "title": "Sessao",
+        "type": "object"
+      },
+      "TagContagem": {
+        "properties": {
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "n"
+        ],
+        "title": "TagContagem",
+        "type": "object"
+      },
+      "Topico": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nivel": {
+            "title": "Nivel",
+            "type": "integer"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nivel",
+          "texto",
+          "id"
+        ],
+        "title": "Topico",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Anko",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/auth/entrar": {
+      "post": {
+        "operationId": "entrar_api_auth_entrar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entrar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Entrar",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/sair": {
+      "post": {
+        "operationId": "sair_api_auth_sair_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sair",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/busca": {
+      "get": {
+        "operationId": "buscar_api_busca_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoBusca"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Buscar",
+        "tags": [
+          "busca"
+        ]
+      }
+    },
+    "/api/cards": {
+      "get": {
+        "description": "``q`` aceita ``#tag`` e ``@categoria`` (somam-se aos filtros) e texto; ``estado``: pendentes, novos,\naprendendo, revisao.",
+        "operationId": "listar_api_cards_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Tag",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cat",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Cat",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nota",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Nota",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "estado",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Estado",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaCards"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listar",
+        "tags": [
+          "cards"
+        ]
+      }
+    },
+    "/api/cards/fila": {
+      "get": {
+        "operationId": "fila_api_cards_fila_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Tag",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cat",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Cat",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nota",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Nota",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fila"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Fila",
+        "tags": [
+          "cards"
+        ]
+      }
+    },
+    "/api/cards/previsao": {
+      "get": {
+        "operationId": "previsao_api_cards_previsao_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Tag",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cat",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Cat",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nota",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Nota",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DiaPrevisao"
+                  },
+                  "title": "Response Previsao Api Cards Previsao Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Previsao",
+        "tags": [
+          "cards"
+        ]
+      }
+    },
+    "/api/cards/responder": {
+      "post": {
+        "operationId": "responder_api_cards_responder_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Resposta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Responder",
+        "tags": [
+          "cards"
+        ]
+      }
+    },
+    "/api/categorias": {
+      "get": {
+        "description": "Todas as categorias, inclusive vazias, em ordem (\"A\", \"A/B\", ...).",
+        "operationId": "listar_api_categorias_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response Listar Api Categorias Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listar",
+        "tags": [
+          "categorias"
+        ]
+      }
+    },
+    "/api/eventos": {
+      "get": {
+        "operationId": "eventos_api_eventos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Eventos",
+        "tags": [
+          "eventos"
+        ]
+      }
+    },
+    "/api/explorador": {
+      "get": {
+        "operationId": "ler_arvore_api_explorador_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Arvore"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ler Arvore",
+        "tags": [
+          "explorador"
+        ]
+      }
+    },
+    "/api/grafo": {
+      "get": {
+        "description": "``visao``: uma das chaves de ``grafo.visoes.VISOES``. ``isoladas=false`` esconde notas sem links.",
+        "operationId": "grafo_api_grafo_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "visao",
+            "required": false,
+            "schema": {
+              "default": "notas",
+              "title": "Visao",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "isoladas",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Isoladas",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Grafo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Grafo",
+        "tags": [
+          "grafo"
+        ]
+      }
+    },
+    "/api/inicio": {
+      "get": {
+        "operationId": "inicio_api_inicio_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inicio"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Inicio",
+        "tags": [
+          "inicio"
+        ]
+      }
+    },
+    "/api/notas": {
+      "get": {
+        "description": "Todas as notas (para autocompletar e listas). ``ordem``: ``title`` ou ``recent``.",
+        "operationId": "listar_api_notas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ordem",
+            "required": false,
+            "schema": {
+              "default": "title",
+              "title": "Ordem",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NotaResumo"
+                  },
+                  "title": "Response Listar Api Notas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listar",
+        "tags": [
+          "notas"
+        ]
+      },
+      "post": {
+        "operationId": "criar_api_notas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaNota"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaCriada"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Criar",
+        "tags": [
+          "notas"
+        ]
+      }
+    },
+    "/api/notas/{slug}": {
+      "get": {
+        "operationId": "abrir_api_notas__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaDetalhe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Abrir",
+        "tags": [
+          "notas"
+        ]
+      }
+    },
+    "/api/organizar/apagar": {
+      "post": {
+        "operationId": "apagar_api_organizar_apagar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Apagar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Apagado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apagar",
+        "tags": [
+          "organizar"
+        ]
+      }
+    },
+    "/api/organizar/mover": {
+      "post": {
+        "operationId": "mover_item_api_organizar_mover_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mover"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Movido"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mover Item",
+        "tags": [
+          "organizar"
+        ]
+      }
+    },
+    "/api/organizar/pasta": {
+      "post": {
+        "operationId": "nova_pasta_api_organizar_pasta_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaPasta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PastaResultado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Nova Pasta",
+        "tags": [
+          "organizar"
+        ]
+      }
+    },
+    "/api/organizar/renomear-nota": {
+      "post": {
+        "operationId": "renomear_api_organizar_renomear_nota_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenomearNota"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaRenomeada"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Renomear",
+        "tags": [
+          "organizar"
+        ]
+      }
+    },
+    "/api/organizar/renomear-pasta": {
+      "post": {
+        "operationId": "renomear_pasta_api_organizar_renomear_pasta_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenomearPasta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PastaResultado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Renomear Pasta",
+        "tags": [
+          "organizar"
+        ]
+      }
+    },
+    "/api/reindexar": {
+      "post": {
+        "operationId": "reindexar_api_reindexar_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reindexado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reindexar",
+        "tags": [
+          "inicio"
+        ]
+      }
+    },
+    "/api/sessao": {
+      "get": {
+        "operationId": "sessao_api_sessao_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sessao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sessao",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/tags": {
+      "get": {
+        "operationId": "listar_api_tags_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TagContagem"
+                  },
+                  "title": "Response Listar Api Tags Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listar",
+        "tags": [
+          "tags"
+        ]
+      }
+    },
+    "/api/tags/afetadas": {
+      "get": {
+        "description": "Notas que a ação mudaria (renomear inclui as subtags; apagar só a tag exata).",
+        "operationId": "afetadas_api_tags_afetadas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tag",
+            "required": true,
+            "schema": {
+              "title": "Tag",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "acao",
+            "required": false,
+            "schema": {
+              "default": "renomear",
+              "enum": [
+                "renomear",
+                "apagar"
+              ],
+              "title": "Acao",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NotaRef"
+                  },
+                  "title": "Response Afetadas Api Tags Afetadas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Afetadas",
+        "tags": [
+          "tags"
+        ]
+      }
+    },
+    "/api/tags/apagar": {
+      "post": {
+        "operationId": "apagar_api_tags_apagar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApagarTag"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alteradas"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apagar",
+        "tags": [
+          "tags"
+        ]
+      }
+    },
+    "/api/tags/renomear": {
+      "post": {
+        "operationId": "renomear_api_tags_renomear_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenomearTag"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alteradas"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Renomear",
+        "tags": [
+          "tags"
+        ]
+      }
+    }
+  }
+}

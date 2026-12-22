@@ -20,7 +20,7 @@ def graph_page(request: Request, tag: str = "", q: str = ""):
     return shell(request, "_centro_grafo.html", "_direita_grafo.html", "grafo", "Grafo", q=q)
 
 
-@router.get("/api/grafo")
+@router.get("/p/grafo-dados")
 def graph_api(request: Request, tag: str = "", orfas: int = 1, q: str = ""):
     """``q`` usa a sintaxe da busca: ``#tag`` e ``@categoria`` filtram (o texto só destaca, no JS)."""
     c = ler_consulta(q)
