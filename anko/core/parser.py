@@ -70,14 +70,12 @@ class Link:
 class ParsedNote:
     meta: dict
     body: str
-    body_line_offset: int  # nº de linhas do arquivo antes do corpo
     title: str
     tags: list[str]
     links: list[Link]
     attachments: list[str]
     cards: list[Card]
     error: str | None = None
-    frontmatter_text: str | None = None
 
 
 # --------------------------------------------------------------------------- #
@@ -279,12 +277,10 @@ def parse_note(text: str, stem: str) -> ParsedNote:
     return ParsedNote(
         meta=meta,
         body=body,
-        body_line_offset=offset,
         title=title,
         tags=tags,
         links=links,
         attachments=attachments,
         cards=extract_cards(masked, body, offset),
         error=error,
-        frontmatter_text=fm_text,
     )

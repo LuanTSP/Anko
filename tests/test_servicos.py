@@ -50,5 +50,7 @@ def test_arvore_e_versao(index, vault):
 
 def test_resumo_inicio(index, vault):
     r = resumo(index, vault, ReviewStore(vault, "teste"), build_graph(index), 20)
-    assert r["stats"].notes == 7 and r["queue"].total_cards == 3 and len(r["recentes"]) == 7
-    assert r["conflitos"] == [] and r["com_erro"] == []
+    assert r.estatisticas.notas == 7 and r.fila.total == 3 and len(r.recentes) == 7
+    assert r.conflitos == [] and r.com_erro == []
+    assert [q.alvo for q in r.estatisticas.quebrados] == ["Limites"]
+    assert [n.slug for n in r.estatisticas.isoladas] == ["Isolada"]

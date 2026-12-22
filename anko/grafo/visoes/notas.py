@@ -4,29 +4,30 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ...categorias.servico import Consulta
+from ...categorias.servico import Consulta, categoria_de
 from ..esquemas import Aresta, Grafo, No
-from ..servico import graph_json
+from ..servico import filtrar
 
 if TYPE_CHECKING:
     from ...estado import AppState
 
 
 def visao_notas(st: AppState, consulta: Consulta, isoladas: bool = True) -> Grafo:
-    d = graph_json(st.graph(), hide_orphans=not isoladas, tags=consulta.tags, categorias=consulta.categorias)
+    g = st.graph()
+    paths, edges = filtrar(g, tags=consulta.tags, categorias=consulta.categorias, isoladas=isoladas)
     return Grafo(
         visao="notas",
         nos=[
             No(
-                id=n["id"],
+                id=p,
                 tipo="nota",
-                rotulo=n["title"],
-                grupo=n["group"],
-                slug=n["slug"],
-                categoria=n["categoria"],
-                tags=n["tags"],
+                rotulo=g.nodes[p]["title"],
+                grupo=g.component.get(p, 0),
+                slug=p.rsplit("/", 1)[-1][:-3],
+                categoria=categoria_de(p) or "",
+                tags=g.nodes[p]["tags"],
             )
-            for n in d["nodes"]
+            for p in paths
         ],
-        arestas=[Aresta(origem=e["source"], destino=e["target"]) for e in d["links"]],
+        arestas=[Aresta(origem=a, destino=b) for a, b in edges],
     )

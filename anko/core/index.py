@@ -294,9 +294,6 @@ class Index:
             "JOIN notes n ON n.path = c.path ORDER BY c.path, c.line"
         )
 
-    def cards_for(self, rel: str) -> list[sqlite3.Row]:
-        return self._rows("SELECT * FROM cards WHERE path = ? ORDER BY line", (rel,))
-
     def fts(self, query: str, limit: int = 50) -> list[tuple[str, str]]:
         """Busca de texto completo. Retorna (path, trecho_html)."""
         tokens = re.findall(r"[\w\-]+", query, re.UNICODE)
