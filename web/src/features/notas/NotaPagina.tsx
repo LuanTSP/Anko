@@ -7,9 +7,8 @@ import { CentroTopo, Trilha, useTitulo } from "../../app/layout/partes";
 import { navegar } from "../../app/navegacao";
 import { Icone } from "../../ui/Icone";
 import { Markdown } from "../../ui/Markdown";
-import { dataHora } from "../../ui/formatos";
-import { EtiquetasTags } from "../editor/EtiquetasTags";
 import { useEdicao, type Status } from "../editor/sessao";
+import { CabecalhoNota } from "./CabecalhoNota";
 import { useNota } from "./consultas";
 
 function NaoEncontrada({ slug }: { slug: string }) {
@@ -121,12 +120,16 @@ function Nota({ slug }: { slug: string }) {
           </p>
         )}
         {nota.erro && <p className="aviso erro">{nota.erro}</p>}
-        <div className="nota-meta">
-          <EtiquetasTags yaml={edicao.tags} doTexto={nota.tags} aoMudar={edicao.definirTags} />
-          <span className="sutil">
-            {nota.criada ? `criada ${nota.criada} · ` : ""}modificada {dataHora(nota.modificada)}
-          </span>
-        </div>
+        <CabecalhoNota
+          titulo={nota.titulo}
+          criada={nota.criada}
+          modificada={nota.modificada}
+          links={nota.links.length}
+          backlinks={nota.backlinks.length}
+          tagsYaml={edicao.tags}
+          tagsTexto={nota.tags}
+          aoMudarTags={edicao.definirTags}
+        />
         {editando ? (
           edicao.externo.n > 0 && (
             <Suspense fallback={<p className="sutil">Abrindo o editor…</p>}>
@@ -134,10 +137,10 @@ function Nota({ slug }: { slug: string }) {
             </Suspense>
           )
         ) : (
-          <>
-            {!nota.tem_titulo && <h1>{nota.titulo}</h1>}
+          // o título já está no cabeçalho: o "# título" do começo do texto fica escondido (continua na Navegação)
+          <div className={"nota-corpo" + (nota.tem_titulo ? " com-titulo" : "")}>
             <Markdown html={nota.html} dobras={nota.slug} />
-          </>
+          </div>
         )}
       </article>
     </div>

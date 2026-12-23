@@ -77,4 +77,3 @@
 @media (hover: none) { .dobra { opacity: 0.4; } }
 @media (max-width: 899px) { .dobra { left: -15px; width: 14px; } } /* margem da nota menor no celular */
 
-.nota-meta { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; margin-bottom: var(--s2); }

@@ -1,27 +1,47 @@
-// Tags da nota como etiquetas, nos dois modos: as do cabeçalho (YAML) têm × e o + acrescenta
-// (sugerindo as tags que já existem); as #tags escritas no texto aparecem apagadas, só para ver.
-import { useId, useState } from "react";
+// Campo de tags da nota (nos dois modos): as do cabeçalho (YAML) são etiquetas removíveis (× ao passar
+// o mouse, Backspace no campo vazio tira a última); para acrescentar, é só digitar no campo ao lado:
+// Enter, Tab, vírgula ou espaço confirmam (sair do campo não), com sugestões das tags existentes (aproximadas, ↑↓).
+// As #tags escritas no texto aparecem tracejadas, só para ver.
+import { useMemo, useRef, useState } from "react";
 import { Icone } from "../../ui/Icone";
+import { casaSequencia, normalizar } from "../../ui/fuzzy";
 import { useTags } from "../tags/consultas";
 
 export function normalizarTag(t: string): string {
   return t.trim().replace(/^#+/, "").trim().toLowerCase().replace(/\s+/g, "-");
 }
 
+const MAX_SUGESTOES = 6;
+
+/** Tags existentes que casam com o digitado: as que começam com ele primeiro, depois as aproximadas. */
+export function sugestoes(digitado: string, existentes: string[], ja: string[]): string[] {
+  const d = normalizarTag(digitado);
+  if (!d) return [];
+  const livres = existentes.filter((t) => !ja.includes(t));
+  const comeco = livres.filter((t) => normalizar(t).startsWith(normalizar(d)));
+  const parecidas = livres.filter((t) => !comeco.includes(t) && casaSequencia(t, d));
+  return [...comeco, ...parecidas].slice(0, MAX_SUGESTOES);
+}
+
 export function EtiquetasTags({ yaml, doTexto, aoMudar }: { yaml: string[]; doTexto: string[]; aoMudar: (tags: string[]) => void }) {
-  const [abrindo, setAbrindo] = useState(false);
-  const lista = useId();
   const { data: todas } = useTags();
+  const [texto, setTexto] = useState("");
+  const [sel, setSel] = useState(0);
+  const [foco, setFoco] = useState(false);
+  const campo = useRef<HTMLInputElement>(null);
   const so = doTexto.filter((t) => !yaml.includes(t));
+  const lista = useMemo(() => sugestoes(texto, (todas ?? []).map((t) => t.tag), yaml), [texto, todas, yaml]);
 
   const adicionar = (bruto: string) => {
-    const novas = bruto.split(/[,\s]+/).map(normalizarTag).filter((t) => t && !yaml.includes(t));
+    const novas = bruto.split(/[,\s]+/).map(normalizarTag).filter((t, i, a) => t && !yaml.includes(t) && a.indexOf(t) === i);
     if (novas.length) aoMudar([...yaml, ...novas]);
-    setAbrindo(false);
+    setTexto("");
+    setSel(0);
   };
+  const confirmar = () => adicionar(lista.length && sel >= 0 ? lista[sel] : texto);
 
   return (
-    <span className="etiquetas-tags">
+    <div className={"campo-tags" + (foco ? " foco" : "")} onClick={(e) => e.target === e.currentTarget && campo.current?.focus()}>
       {yaml.map((t) => (
         <span key={t} className="tag tag-yaml">
           <a className="tag-nome" data-tag={t} href="#">
@@ -37,29 +57,63 @@ export function EtiquetasTags({ yaml, doTexto, aoMudar }: { yaml: string[]; doTe
           #{t}
         </a>
       ))}
-      {abrindo ? (
+      <span className="tag-entrada">
         <input
+          ref={campo}
           className="tag-nova"
-          list={lista}
-          autoFocus
-          placeholder="nova tag"
-          aria-label="Nova tag"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              adicionar(e.currentTarget.value);
-            } else if (e.key === "Escape") setAbrindo(false);
+          value={texto}
+          placeholder={yaml.length || so.length ? "Adicionar…" : "Adicionar tag…"}
+          aria-label="Adicionar tag"
+          aria-autocomplete="list"
+          aria-expanded={foco && lista.length > 0}
+          autoComplete="off"
+          spellCheck={false}
+          onFocus={() => setFoco(true)}
+          onBlur={() => setFoco(false)} // sair do campo não cria tag (o texto fica até Enter/Tab/vírgula/espaço)
+          onChange={(e) => {
+            const v = e.currentTarget.value;
+            if (/[,\s]$/.test(v) && v.trim()) adicionar(v); // vírgula ou espaço fecham a etiqueta
+            else {
+              setTexto(v.replace(/^[,\s]+/, ""));
+              setSel(0);
+            }
           }}
-          onBlur={(e) => (e.currentTarget.value.trim() ? adicionar(e.currentTarget.value) : setAbrindo(false))}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || (e.key === "Tab" && texto.trim())) {
+              e.preventDefault();
+              confirmar();
+            } else if (e.key === "ArrowDown" && lista.length) {
+              e.preventDefault();
+              setSel((s) => (s + 1) % lista.length);
+            } else if (e.key === "ArrowUp" && lista.length) {
+              e.preventDefault();
+              setSel((s) => (s - 1 + lista.length) % lista.length);
+            } else if (e.key === "Escape") {
+              setTexto("");
+              e.currentTarget.blur();
+            } else if (e.key === "Backspace" && !texto && yaml.length) {
+              aoMudar(yaml.slice(0, -1));
+            }
+          }}
         />
-      ) : (
-        <button type="button" className="tag tag-mais" aria-label="Adicionar tag" title="Adicionar tag" onClick={() => setAbrindo(true)}>
-          <Icone nome="adicionar" />
-        </button>
-      )}
-      <datalist id={lista}>
-        {todas?.filter((t) => !yaml.includes(t.tag)).map((t) => <option key={t.tag} value={t.tag} />)}
-      </datalist>
-    </span>
+        {foco && lista.length > 0 && (
+          <ul className="tag-sugestoes" role="listbox" aria-label="Tags existentes">
+            {lista.map((t, i) => (
+              <li key={t} role="option" aria-selected={i === sel}>
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onMouseDown={(e) => e.preventDefault()} // não tira o foco do campo
+                  onMouseEnter={() => setSel(i)}
+                  onClick={() => adicionar(t)}
+                >
+                  <Icone nome="tag" />#{t}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </span>
+    </div>
   );
 }
