@@ -101,11 +101,11 @@ function Nota({ slug }: { slug: string }) {
           <Icone nome="formatar" />
         </button>
       )}
-      <span className="ligados modo-nota" role="group" aria-label="Modo">
-        <button type="button" className="botao" aria-pressed={!editando} title="Ler (Ctrl+E)" onClick={() => editando && alternar()}>
+      <span className="alternador modo-nota" role="group" aria-label="Modo">
+        <button type="button" aria-pressed={!editando} title="Ler (Ctrl+E)" onClick={() => editando && alternar()}>
           Ler
         </button>
-        <button type="button" className="botao" aria-pressed={editando} title="Editar (Ctrl+E)" onClick={() => !editando && alternar()}>
+        <button type="button" aria-pressed={editando} title="Editar (Ctrl+E)" onClick={() => !editando && alternar()}>
           Editar
         </button>
       </span>
@@ -113,7 +113,7 @@ function Nota({ slug }: { slug: string }) {
   );
   return (
     <div className="centro-conteudo" data-modo="nota" data-path={nota.path} data-editando={editando ? "1" : undefined}>
-      <CentroTopo trilha={<Trilha partes={partes.slice(0, -1)} atual={nota.slug} />} acoes={acoes} />
+      <CentroTopo trilha={<Trilha categoria={partes.slice(0, -1).join("/") || undefined} atual={nota.slug} />} acoes={acoes} />
       <article className="nota">
         {criada && (
           <p className="aviso ok">

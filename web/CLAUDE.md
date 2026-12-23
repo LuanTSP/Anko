@@ -80,6 +80,11 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
 - Botões: `.botao`, `.fantasma`/`.plano`, `.primario` (laranja), `.perigo`, `.pilula`
   (largo), `.pequeno`, `.icone-botao`, `.ligados`. Superfícies: `.cartao`, `.lista-caixa`,
   `.status`, `.estado-*`, `.tag`, `.chip`.
+- **Botão ligado** (`.icone-botao[aria-pressed="true"]`, ex.: painel aberto): só fundo `--cinza-2`, sem
+  cor de destaque nem contorno (o usuário achou o laranja distrativo ali). Modos exclusivos (Ler/Editar, Revisar/Todos) vão num `.alternador` (grupo com contorno
+  `--borda-painel`; o ativo por `aria-pressed`, `aria-current="page"` ou `.ativo`).
+  Barra do centro: `BotaoPainel` (explorador à esquerda, painel direito à direita, sempre visíveis)
+  e a categoria da nota como etiqueta `.trilha-categoria` (clicar filtra o explorador por `@categoria`).
 - Ícones: `<Icone nome="..." />` (`ui/Icone.tsx`, sprite 16×16, traço 1.5, `currentColor`).
   Só traço (nada preenchido), cantos arredondados. **Todo item de menu e de lista do explorador/navegação
   tem ícone** (`ItemMenu.icone` é obrigatório). Títulos: `titulo` (#) e `h1`…`h6` (# com o nível, até onde o markdown vai);

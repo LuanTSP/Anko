@@ -2,31 +2,68 @@
 import { Fragment, useEffect, type ReactNode } from "react";
 import { Icone } from "../../ui/Icone";
 import { definirTitulo } from "../navegacao";
-import { alternarPainel, ehCelular, usePaineis } from "./paineis";
+import { filtrarExplorador } from "../../features/explorador/estado";
+import { alternarPainel, ehCelular, usePaineis, type Lado } from "./paineis";
 
-/** Headerbar do centro: botão do explorador (celular), trilha, ações e botão do painel direito. */
+/** Mostra/oculta um painel lateral; aberto fica "ligado" (cor de destaque + contorno). */
+function BotaoPainel({ lado }: { lado: Lado }) {
+  const aberto = usePaineis((s) => (ehCelular() ? s.gaveta === lado : !s.oculto[lado]));
+  const nome = lado === "esq" ? "explorador" : "painel direito";
+  return (
+    <button
+      type="button"
+      className="icone-botao botao-painel"
+      data-lado={lado}
+      aria-pressed={aberto}
+      aria-label={(aberto ? "Fechar " : "Abrir ") + nome}
+      title={(aberto ? "Fechar o " : "Abrir o ") + nome}
+      onClick={() => alternarPainel(lado)}
+    >
+      <Icone nome={lado === "esq" ? "painel-esq" : "painel-dir"} />
+    </button>
+  );
+}
+
+/** Headerbar do centro: botão do explorador, trilha, ações e botão do painel direito. */
 export function CentroTopo({ trilha, acoes }: { trilha: ReactNode; acoes?: ReactNode }) {
   return (
     <div className="centro-topo barra">
-      <button type="button" className="icone-botao so-celular" aria-label="Abrir explorador" title="Explorador" onClick={() => alternarPainel("esq")}>
-        <Icone nome="painel-esq" />
-      </button>
+      <BotaoPainel lado="esq" />
       <nav className="trilha" aria-label="Caminho">
         {trilha}
       </nav>
       <span className="centro-topo-espaco" />
       {acoes}
-      <button type="button" className="icone-botao" aria-label="Abrir painel direito" title="Mostrar/ocultar painel direito" onClick={() => alternarPainel("dir")}>
-        <Icone nome="painel-dir" />
-      </button>
+      <BotaoPainel lado="dir" />
     </div>
   );
 }
 
-/** Trilha "a › b › **c**". */
-export function Trilha({ partes, atual, extra }: { partes?: string[]; atual: string; extra?: string }) {
+/** Trilha "a › b › **c**"; `categoria` (pasta da nota) vira uma etiqueta que filtra o explorador por ela. */
+export function Trilha({ partes, categoria, atual, extra }: { partes?: string[]; categoria?: string; atual: string; extra?: string }) {
   return (
     <>
+      {categoria && (
+        <>
+          <button
+            type="button"
+            className="trilha-categoria"
+            title={`Mostrar no explorador as notas de @${categoria}`}
+            onClick={() => filtrarExplorador("@" + categoria.replace(/\s+/g, "-"))}
+          >
+            <Icone nome="pasta" />
+            <span className="trilha-categoria-texto">
+              {categoria.split("/").map((c, i) => (
+                <Fragment key={i}>
+                  {i > 0 && <span className="sep">›</span>}
+                  {c}
+                </Fragment>
+              ))}
+            </span>
+          </button>
+          <span className="sep">›</span>
+        </>
+      )}
       {partes?.map((p, i) => (
         <Fragment key={i}>
           <span>{p}</span>

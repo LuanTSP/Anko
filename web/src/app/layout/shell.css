@@ -97,8 +97,21 @@ body.redimensionando iframe, body.redimensionando canvas { pointer-events: none;
 .trilha span { opacity: var(--dim-opacity); }
 .trilha .sep { margin: 0 var(--s1); }
 .trilha strong { font-weight: 700; }
+.trilha { display: flex; align-items: center; }
+.trilha > strong, .trilha > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.trilha > .sep { flex-shrink: 0; }
+/* categoria da nota: etiqueta com contorno (clicar filtra o explorador por ela) */
+.trilha-categoria {
+  display: inline-flex; align-items: center; gap: var(--s1); flex-shrink: 1; min-width: 0; height: var(--h-mini);
+  padding: 0 var(--s1); border: 0; border-radius: var(--r-mini); background: transparent; color: inherit; font: inherit; cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--borda-painel);
+}
+.trilha-categoria:hover { background: var(--cinza-1); }
+.trilha-categoria .icone { color: var(--accent); flex-shrink: 0; }
+.trilha-categoria { max-width: 45%; overflow: hidden; }
+.trilha-categoria-texto { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0.85; }
+.trilha-categoria .sep { margin: 0 4px; opacity: 0.6; }
 .centro-topo .botao { flex-shrink: 0; }
-.so-celular { display: none; }
 .centro-pagina { max-width: 1100px; margin: 0 auto; padding: var(--s4) var(--s4) 48px; }
 .centro .nota { max-width: 820px; margin: 0 auto; padding: var(--s4) var(--s4) var(--s5); }
 .centro .markdown :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 50px; }
@@ -126,7 +139,6 @@ body.redimensionando iframe, body.redimensionando canvas { pointer-events: none;
   .painel-dir { right: var(--vao); transform: translateX(110%); }
   body.gaveta-esq .painel-esq, body.gaveta-dir .painel-dir { transform: none; }
   body.gaveta-esq .veu, body.gaveta-dir .veu { display: block; position: fixed; inset: 0 0 56px 0; z-index: 20; background: var(--scrim); }
-  .so-celular { display: inline-flex; }
   .centro-topo .botao.fantasma > span { display: none; }   /* só o ícone na headerbar estreita */
   .centro-topo .botao.fantasma { min-width: var(--h-botao); padding: 0; }
   .centro .nota, .centro-pagina { padding-left: var(--s3); padding-right: var(--s3); }

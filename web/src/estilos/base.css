@@ -72,6 +72,25 @@ input, select, textarea, button { font: inherit; color: inherit; }
 .botao.pequeno { min-height: var(--h-mini); padding: 0 var(--s1); font-size: 90%; border-radius: var(--r-mini); }
 .icone-botao { min-width: var(--h-botao); padding: 0; color: inherit; }
 .icone-botao.pequeno { min-width: var(--h-mini); min-height: var(--h-mini); border-radius: var(--r-mini); }
+/* botão "ligado" (ex.: painel aberto): só o fundo neutro, sem cor de destaque nem contorno */
+.icone-botao[aria-pressed="true"] { background: var(--cinza-2); }
+.icone-botao[aria-pressed="true"]:hover { background: var(--cinza-3); }
+/* alternador de modos (Ler | Editar, Revisar | Todos): contorno em volta, o escolhido "ligado" */
+.alternador {
+  display: inline-flex; flex-shrink: 0; gap: 2px; padding: 2px; border-radius: var(--r);
+  box-shadow: inset 0 0 0 1px var(--borda-painel);
+}
+.alternador > :is(a, button) {
+  display: inline-flex; align-items: center; gap: var(--s1); min-height: calc(var(--h-botao) - 4px);   /* 30 − 2×2: raio 8 − 2 */
+  padding: 0 var(--s2); border: 0; border-radius: calc(var(--r) - 2px); background: transparent; color: inherit;
+  font: inherit; font-size: 93%; font-weight: 600; white-space: nowrap; cursor: pointer; opacity: 0.75; text-decoration: none;
+}
+.alternador > :is(a, button):hover { background: var(--cinza-1); opacity: 1; text-decoration: none; }
+.alternador > :is([aria-pressed="true"], [aria-current="page"], .ativo) {
+  color: var(--accent); background: var(--atencao-1); opacity: 1; font-weight: 700;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-bg) 45%, transparent);
+}
+.alternador > :is([aria-pressed="true"], [aria-current="page"], .ativo):hover { background: var(--atencao-2); }
 .ligados { display: inline-flex; }
 .ligados > * { border-radius: 0; }
 .ligados > :first-child { border-radius: var(--r) 0 0 var(--r); }

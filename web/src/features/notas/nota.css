@@ -1,9 +1,6 @@
 /* Página da nota (nos dois modos): Ler | Editar, estado da gravação e etiquetas de tags. */
-.modo-nota { display: inline-flex; }
 .estado-gravacao { font-size: 12px; opacity: 0.7; white-space: nowrap; }
 .estado-gravacao.erro, .estado-gravacao.conflito { color: var(--accent); opacity: 1; }
-.modo-nota > [aria-pressed="false"] { background: var(--cinza-1); font-weight: 400; }
-.modo-nota > [aria-pressed="true"] { background: var(--cinza-3); }
 
 /* etiquetas de tags (nos dois modos) */
 .etiquetas-tags { display: contents; }
