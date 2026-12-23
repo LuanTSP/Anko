@@ -53,7 +53,8 @@ export function envolver(t: Trecho, marca: string): Trecho {
   return { doc: doc.slice(0, a) + marca + sel + marca + doc.slice(b), de: a + n, ate: b + n };
 }
 
-type Prefixo = "h1" | "h2" | "h3" | "normal" | "lista" | "numerada" | "tarefa" | "citacao";
+type Prefixo = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal" | "lista" | "numerada" | "tarefa" | "citacao";
+const ehTitulo = (t: Prefixo) => /^h[1-6]$/.test(t);
 const REGEX_MARCA = /^(\s*)(#{1,6}\s+|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+|>\s?)?/;
 
 /** Título, lista, tarefa, citação nas linhas da seleção. Repetir o mesmo comando desfaz. */
@@ -62,10 +63,10 @@ export function prefixar(t: Trecho, tipo: Prefixo): Trecho {
   const fim = fimLinha(t.doc, t.ate);
   const linhas = t.doc.slice(ini, fim).split("\n");
   const marcaDe = (tipo: Prefixo, i: number) =>
-    ({ h1: "# ", h2: "## ", h3: "### ", normal: "", lista: "- ", numerada: `${i + 1}. `, tarefa: "- [ ] ", citacao: "> " })[tipo];
+    ehTitulo(tipo) ? "#".repeat(Number(tipo[1])) + " " : ({ normal: "", lista: "- ", numerada: `${i + 1}. `, tarefa: "- [ ] ", citacao: "> " } as Record<string, string>)[tipo];
   const tem = (l: string, tipo: Prefixo) => {
     const m = REGEX_MARCA.exec(l)![2] ?? "";
-    if (tipo === "h1" || tipo === "h2" || tipo === "h3") return m.trim() === "#".repeat(Number(tipo[1]));
+    if (ehTitulo(tipo)) return m.trim() === "#".repeat(Number(tipo[1]));
     if (tipo === "lista") return /^[-*+]\s+$/.test(m);
     if (tipo === "numerada") return /^\d+[.)]\s+$/.test(m);
     if (tipo === "tarefa") return /\[[ xX]\]/.test(m);
