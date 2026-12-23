@@ -1,12 +1,12 @@
-"""Busca de notas: título aproximado (fuzzy) + texto completo (FTS5) + filtro por tags."""
+"""Busca de notas: título aproximado (``casa_texto``) + texto completo (FTS5) + filtro por tags/categorias."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from rapidfuzz import fuzz, process, utils
+from rapidfuzz import fuzz, utils
 
-from ..categorias.servico import em_todas, tem_tag
+from ..categorias.servico import casa_texto, em_todas, tem_tag
 from ..core.index import Index, NoteRow
 
 
@@ -44,10 +44,10 @@ def search_notes(
 
     results: list[Result] = []
     seen: set[str] = set()
-    choices = {p: f"{n.title} {n.slug}" for p, n in pool.items()}
-    for _, _score, path in process.extract(
-        query, choices, scorer=fuzz.WRatio, processor=utils.default_process, limit=20, score_cutoff=75
-    ):
+    # título: cada palavra casa (aproximado) com o nome; os mais parecidos primeiro
+    por_titulo = [p for p, n in pool.items() if casa_texto(query, f"{n.title} {n.slug}")]
+    por_titulo.sort(key=lambda p: -fuzz.WRatio(query, pool[p].title, processor=utils.default_process))
+    for path in por_titulo:
         results.append(Result(pool[path], by_title=True))
         seen.add(path)
     for path, snippet in index.fts(query, limit=limit):

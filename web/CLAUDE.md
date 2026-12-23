@@ -137,8 +137,11 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
 - Toda caixa de busca usa a mesma sintaxe: `#tag` e `@categoria` filtram (com filhas) e o
   resto é texto (`ler_consulta` no servidor). Explorador (filtra no cliente, `filtrarExplorador`)
   e grafo (pela URL `?q=`, só destaca): tudo precisa casar. Cards: os filtros vêm da URL (`?tag=`, `?cat=`, `?nota=`, `?q=`).
-- `#` e `@` são aproximados por segmento (`parecido` em `anko/categorias/servico.py`): `@caclulo`,
-  `@calc` e `#calculi` funcionam.
+- **Tudo é aproximado (fuzzy)**, nas três caixas (explorador, cards, painel do grafo): `#` e `@` por
+  segmento (`parecido`/`casa_sequencia` em `anko/categorias/servico.py`) e o texto palavra a palavra
+  (`casa_texto`): igual, começo (3+ letras), parecido (4+, limiar 80) ou trecho do meio. `@caclulo`,
+  `@calc`, `#calculi` e `transfromada` funcionam. O grafo casa no cliente com `ui/fuzzy.ts`, cópia da
+  mesma regra (com os mesmos casos de teste): mudou uma, mude a outra.
 - Notas têm nome único no vault (os links são pelo nome): a nova nota recusa repetidos.
 - `scripts/e2e/explorador.mjs` ALTERA o vault: depois rode `scripts/dev.sh --limpar`.
 

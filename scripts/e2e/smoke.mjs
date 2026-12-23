@@ -27,6 +27,8 @@ check("painel direito do grafo: busca e ilhas", (await ev(`document.querySelecto
   && (await ev(`!!document.getElementById('busca-grafo')`)) && (await ev(`document.querySelectorAll('#direita .ilha-item').length`)) > 0);
 await ev(`(() => { const i = document.getElementById('busca-grafo'); i.value = '#mat'; i.dispatchEvent(new Event('input')); })()`); await sleep(1200);
 check("busca do painel destaca (vai para a URL)", (await ev(`location.search`)) === "?q=%23mat" && (await ev(`document.querySelector('.painel-busca-resumo .contagem')?.textContent`)) === "4"); // Cálculo entra por #mat/calculo
+await ev(`(() => { const i = document.getElementById('busca-grafo'); i.value = 'transfromada'; i.dispatchEvent(new Event('input')); })()`); await sleep(1200);
+check("busca do grafo é aproximada", (await ev(`document.querySelector('.painel-busca-resumo .contagem')?.textContent`)) === "1");
 await ev(`(() => { const i = document.getElementById('busca-grafo'); i.value = ''; i.dispatchEvent(new Event('input')); })()`); await sleep(800);
 await ev(`document.querySelector('#direita .ilha-item').click()`); await sleep(300);
 check("clicar numa ilha marca a ilha", await ev(`document.querySelector('#direita .ilha-item').classList.contains('ativo')`));

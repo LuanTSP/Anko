@@ -66,6 +66,9 @@ def test_conflict_files_are_not_notes(index, vault):
 def test_search_fuzzy_fts_and_tags(index):
     titles = [r.note.title for r in search_notes(index, "transformda")]
     assert titles[0] == "Transformada de Fourier"
+    assert [r.note.title for r in search_notes(index, "algbra lin")][0] == "Álgebra Linear"  # várias palavras
+    assert [r.note.title for r in search_notes(index, "calculo")][0] == "Cálculo"  # sem acento
+    assert not [r for r in search_notes(index, "zzzzqq") if r.by_title]
     fts = search_notes(index, "frequências")
     assert any(r.note.title == "Transformada de Fourier" and "<mark>" in r.snippet for r in fts)
     tagged = [r.note.title for r in search_notes(index, "", ["mat"])]

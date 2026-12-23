@@ -24,10 +24,10 @@ Organizado em **fatias por funcionalidade** (ver `docs/arquitetura.md`): cada pa
 | `explorador/` | árvore de categorias e notas (`montar_arvore`) e a versão dela (muda com pastas vazias) |
 | `inicio/` | resumo do painel inicial (estatísticas, fila do dia, recentes, conflitos) |
 | `categorias/` | categoria = pasta dentro de `notas/`; `ler_consulta` (`#tag @categoria texto`), comparação aproximada |
-| `busca/` | busca de notas (rapidfuzz no título + FTS5 no texto, filtros de tag e categoria) |
+| `busca/` | busca de notas (título aproximado com `casa_texto` + FTS5 no texto, filtros de tag e categoria) |
 | `organizar/` | criar/renomear pasta, mover, lixeira (`.trash/`), renomear nota reescrevendo `[[links]]` |
 | `tags/` | renomear/apagar tag em massa (YAML preservado com ruamel) |
-| `grafo/` | grafo sem direção (links), ilhas, notas isoladas, estatísticas; `visoes/` registra as visões da API |
+| `grafo/` | grafo dos links (com direção na API; ilhas e estatísticas sem direção), notas isoladas; `visoes/` registra as visões (notas, categorias) |
 | `cards/` | `revisoes.py`: histórico por dispositivo e FSRS (`ReviewStore`); `servico.py`: fila; `lista.py`: lista e previsão; `filtros.py` |
 | `auth/` | login (argon2 + cookie assinado), limite de tentativas; `/api/auth/*` é público |
 

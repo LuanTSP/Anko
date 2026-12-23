@@ -5,7 +5,15 @@ import pytest
 from anko.busca.servico import search_notes
 from anko.cards.lista import list_cards
 from anko.cards.revisoes import ReviewStore
-from anko.categorias.servico import categoria_de, categorias_aprox, ler_consulta, na_categoria, tags_aprox, tem_tag
+from anko.categorias.servico import (
+    casa_texto,
+    categoria_de,
+    categorias_aprox,
+    ler_consulta,
+    na_categoria,
+    tags_aprox,
+    tem_tag,
+)
 from anko.grafo.servico import build_graph, filtrar
 from anko.organizar.servico import (
     OrgError,
@@ -49,6 +57,16 @@ def test_busca_aproximada_de_categoria_e_tag():
     assert tem_tag(tags, "estdo") and not tem_tag(tags, "sinais")
     assert tags_aprox("calculi", ["mat", "mat/calculo", "sinais"]) == ["mat/calculo"]
     assert categorias_aprox("caclulo", ["Matemática", "Matemática/Cálculo", "Física"]) == ["Matemática/Cálculo"]
+
+
+def test_texto_aproximado():
+    nome = "Transformada de Fourier"
+    for digitado in ("fourier", "Fourir", "transfromada", "trans four", "urie", "TRANSFORMADA"):
+        assert casa_texto(digitado, nome), digitado
+    for digitado in ("laplace", "fourier laplace", "xq", ""):
+        assert not casa_texto(digitado, nome), digitado
+    assert casa_texto("calculo", "Cálculo diferencial")  # sem acento
+    assert casa_texto("algebra-linear", "Álgebra Linear")
 
 
 def test_ler_consulta():
