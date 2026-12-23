@@ -4,6 +4,8 @@
 //   pontos cinza = notas, ligadas à pasta onde estão.
 // Linguagem visual comum: ponto cheio = nota, anel = categoria; laranja (destaque) só para o que o
 // usuário aponta (mouse, busca). Clicar numa nota abre em outra aba; numa categoria, filtra o explorador.
+// A busca (?q=, digitada no painel direito) só destaca: quem casa ganha o anel laranja e o resto apaga.
+// As ilhas vão para o painel (useEstadoGrafo); clicar numa lá pede o zoom aqui.
 import ForceGraph from "force-graph";
 import { forceCollide, forceX, forceY } from "d3-force-3d";
 import { useEffect, useRef } from "react";
@@ -13,14 +15,29 @@ import { abrirEmAba, urlNota } from "../../app/navegacao";
 import { filtrarExplorador } from "../explorador/estado";
 import { corIlha, corOutras, useTema, type Tema } from "./cores";
 import { useGrafo } from "./consultas";
-import { partesDaBusca } from "./estado";
-import { idDe, montar, urlGrafo, visaoDe, VISOES, vizinhanca, type Ligacao, type No, type Visao } from "./modelo";
+import { useEstadoGrafo } from "./estado";
+import { casa, idDe, ilhas, lerBusca, montar, urlGrafo, visaoDe, VISOES, vizinhanca, type Ligacao, type No, type Visao } from "./modelo";
 
 const css = (nome: string, padrao: string) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || padrao;
 
 // forças: perto, mas sem encostar (colisão pelo raio + folga), e tudo puxado devagar para o centro
 const FOLGA = 2.5;
 const DISTANCIA: Record<string, number> = { link: 22, subcategoria: 34, contem: 14 };
+
+const ZOOM_MAXIMO = 4; // enquadrar um nó só (ou vizinhos colados) não vira um zoom de microscópio
+
+/** Enquadra os nós `ids` com animação, sem passar do ZOOM_MAXIMO. */
+function enquadrar(g: ForceGraph<No, Ligacao>, ids: Set<string>) {
+  const nos = g.graphData().nodes.filter((n) => ids.has(n.id) && n.x !== undefined);
+  if (!nos.length) return;
+  const xs = nos.map((n) => n.x!);
+  const ys = nos.map((n) => n.y!);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const folga = 80 + Math.max(...nos.map((n) => n.r)) * 2;
+  const zoom = Math.min(ZOOM_MAXIMO, g.width() / (x1 - x0 + folga), g.height() / (y1 - y0 + folga));
+  g.centerAt((x0 + x1) / 2, (y0 + y1) / 2, 600);
+  g.zoom(zoom, 600);
+}
 
 interface Cores {
   texto: string;
@@ -37,8 +54,7 @@ export function GrafoPagina() {
   const visao = visaoDe(params.get("visao"));
   const rotuloVisao = VISOES.find((v) => v.visao === visao)!.rotulo;
   useTitulo("Grafo");
-  const { filtro, texto } = partesDaBusca(busca);
-  const { data } = useGrafo(filtro, true, visao);
+  const { data } = useGrafo("", true, visao);
   const tema = useTema();
   const el = useRef<HTMLDivElement>(null);
   const grafo = useRef<ForceGraph<No, Ligacao> | null>(null);
@@ -58,10 +74,11 @@ export function GrafoPagina() {
       if (n.tipo === "nota" && visao === "categorias") return corOutras(tema);
       return corIlha(n.grupo, tema);
     };
-    // o que está em foco: o nó sob o mouse e seus vizinhos (sem mouse, tudo)
+    // o que está em foco: o nó sob o mouse e seus vizinhos; sem mouse, o que a busca achou; senão, tudo
     const emFoco = (id: string) => {
       const s = sobre.current;
-      return !s || s === id || !!vizinhos.current.get(s)?.has(id);
+      if (s) return s === id || !!vizinhos.current.get(s)?.has(id);
+      return !destaque.current.size || destaque.current.has(id);
     };
     const tocaFoco = (l: Ligacao) => {
       const s = sobre.current;
@@ -93,7 +110,8 @@ export function GrafoPagina() {
       .linkDirectionalArrowLength((l) => (l.tipo === "contem" ? 0 : 5))
       .linkDirectionalArrowRelPos(1)
       .linkDirectionalArrowColor((l) => corLigacao(l, true))
-      .linkVisibility((l) => !sobre.current || tocaFoco(l) || l.tipo === "subcategoria")
+      // com mouse ou busca, só as ligações do que está em foco
+      .linkVisibility((l) => (sobre.current ? tocaFoco(l) : !destaque.current.size || (emFoco(idDe(l.source)) && emFoco(idDe(l.target)))))
       .d3AlphaDecay(0.012) // esfria devagar: os grupos vão se juntando com o tempo
       .d3VelocityDecay(0.35)
       .cooldownTime(15000)
@@ -213,30 +231,49 @@ export function GrafoPagina() {
     carga?.strength((n) => (n.tipo === "categoria" ? -70 : -22)).distanceMax(160);
     ajustar.current = true;
     g.graphData({ nodes, links });
+    useEstadoGrafo.getState().publicar(ilhas(nodes, links));
     const t = window.setTimeout(() => {
       if (ajustar.current && !destaque.current.size) g.zoomToFit(400, 60);
     }, 1500);
     return () => window.clearTimeout(t);
   }, [data, visao]);
 
-  // texto da busca destaca (e centraliza no primeiro)
+  // a busca destaca quem casa e enquadra os achados
   useEffect(() => {
     const g = grafo.current;
     destaque.current.clear();
-    const q = texto.trim().toLowerCase();
-    if (!g || !q) return;
-    let primeiro: No | null = null;
-    for (const n of g.graphData().nodes) {
-      if (n.rotulo.toLowerCase().includes(q)) {
-        destaque.current.add(n.id);
-        primeiro ??= n;
-      }
+    const b = lerBusca(busca);
+    if (!g) return;
+    for (const n of g.graphData().nodes) if (casa(n, b)) destaque.current.add(n.id);
+    useEstadoGrafo.getState().publicarAchados(destaque.current);
+    if (destaque.current.size) {
+      ajustar.current = false;
+      const achados = destaque.current;
+      // logo depois de montar, as posições ainda não existem: espera a simulação dar uns passos
+      const t = window.setTimeout(() => enquadrar(g, achados), g.graphData().nodes.some((n) => n.x !== undefined) ? 0 : 800);
+      return () => window.clearTimeout(t);
     }
-    if (primeiro?.x !== undefined) {
-      g.centerAt(primeiro.x, primeiro.y, 600);
-      g.zoom(3, 600);
-    }
-  }, [texto, data]);
+  }, [busca, data]);
+
+  // zoom na ilha pedida pelo painel
+  const pedido = useEstadoGrafo((s) => s.pedido);
+  useEffect(() => {
+    const g = grafo.current;
+    if (!g || !pedido) return;
+    const ilha = useEstadoGrafo.getState().ilhas.find((i) => i.chave === pedido.chave);
+    if (!ilha) return;
+    ajustar.current = false;
+    enquadrar(g, new Set(ilha.ids));
+  }, [pedido]);
+
+  // saiu do grafo: o painel não mostra ilhas velhas
+  useEffect(
+    () => () => {
+      useEstadoGrafo.getState().publicar([]);
+      useEstadoGrafo.getState().publicarAchados(new Set());
+    },
+    [],
+  );
 
   return (
     <div className="centro-conteudo centro-grafo" data-modo="grafo">

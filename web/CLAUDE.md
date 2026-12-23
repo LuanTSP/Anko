@@ -4,8 +4,9 @@ React 19 + TypeScript + Vite: o único cliente do Anko (o htmx saiu na fase 4 de
 `docs/arquitetura.md`). Fala com o servidor **só pela API JSON** (`/api/*`), mais `/arquivo/*`
 para anexos e o SSE `/api/eventos`. Página única no estilo VS Code: barra de atividades (Notas,
 Grafo, Cards) · explorador (esquerda) · barra de abas + **centro** · painel **direita**: na nota, a
-**Navegação** (títulos # a ###### em árvore; o atual na cor de destaque); nas outras telas fica em
-branco por decisão do usuário (nada novo ali sem ele pedir).
+**Navegação** (títulos # a ###### em árvore; o atual na cor de destaque); no grafo, **busca e ilhas**
+(`features/grafo/PainelGrafo.tsx`); nas outras telas fica em branco por decisão do usuário (nada novo
+ali sem ele pedir).
 
 ## Comandos (dentro de `web/`)
 ```bash
@@ -100,6 +101,10 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   Laranja (`--accent-bg`) só para o que o usuário aponta: mouse (nó + vizinhos, o resto apaga) e busca.
   Forças: colisão pelo raio + folga (perto sem encostar), puxão leve ao centro e esfriamento lento.
   Clicar numa nota abre em outra aba; numa categoria, filtra o explorador.
+  Painel direito: a busca (`?q=`, mesma sintaxe `#tag @categoria texto`, tudo precisa casar; `casa()` em
+  `modelo.ts`) **só destaca** (anel laranja, o resto apaga, enquadra os achados); o servidor não filtra.
+  Ilhas = componentes ligados da visão atual (`ilhas()`), do maior para o menor, com "Notas soltas" no
+  fim; clicar dá o zoom (`enquadrar`, limitado). Centro e painel conversam por `grafo/estado.ts` (zustand).
 
 ## Editor (`features/editor/`, carregado sob demanda)
 - Modo por aba na URL: `/nota/X?modo=editar` (`chave()` ignora o `modo`, então Ler/Editar é a mesma
@@ -131,7 +136,7 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   fechadas e lembram o estado na sessão do navegador (`sessionStorage` `anko:pastas-abertas`).
 - Toda caixa de busca usa a mesma sintaxe: `#tag` e `@categoria` filtram (com filhas) e o
   resto é texto (`ler_consulta` no servidor). Explorador (filtra no cliente, `filtrarExplorador`)
-  e grafo (pela URL `?q=`): tudo precisa casar. Cards: os filtros vêm da URL (`?tag=`, `?cat=`, `?nota=`, `?q=`).
+  e grafo (pela URL `?q=`, só destaca): tudo precisa casar. Cards: os filtros vêm da URL (`?tag=`, `?cat=`, `?nota=`, `?q=`).
 - `#` e `@` são aproximados por segmento (`parecido` em `anko/categorias/servico.py`): `@caclulo`,
   `@calc` e `#calculi` funcionam.
 - Notas têm nome único no vault (os links são pelo nome): a nova nota recusa repetidos.

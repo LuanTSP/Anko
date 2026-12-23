@@ -1,4 +1,4 @@
-// Telas do app: cada URL tem um conteúdo no centro e um no painel direito (hoje só a nota: Navegação).
+// Telas do app: cada URL tem um conteúdo no centro e um no painel direito (nota: Navegação; grafo: busca e ilhas).
 // Tela nova = uma linha em cada tabela (e o modo dela em abas/modelo.ts, se for outro).
 import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router";
@@ -6,6 +6,7 @@ import { destinoDoLogin } from "../features/auth/destino";
 import { ListaCards } from "../features/cards/ListaCards";
 import { Revisar } from "../features/cards/Revisar";
 import { GrafoPagina } from "../features/grafo/GrafoPagina";
+import { PainelGrafo } from "../features/grafo/PainelGrafo";
 import { Inicio } from "../features/inicio/Inicio";
 import { NotaPagina } from "../features/notas/NotaPagina";
 import { NovaNota } from "../features/notas/NovaNota";
@@ -39,6 +40,7 @@ export function Direita() {
   return (
     <Routes>
       <Route path="/nota/:slug" element={<Navegacao />} />
+      <Route path="/grafo" element={<PainelGrafo />} />
       <Route path="*" element={<PainelEmBranco />} />
     </Routes>
   );

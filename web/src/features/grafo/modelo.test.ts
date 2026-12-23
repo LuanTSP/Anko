@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { montar, raio, urlGrafo, visaoDe, vizinhanca } from "./modelo";
+import { buscaVazia, casa, ilhas, lerBusca, montar, raio, urlGrafo, visaoDe, vizinhanca } from "./modelo";
 
 describe("grafo/modelo", () => {
   it("visão vem da URL e volta para ela mantendo a busca", () => {
@@ -50,5 +50,71 @@ describe("grafo/modelo", () => {
   it("vizinhança ignora a direção", () => {
     const v = vizinhanca([{ source: "a", target: "b", tipo: "link", mutua: false }]);
     expect([...v.get("b")!]).toEqual(["a"]);
+  });
+});
+
+describe("grafo/busca e ilhas", () => {
+  const no = (rotulo: string, categoria = "", tags: string[] = []) => ({ rotulo, categoria, tags });
+
+  it("lê #tag, @categoria e texto", () => {
+    expect(lerBusca(" #Mat fourier @Física/ondas x")).toEqual({ tags: ["mat"], categorias: ["fisica/ondas"], palavras: ["fourier", "x"] });
+    expect(buscaVazia(lerBusca("  "))).toBe(true);
+  });
+
+  it("tudo precisa casar; tag e categoria valem para as filhas", () => {
+    const som = no("Som grave", "Física/Ondas", ["fis/acustica"]);
+    expect(casa(som, lerBusca("som"))).toBe(true);
+    expect(casa(som, lerBusca("#fis"))).toBe(true);
+    expect(casa(som, lerBusca("#fi"))).toBe(false); // tag: inteira ou pai
+    expect(casa(som, lerBusca("@fis"))).toBe(true); // categoria: pelo começo, sem acento
+    expect(casa(som, lerBusca("@ondas"))).toBe(true);
+    expect(casa(som, lerBusca("@fis/ond grave"))).toBe(true);
+    expect(casa(som, lerBusca("@quimica"))).toBe(false);
+    expect(casa(som, lerBusca("#fis luz"))).toBe(false);
+    expect(casa(no("Raiz"), lerBusca("@raiz"))).toBe(false); // sem categoria
+    expect(casa(no("Mecânica Quântica", "Física/Mecânica Quântica"), lerBusca("@mecanica-quantica"))).toBe(true);
+  });
+
+  it("ilhas do maior para o menor, soltas juntas no fim", () => {
+    const { nodes, links } = montar(
+      "notas",
+      [
+        { id: "a", tipo: "nota", rotulo: "A", grupo: 0 },
+        { id: "b", tipo: "nota", rotulo: "B", grupo: 0 },
+        { id: "c", tipo: "nota", rotulo: "C", grupo: 0 },
+        { id: "d", tipo: "nota", rotulo: "D", grupo: 1 },
+        { id: "e", tipo: "nota", rotulo: "E", grupo: 1 },
+        { id: "s1", tipo: "nota", rotulo: "S1", grupo: 2 },
+        { id: "s2", tipo: "nota", rotulo: "S2", grupo: 3 },
+      ],
+      [
+        { origem: "a", destino: "b" },
+        { origem: "c", destino: "b" },
+        { origem: "d", destino: "e" },
+      ],
+    );
+    const r = ilhas(nodes, links);
+    expect(r.map((i) => [i.rotulo, i.notas, i.soltas])).toEqual([
+      ["B", 3, false], // a mais ligada dá o nome
+      ["D", 2, false],
+      ["Notas soltas", 2, true],
+    ]);
+  });
+
+  it("na visão por categorias a ilha leva o nome da categoria de cima", () => {
+    const { nodes, links } = montar(
+      "categorias",
+      [
+        { id: "cat:F", tipo: "categoria", rotulo: "F", grupo: 0, categoria: "F" },
+        { id: "cat:F/O", tipo: "categoria", rotulo: "O", grupo: 0, categoria: "F/O" },
+        { id: "cat:Q", tipo: "categoria", rotulo: "Q", grupo: 1, categoria: "Q" },
+        { id: "n1", tipo: "nota", rotulo: "1", grupo: 0, categoria: "F/O" },
+      ],
+      [
+        { origem: "cat:F/O", destino: "cat:F", tipo: "subcategoria" },
+        { origem: "n1", destino: "cat:F/O", tipo: "contem" },
+      ],
+    );
+    expect(ilhas(nodes, links).map((i) => [i.rotulo, i.notas])).toEqual([["F", 1], ["Q", 0]]);
   });
 });

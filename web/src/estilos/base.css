@@ -75,6 +75,13 @@ input, select, textarea, button { font: inherit; color: inherit; }
 /* botão "ligado" (ex.: painel aberto): só o fundo neutro, sem cor de destaque nem contorno */
 .icone-botao[aria-pressed="true"] { background: var(--cinza-2); }
 .icone-botao[aria-pressed="true"]:hover { background: var(--cinza-3); }
+/* contagem miúda ao lado de um rótulo (Todos os cards 3, ilhas); .atencao-4 = a revisar / em destaque */
+.contagem {
+  display: inline-block; min-width: 20px; padding: 0 var(--s1); border-radius: var(--r-mini); text-align: center;
+  font-size: 75%; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums;
+  background: var(--cinza-2);
+}
+.contagem.atencao-4 { color: var(--accent-fg); }
 /* alternador de modos (Ler | Editar, Revisar | Todos): contorno em volta, o escolhido "ligado" */
 .alternador {
   display: inline-flex; flex-shrink: 0; gap: 2px; padding: 2px; border-radius: var(--r);

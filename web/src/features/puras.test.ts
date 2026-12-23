@@ -2,15 +2,9 @@ import { describe, expect, it } from "vitest";
 import { destinoDoLogin } from "./auth/destino";
 import { qs, lerFiltros } from "./cards/filtros";
 import { destinoInvalido } from "./explorador/arrastar";
-import { partesDaBusca } from "./grafo/estado";
 import { separarTags } from "./notas/NovaNota";
 
 describe("funções puras das telas", () => {
-  it("busca do grafo: #tag e @categoria filtram, o resto destaca", () => {
-    expect(partesDaBusca(" #mat fourier @calc x")).toEqual({ filtro: "#mat @calc", texto: "fourier x" });
-    expect(partesDaBusca("# @")).toEqual({ filtro: "", texto: "# @" });
-  });
-
   it("destino depois do login: só caminhos deste site", () => {
     expect(destinoDoLogin("?next=/arquivo/espectro.png")).toBe("/arquivo/espectro.png");
     expect(destinoDoLogin("?next=//evil.com")).toBe("/");
