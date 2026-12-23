@@ -18,7 +18,7 @@ autorização do usuário.
 | 3 | cliente React + TypeScript + Vite com **paridade** total, em `/` (antigo em `/legado`) | feita |
 | 4 | remover Jinja, htmx, `static/js` e `vendor/` antigos | feita |
 | 4b | limpeza: formatos do cliente antigo fora, código morto, arquivos grandes divididos | feita |
-| 5 | rodapé Links / Backlinks (a fazer); grafo por categorias (feito) | em parte |
+| 5 | rodapé Liga para / Ligada por; grafo por categorias (e por tags) | feita |
 | 6 | editor: modos Ler/Editar (CodeMirror), gravação automática, tags, imagens, menu, dobras | feita |
 
 Ao terminar uma fase, atualize a tabela no mesmo commit.

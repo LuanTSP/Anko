@@ -2,7 +2,7 @@
 // propriedades: tags (editáveis, gravam no YAML), criação, modificação e ligações.
 import type { ReactNode } from "react";
 import { Icone } from "../../ui/Icone";
-import { dataHora, plural } from "../../ui/formatos";
+import { dataHora } from "../../ui/formatos";
 import { EtiquetasTags } from "../editor/EtiquetasTags";
 
 const dois = (n: string | number) => String(n).padStart(2, "0");
@@ -54,7 +54,9 @@ export function CabecalhoNota({ titulo, criada, modificada, links, backlinks, ta
           {dataHora(modificada)}
         </Propriedade>
         <Propriedade icone="link" rotulo="Ligações">
-          {links} {plural(links, "link", "links")} · {backlinks} {plural(backlinks, "backlink", "backlinks")}
+          <a className="nota-ligacoes" href="#ligacoes" title="Ver no rodapé">
+            liga para {links} · ligada por {backlinks}
+          </a>
         </Propriedade>
       </dl>
     </header>

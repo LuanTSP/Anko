@@ -15,8 +15,8 @@ para traduzir). Commits em pt-BR.
   de conflito (409) quando o arquivo muda por fora. Organizar continua pelo explorador.
 - **Sem hierarquia entre notas.** `[[X]]` é um link simples: não há nota pai/filha, raízes nem
   folhas. O grafo mostra a direção do link (seta de quem cita para a citada), a pedido do usuário.
-- **Rodapé da nota (fase 5):** automático e não editável, só **Links** (para onde a nota liga)
-  e **Backlinks** (quem liga para ela). Hoje a nota não tem rodapé.
+- **Rodapé da nota (feito):** automático e não editável, só **Liga para** (links da nota, quebrados
+  marcados) e **Ligada por** (backlinks), num cartão como o do cabeçalho.
 - **Grafo:** três visões (`?visao=`): por **notas** (setas entre notas, cor = ilha), por **categorias**
   (categorias como anéis, seta da filha para a mãe; notas em cinza ligadas à pasta onde estão) e por
   **tags** (tags como anéis, notas em cinza ligadas a cada tag delas).

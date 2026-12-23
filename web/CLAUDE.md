@@ -122,6 +122,9 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
 - Cabeçalho da nota (`notas/CabecalhoNota.tsx`, nos dois modos): cartão à parte acima do texto com o título e as
   propriedades (Tags, Criada, Modificada, Ligações). Na leitura, o `# título` do começo do texto fica escondido
   (`.nota-corpo.com-titulo`), mas continua na Navegação; na edição ele aparece, porque é texto.
+- Rodapé da nota (`notas/RodapeNota.tsx`, `#ligacoes`, nos dois modos): cartão igual ao do cabeçalho com
+  **Liga para** (links; quebrados riscados, "não existe" e Criar) e **Ligada por** (backlinks), vindos do índice
+  (`NotaDetalhe.links`/`backlinks`). A propriedade Ligações do cabeçalho leva até ele.
 - `comandos.ts`: formatação como **funções puras** (texto + seleção → texto + seleção, com testes);
   `menu.ts` monta o menu de botão direito / botão "Aa" e os atalhos Ctrl+B/I/K, aplicando só o trecho
   que mudou. Comando novo: função em `comandos.ts` + teste + item em `itensDoMenu`.

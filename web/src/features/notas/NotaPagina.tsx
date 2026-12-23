@@ -9,6 +9,7 @@ import { Icone } from "../../ui/Icone";
 import { Markdown } from "../../ui/Markdown";
 import { useEdicao, type Status } from "../editor/sessao";
 import { CabecalhoNota } from "./CabecalhoNota";
+import { RodapeNota } from "./RodapeNota";
 import { useNota } from "./consultas";
 
 function NaoEncontrada({ slug }: { slug: string }) {
@@ -142,6 +143,7 @@ function Nota({ slug }: { slug: string }) {
             <Markdown html={nota.html} dobras={nota.slug} />
           </div>
         )}
+        <RodapeNota links={nota.links} backlinks={nota.backlinks} />
       </article>
     </div>
   );

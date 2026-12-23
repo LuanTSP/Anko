@@ -2,8 +2,8 @@
 .estado-gravacao { font-size: 12px; opacity: 0.7; white-space: nowrap; }
 .estado-gravacao.erro, .estado-gravacao.conflito { color: var(--accent); opacity: 1; }
 
-/* cabeçalho da nota: seção à parte (cartão com contorno) com título e propriedades */
-.nota-cabecalho {
+/* cabeçalho e rodapé da nota: seções à parte (cartão com contorno) */
+.nota-cabecalho, .nota-rodape {
   margin-bottom: var(--s5); padding: var(--s4) var(--s4) var(--s3); border-radius: var(--r-painel);
   background: var(--card-bg); box-shadow: 0 0 0 1px var(--borda-painel);
 }
@@ -50,3 +50,22 @@
 }
 .tag-sugestoes button .icone { width: 12px; height: 12px; opacity: 0.6; }
 .tag-sugestoes [aria-selected="true"] button { color: var(--accent); background: var(--atencao-1); }
+
+/* rodapé: ligações da nota (automático, não editável) */
+.nota-rodape { margin: var(--s5) 0 0; padding-bottom: var(--s4); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); scroll-margin-top: 50px; }
+@media (max-width: 700px) { .nota-rodape { grid-template-columns: 1fr; } }
+.nota-rodape .painel-secao { padding: 0; margin-top: 0; }
+.ligacoes-lista ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.ligacao {
+  display: flex; align-items: center; gap: var(--s1); min-height: var(--h-linha); margin: 0 calc(-1 * var(--s1)); padding: 0 var(--s1);
+  border-radius: var(--r); color: inherit; font-size: 93%;
+}
+a.ligacao:hover { background: var(--cinza-1); text-decoration: none; }
+.ligacao .icone { flex-shrink: 0; width: 14px; height: 14px; opacity: 0.7; }
+.ligacao-titulo { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.ligacao-pasta { flex-shrink: 0; margin-left: auto; padding-left: var(--s2); font-size: 85%; opacity: var(--dim-opacity); }
+.ligacao.quebrada .ligacao-titulo { font-weight: 500; opacity: 0.7; text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.ligacao.quebrada .ligacao-pasta { margin-left: var(--s1); color: var(--accent); opacity: 1; }
+.ligacao-criar { margin-left: auto; font-size: 85%; font-weight: 600; }
+.ligacoes-vazio { margin: 0; }
+.nota-ligacoes { color: inherit; }

@@ -1,10 +1,6 @@
 /* Painel direito do grafo: busca e ilhas (as linhas seguem as do explorador/navegação). */
 .painel-busca input { width: 100%; }
 .painel-busca-resumo { display: flex; align-items: center; gap: var(--s1); margin: 0; padding: 0 var(--s3) var(--s1); }
-.painel-secao {
-  display: flex; align-items: center; gap: var(--s1); margin: var(--s2) 0 var(--s1); padding: 0 var(--s3);
-  font-size: 80%; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; opacity: var(--dim-opacity);
-}
 .ilhas { padding: 0 var(--s1) var(--s4); font-size: 90%; }
 .ilhas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
 .ilha-item { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; opacity: 0.85; }
