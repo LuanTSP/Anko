@@ -1,4 +1,4 @@
-"""Visão por notas: nós são as notas e arestas são os [[links]] (sem direção); grupo = ilha."""
+"""Visão por notas: nós são as notas e arestas são os [[links]], com direção (quem cita → citada); grupo = ilha."""
 
 from __future__ import annotations
 

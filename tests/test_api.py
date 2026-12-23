@@ -147,12 +147,44 @@ def test_tags(api):
 
 def test_grafo(api):
     g = api.get("/api/grafo").json()
-    assert g["visao"] == "notas" and len(g["nos"]) == 7 and len(g["arestas"]) == 4
+    # com direção: Matemática -> Álgebra Linear e Álgebra Linear -> Matemática são duas arestas
+    assert g["visao"] == "notas" and len(g["nos"]) == 7 and len(g["arestas"]) == 5
+    pares = {(a["origem"], a["destino"]) for a in g["arestas"]}
+    assert ("notas/Cálculo.md", "notas/Transformada de Fourier.md") in pares
+    assert ("notas/Transformada de Fourier.md", "notas/Cálculo.md") not in pares
     assert {"origem", "destino", "tipo"} <= set(g["arestas"][0])
     so_ligadas = api.get("/api/grafo", params={"isoladas": "false"}).json()
     assert "Isolada" not in {n["rotulo"] for n in so_ligadas["nos"]}
     assert api.get("/api/grafo", params={"q": "@caclulo"}).status_code == 200
     assert api.get("/api/grafo", params={"visao": "xyz"}).status_code == 400
+
+
+@pytest.fixture
+def com_categorias(vault_dir):
+    """Física/Ondas com uma nota e Química vazia, criadas antes do app indexar o vault."""
+    (vault_dir / "notas" / "Física" / "Ondas").mkdir(parents=True)
+    (vault_dir / "notas" / "Física" / "Ondas" / "Som.md").write_text("# Som\n[[Cálculo]]\n", encoding="utf-8")
+    (vault_dir / "notas" / "Química").mkdir()
+
+
+def test_grafo_categorias(com_categorias, api):
+    g = api.get("/api/grafo", params={"visao": "categorias"}).json()
+    assert g["visao"] == "categorias"
+    cats = {n["id"]: n for n in g["nos"] if n["tipo"] == "categoria"}
+    assert set(cats) == {"cat:Física", "cat:Física/Ondas", "cat:Química"}
+    assert cats["cat:Física/Ondas"]["rotulo"] == "Ondas"
+    assert cats["cat:Física"]["grupo"] == cats["cat:Física/Ondas"]["grupo"] == 0  # mesmo ramo, o com mais notas
+    arestas = {(a["origem"], a["destino"], a["tipo"]) for a in g["arestas"]}
+    assert ("cat:Física/Ondas", "cat:Física", "subcategoria") in arestas
+    assert ("notas/Física/Ondas/Som.md", "cat:Física/Ondas", "contem") in arestas  # só a mais próxima
+    assert not any(o == "notas/Física/Ondas/Som.md" and d == "cat:Física" for o, d, _ in arestas)
+    assert not any(t == "link" for *_, t in arestas)
+    notas = {n["id"] for n in g["nos"] if n["tipo"] == "nota"}
+    assert "notas/Cálculo.md" in notas  # raiz de notas/: solta
+    sem_soltas = api.get("/api/grafo", params={"visao": "categorias", "isoladas": "false"}).json()
+    assert {n["id"] for n in sem_soltas["nos"] if n["tipo"] == "nota"} == {"notas/Física/Ondas/Som.md"}
+    filtrado = api.get("/api/grafo", params={"visao": "categorias", "q": "@ondas"}).json()
+    assert {n["id"] for n in filtrado["nos"]} == {"cat:Física", "cat:Física/Ondas", "notas/Física/Ondas/Som.md"}
 
 
 def test_cards_fila_e_responder(api):

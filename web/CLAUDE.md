@@ -93,8 +93,13 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
 - Fonte: Inter variável embutida (`estilos/fontes`, licença OFL ao lado).
 - Barras de rolagem: flutuantes (`useRolagem`; as nativas ficam ocultas por CSS). No explorador
   quem rola é a árvore (cabeçalho e filtro ficam fora), com o polegar laranja (`.rolagem-destaque`).
-- Grafo: só 3 ilhas coloridas (paleta GNOME validada, `features/grafo/cores.ts`) + "Outras
-  ilhas" em cinza; o resto pelos tokens `--grafo-*` e `--accent-bg`.
+- Grafo (`features/grafo/`, regras puras em `modelo.ts`): visões no `.alternador` do topo (`?visao=`,
+  padrão notas). Linguagem comum: **ponto cheio = nota, anel = categoria**; cor = ilha (notas) ou ramo de
+  primeiro nível (categorias), só 3 cores (paleta GNOME validada, `cores.ts`) + cinza para o resto; na visão
+  por categorias toda nota é cinza. Setas: `--grafo-seta`; linhas `--grafo-link`; links mútuos curvam.
+  Laranja (`--accent-bg`) só para o que o usuário aponta: mouse (nó + vizinhos, o resto apaga) e busca.
+  Forças: colisão pelo raio + folga (perto sem encostar), puxão leve ao centro e esfriamento lento.
+  Clicar numa nota abre em outra aba; numa categoria, filtra o explorador.
 
 ## Editor (`features/editor/`, carregado sob demanda)
 - Modo por aba na URL: `/nota/X?modo=editar` (`chave()` ignora o `modo`, então Ler/Editar é a mesma

@@ -1,4 +1,4 @@
-"""Grafo das notas: links sem direção (A cita B = A e B ligadas), ilhas e estatísticas."""
+"""Grafo das notas: links com direção (A cita B = A → B); ilhas e estatísticas ignoram a direção."""
 
 from __future__ import annotations
 
@@ -21,9 +21,10 @@ class GraphStats:
 @dataclass
 class Graph:
     nodes: dict[str, dict]  # path -> {title, tags}
-    edges: set[tuple[str, str]]  # sem direção: (a, b) com a < b
+    edges: set[tuple[str, str]]  # sem direção: (a, b) com a < b (ilhas, estatísticas)
     broken: list[tuple[str, str]]
     component: dict[str, int]
+    directed: set[tuple[str, str]] = field(default_factory=set)  # (origem, destino): origem cita destino
 
 
 def _components(nodes: list[str], edges: set[tuple[str, str]]) -> dict[str, int]:
@@ -56,6 +57,7 @@ def build_graph(index: Index) -> Graph:
     nodes = {n.path: {"title": n.title, "tags": n.tags} for n in notes}
     smap = index.slug_map()
     edges: set[tuple[str, str]] = set()
+    directed: set[tuple[str, str]] = set()
     broken: list[tuple[str, str]] = []
     for src, target_lc, target in index.all_edges():
         dst = smap.get(target_lc)
@@ -63,7 +65,8 @@ def build_graph(index: Index) -> Graph:
             broken.append((src, target))
         elif dst != src:
             edges.add((min(src, dst), max(src, dst)))
-    return Graph(nodes, edges, broken, _components(list(nodes), edges))
+            directed.add((src, dst))
+    return Graph(nodes, edges, broken, _components(list(nodes), edges), directed)
 
 
 def compute_stats(graph: Graph) -> GraphStats:
@@ -91,7 +94,8 @@ def filtrar(
     categorias: list[str] | None = None,
     isoladas: bool = True,
 ) -> tuple[list[str], list[tuple[str, str]]]:
-    """Notas (paths, em ordem) e arestas que sobram; ``tags`` e ``categorias`` precisam todas casar.
+    """Notas (paths, em ordem) e arestas com direção (origem, destino) que sobram; ``tags`` e
+    ``categorias`` precisam todas casar.
 
     Com ``isoladas=False``, some quem ficou sem nenhuma aresta depois do filtro.
     """
@@ -100,7 +104,7 @@ def filtrar(
         for p, n in graph.nodes.items()
         if all(tem_tag(n["tags"], t) for t in tags or []) and (not categorias or em_todas(p, categorias))
     }
-    edges = sorted((a, b) for a, b in graph.edges if a in keep and b in keep)
+    edges = sorted((a, b) for a, b in graph.directed if a in keep and b in keep)
     if not isoladas:
         keep &= {p for e in edges for p in e}
     return sorted(keep), edges
