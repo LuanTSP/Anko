@@ -18,6 +18,10 @@ await explorar("Matemática"); await sleep(1000);
 await explorar("Cálculo"); await sleep(1000);
 s = await abas(); check("explorador abre outra aba e foca a já aberta", s.t.join("|") === "Cálculo|Matemática" && s.ativa === "Cálculo", JSON.stringify(s));
 check("Navegação no painel direito", (await ev(`document.querySelector('#direita .barra-titulo').textContent`)) === "Navegação" && (await ev(`document.querySelectorAll('#direita .navegacao a').length`)) > 0);
+check("título longo na Navegação vira reticências", await ev(`(() => {
+  const t = document.querySelector('#direita .navegacao-texto'); const antes = t.textContent; t.textContent = 'Um título comprido '.repeat(8);
+  const d = document.getElementById('direita'); const ok = t.scrollWidth > t.clientWidth && t.getBoundingClientRect().right <= d.getBoundingClientRect().right + 0.5;
+  t.textContent = antes; return ok; })()`));
 
 // grafo
 await atividade("grafo"); await sleep(1800);
