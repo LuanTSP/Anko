@@ -64,6 +64,8 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   5px (`--vao`) sobre `--shell-bg`; as divisórias são esse vão.
   Contorno fino dos painéis: `--borda-painel` (escuro no tema claro, claro no escuro). A coluna das
   atividades mede `--w-atividades` (50px), com botões de `--h-atividade` (36px).
+- Abas: a ativa tem superfície `--aba-ativa-bg`, contorno `--borda-painel`, traço embaixo e ícone na cor de
+  destaque; as inativas não têm fundo nem separador (só o hover).
 - **Densidade compacta**: texto 14px, grade de 5px (`--s1..--s5`), controles 30px
   (`--h-botao`), linhas 28px (`--h-linha`), miúdos 22px (`--h-mini`). Tamanho novo = token.
 - **Raios concêntricos, só três**: `--r-painel` 13 · `--r` 8 (controles de 30px) ·
