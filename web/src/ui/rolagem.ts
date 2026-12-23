@@ -22,33 +22,47 @@ export function useRolagem(ref: RefObject<HTMLElement | null>, eixo: "x" | "y", 
     let perto = false; // mouse sobre o indicador
     let arrastando = false;
 
-    function medir() {
+    // Geometria guardada: medir (getBoundingClientRect, scrollHeight) só quando o painel ou o conteúdo
+    // muda de tamanho. A cada rolagem só se move o indicador com transform, sem layout nem pintura.
+    interface Medidas { r: DOMRect; total: number; vis: number; trilho: number; tam: number }
+    let medidas: Medidas | null = null;
+    let suja = true;
+    function medir(): Medidas | null {
+      if (!suja) return medidas;
+      suja = false;
       const r = el!.getBoundingClientRect();
-      if (!r.width || !r.height) return null; // painel fechado
       const total = y ? el!.scrollHeight : el!.scrollWidth;
       const vis = y ? el!.clientHeight : el!.clientWidth;
-      if (total <= vis + 1) return null; // nada para rolar
-      const pos = y ? el!.scrollTop : el!.scrollLeft;
+      if (!r.width || !r.height || total <= vis + 1) {
+        medidas = null; // painel fechado ou nada para rolar
+        return null;
+      }
       const trilho = (y ? r.height : r.width) - 2 * MARGEM;
       const tam = Math.max(MINIMO, (trilho * vis) / total);
-      const desl = (trilho - tam) * Math.min(1, Math.max(0, pos / (total - vis)));
-      return { r, total, vis, trilho, tam, desl };
+      medidas = { r, total, vis, trilho, tam };
+      if (y) {
+        t.style.left = r.right - esp - MARGEM + "px";
+        t.style.top = r.top + MARGEM + "px";
+        t.style.height = tam + "px";
+      } else {
+        t.style.top = r.bottom - esp - 1 + "px";
+        t.style.left = r.left + MARGEM + "px";
+        t.style.width = tam + "px";
+      }
+      return medidas;
     }
+    const sujar = () => {
+      suja = true;
+    };
     function posicionar() {
       const m = medir();
       if (!m) {
         t.classList.remove("visivel");
         return null;
       }
-      if (y) {
-        t.style.left = m.r.right - esp - MARGEM + "px";
-        t.style.top = m.r.top + MARGEM + m.desl + "px";
-        t.style.height = m.tam + "px";
-      } else {
-        t.style.top = m.r.bottom - esp - 1 + "px";
-        t.style.left = m.r.left + MARGEM + m.desl + "px";
-        t.style.width = m.tam + "px";
-      }
+      const pos = y ? el!.scrollTop : el!.scrollLeft;
+      const desl = (m.trilho - m.tam) * Math.min(1, Math.max(0, pos / (m.total - m.vis)));
+      t.style.transform = y ? `translate3d(0, ${desl}px, 0)` : `translate3d(${desl}px, 0, 0)`;
       return m;
     }
     function agendar() {
@@ -63,6 +77,7 @@ export function useRolagem(ref: RefObject<HTMLElement | null>, eixo: "x" | "y", 
       agendar();
     }
     function esconder() {
+      sujar();
       if (arrastando) return;
       perto = false;
       t.classList.remove("visivel");
@@ -85,30 +100,57 @@ export function useRolagem(ref: RefObject<HTMLElement | null>, eixo: "x" | "y", 
       arrastando = true;
       t.setPointerCapture(e.pointerId);
       t.classList.add("arrastando");
-      document.body.classList.add("arrastando-rolagem");
+      // sem classe no <body> (recalcularia o estilo da página inteira): só barra a seleção de texto
+      document.addEventListener("selectstart", semSelecao);
+      // a posição nova entra no máximo uma vez por quadro
+      let alvo = pos0;
+      let quadro = 0;
+      const aplicar = () => {
+        quadro = 0;
+        if (y) el!.scrollTop = alvo;
+        else el!.scrollLeft = alvo;
+      };
       const mover = (ev: PointerEvent) => {
-        const v = pos0 + ((y ? ev.clientY : ev.clientX) - inicio) * fator;
-        if (y) el!.scrollTop = v;
-        else el!.scrollLeft = v;
+        alvo = pos0 + ((y ? ev.clientY : ev.clientX) - inicio) * fator;
+        if (!quadro) quadro = window.requestAnimationFrame(aplicar);
       };
       const soltar = () => {
         t.removeEventListener("pointermove", mover);
         t.removeEventListener("pointerup", soltar);
         t.removeEventListener("pointercancel", soltar);
+        document.removeEventListener("selectstart", semSelecao);
+        if (quadro) {
+          window.cancelAnimationFrame(quadro);
+          aplicar();
+        }
         arrastando = false;
         t.classList.remove("arrastando");
-        document.body.classList.remove("arrastando-rolagem");
         agendar();
       };
       t.addEventListener("pointermove", mover);
       t.addEventListener("pointerup", soltar);
       t.addEventListener("pointercancel", soltar);
     }
+    const semSelecao = (e: Event) => e.preventDefault();
     const polegarPerto = () => {
       if (!t.classList.contains("visivel")) return; // escondido não acorda com o mouse
       perto = true;
       agendar();
     };
+
+    // o painel ou o conteúdo (filhos diretos) mudou de tamanho: medir de novo na próxima rolagem
+    const ro = new ResizeObserver(sujar);
+    const observarFilhos = () => {
+      ro.disconnect();
+      ro.observe(el);
+      for (const f of el.children) ro.observe(f);
+    };
+    observarFilhos();
+    const mo = new MutationObserver(() => {
+      sujar();
+      observarFilhos();
+    });
+    mo.observe(el, { childList: true });
 
     el.addEventListener("scroll", mostrar, { passive: true });
     t.addEventListener("pointerdown", aoPressionar);
@@ -117,6 +159,9 @@ export function useRolagem(ref: RefObject<HTMLElement | null>, eixo: "x" | "y", 
     window.addEventListener("resize", esconder);
     return () => {
       window.clearTimeout(timer);
+      ro.disconnect();
+      mo.disconnect();
+      document.removeEventListener("selectstart", semSelecao);
       el.removeEventListener("scroll", mostrar);
       window.removeEventListener("resize", esconder);
       t.remove();

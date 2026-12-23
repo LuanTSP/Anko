@@ -95,6 +95,8 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
 - Barras de rolagem: flutuantes (`useRolagem`; as nativas ficam ocultas por CSS). Aparecem **só ao rolar**
   (passar o mouse na borda não mostra, a pedido do usuário); visíveis, podem ser arrastadas. No explorador
   quem rola é a árvore (cabeçalho e filtro ficam fora), com o polegar laranja (`.rolagem-destaque`).
+  O polegar se move só por `transform` (a medida fica guardada e o ResizeObserver a renova); o hover usa `scale`. Ao arrastar,
+  nada de classe no `<body>` (recalcularia o estilo da página toda): a seleção é barrada no `selectstart`.
 - Grafo (`features/grafo/`, regras puras em `modelo.ts`): visões Notas | Categorias | Tags no `.alternador`
   do topo (`?visao=`, padrão notas). Linguagem comum: **ponto cheio = nota, anel = categoria ou tag**
   (`ehAnel`); cor = ilha (notas, tags) ou ramo de primeiro nível (categorias), só 3 cores (paleta GNOME
@@ -147,7 +149,9 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   que passou do topo do centro (no fim da rolagem, o último visível); títulos recolhidos não contam.
   Ramos recolhíveis: seta em quem tem subtópicos; estado na sessão (`anko:navegacao:<slug>`), chaveado pelo
   caminho dos textos (`chaveDe`), então vale na leitura e na edição. Atual escondido num ramo recolhido:
-  marca o ramo (`marcado`).
+  marca o ramo (`marcado`). Desempenho (notas com centenas de títulos): o atual vem de um IntersectionObserver (nada é
+  medido a cada quadro), atualiza no máximo a cada 120 ms, a árvore é memorizada (`Ramo`) e os ramos de cima fora da vista
+  têm `content-visibility: auto`; cada troca do destaque custa um quadro com a página inteira.
   Na edição, o editor (`editor/navegacao.ts`) tira os títulos do texto ao vivo (`titulosDoTexto`) e os
   publica em `notas/navegacaoEdicao.ts` (zustand, sem CodeMirror); ali os itens são botões (sem `href`,
   senão o interceptador de links trata como âncora) que rolam o editor e põem o cursor no título.
@@ -170,6 +174,10 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
 - `scripts/e2e/explorador.mjs` ALTERA o vault: depois rode `scripts/dev.sh --limpar`.
 
 ## Armadilhas já encontradas
+- Leitura com `content-visibility: auto` em cada bloco de `.nota-corpo .markdown` (notas grandes rolam leves). Isso prende a
+  pintura à caixa do bloco (`overflow-clip-margin` deixa as setas das dobras aparecerem) e não deixa as margens de dentro
+  escaparem (as do primeiro/último item das listas são zeradas em `nota.css`). Algo novo que desenhe fora do bloco precisa caber
+  nessa margem.
 - `offsetLeft` é relativo ao `offsetParent`: contêineres medidos assim precisam de `position: relative`.
 - Uma `EventSource` aberta por página no cache de voltar/avançar segura uma conexão: por isso
   `eventos.ts` fecha no `pagehide`. O servidor também encerra cada fluxo (`DURACAO`).

@@ -15,6 +15,18 @@
 .nota-prop dd { display: flex; align-items: center; min-height: var(--h-botao); margin: 0; min-width: 0; }
 .nota-corpo.com-titulo .markdown > h1:first-child { visibility: hidden; height: 0; margin: 0; padding: 0; overflow: hidden; } /* já está no cabeçalho */
 
+/* Notas grandes (centenas de títulos, KaTeX): o navegador não desenha os blocos fora da tela. Cada bloco
+   de topo ganha contenção, o que tem dois efeitos colaterais, compensados aqui:
+   - a pintura fica presa à caixa do bloco: overflow-clip-margin deixa as setas das dobras (à esquerda) visíveis;
+   - as margens de dentro não escapam mais da lista: tira-se a do primeiro e a do último item (a da lista já é maior). */
+.nota-corpo .markdown > * { content-visibility: auto; contain-intrinsic-size: auto 2em; overflow-clip-margin: 3em; }
+.nota-corpo .markdown > :is(ul, ol, section) > :first-child,
+.nota-corpo .markdown > :is(ul, ol, section) > :first-child > :first-child,
+.nota-corpo .markdown > :is(ul, ol, section) > :first-child > :first-child > :first-child { margin-top: 0; }
+.nota-corpo .markdown > :is(ul, ol, section) > :last-child,
+.nota-corpo .markdown > :is(ul, ol, section) > :last-child > :last-child,
+.nota-corpo .markdown > :is(ul, ol, section) > :last-child > :last-child > :last-child { margin-bottom: 0; }
+
 /* campo de tags: etiquetas + entrada sem moldura; a moldura aparece no hover/foco */
 .campo-tags {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; min-height: var(--h-botao);

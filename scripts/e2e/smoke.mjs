@@ -18,6 +18,10 @@ await explorar("Matemática"); await sleep(1000);
 await explorar("Cálculo"); await sleep(1000);
 s = await abas(); check("explorador abre outra aba e foca a já aberta", s.t.join("|") === "Cálculo|Matemática" && s.ativa === "Cálculo", JSON.stringify(s));
 check("Navegação no painel direito", (await ev(`document.querySelector('#direita .barra-titulo').textContent`)) === "Navegação" && (await ev(`document.querySelectorAll('#direita .navegacao a').length`)) > 0);
+check("título longo na Navegação vira reticências", await ev(`(() => {
+  const t = document.querySelector('#direita .navegacao-texto'); const antes = t.textContent; t.textContent = 'Um título comprido '.repeat(8);
+  const d = document.getElementById('direita'); const ok = t.scrollWidth > t.clientWidth && t.getBoundingClientRect().right <= d.getBoundingClientRect().right + 0.5;
+  t.textContent = antes; return ok; })()`));
 
 // grafo
 await atividade("grafo"); await sleep(1800);
@@ -88,6 +92,17 @@ await mouse("mouseMoved", borda.x - 40, borda.y); await mouse("mouseMoved", bord
 check("mouse perto da borda não mostra a barra de rolagem", !(await polegarVisivel()));
 await ev(`document.getElementById('centro').scrollBy(0, 80)`); await sleep(150);
 check("rolar mostra a barra de rolagem", await polegarVisivel());
+// arrastar o polegar rola o centro (no máximo uma vez por quadro) sem mexer no <body> nem selecionar texto
+const polegar = await ev(`(() => { const r = [...document.querySelectorAll('.rolagem-polegar.rolagem-y.visivel')].find(t => t.getBoundingClientRect().left > document.getElementById('centro').getBoundingClientRect().left).getBoundingClientRect(); return JSON.stringify({x: r.left + r.width / 2, y: r.top + 4}); })()`).then(JSON.parse);
+const rolagem0 = await ev(`document.getElementById('centro').scrollTop`);
+await mouse("mouseMoved", polegar.x, polegar.y);
+await send("Input.dispatchMouseEvent", { type: "mousePressed", x: polegar.x, y: polegar.y, button: "left", buttons: 1, clickCount: 1 });
+for (let i = 1; i <= 6; i++) await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: polegar.x, y: polegar.y + i * 5, button: "left", buttons: 1 });
+await sleep(100);
+check("arrastar o polegar rola o centro", (await ev(`document.getElementById('centro').scrollTop`)) > rolagem0);
+check("arrastando, nada muda no <body> e nada fica selecionado", (await ev(`document.body.className.includes('rolagem')`)) === false && (await ev(`String(getSelection())`)) === "");
+check("o polegar acompanha a rolagem (transform)", await ev(`/translate/.test([...document.querySelectorAll('.rolagem-polegar.rolagem-y.arrastando')][0]?.style.transform ?? '')`));
+await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: polegar.x, y: polegar.y + 30, button: "left", buttons: 0, clickCount: 1 });
 await mouse("mouseMoved", borda.x - 300, borda.y); await sleep(1300);
 check("a barra some depois de parar de rolar", !(await polegarVisivel()));
 await ev(`document.getElementById('centro').scrollTo(0, 0)`);
