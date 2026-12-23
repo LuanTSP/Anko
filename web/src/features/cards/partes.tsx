@@ -23,7 +23,7 @@ export function NavCards({ visao, f }: { visao: "revisar" | "todos"; f: FiltrosC
   const q = qs(comuns(f));
   const aRevisar = (r?.pendentes ?? 0) + (r?.novos ?? 0);
   return (
-    <nav className="segmentos" aria-label="Visões dos cards">
+    <nav className="segmentos alternador" aria-label="Visões dos cards">
       <a href={"/cards" + q} className={visao === "revisar" ? "ativo" : undefined} aria-current={visao === "revisar" ? "page" : undefined}>
         Revisar{aRevisar > 0 && <span className="contagem atencao-4">{aRevisar}</span>}
       </a>
