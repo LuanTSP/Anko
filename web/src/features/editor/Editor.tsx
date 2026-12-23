@@ -13,6 +13,7 @@ import { completarLinks, completarTags } from "./completar";
 import { colarImagens } from "./imagens";
 import { sintaxeAnko } from "./markdown";
 import { abrirMenuEditor, menuEditor } from "./menu";
+import { navegacaoEditor } from "./navegacao";
 import { destaque, frases } from "./tema";
 
 export interface PropsEditor {
@@ -57,6 +58,7 @@ export default function Editor({ inicial, externo, aoMudar, aoSalvar, aoAlternar
           markdown({ base: markdownLanguage, extensions: [sintaxeAnko], addKeymap: true }),
           pasteURLAsLink,
           colarImagens,
+          navegacaoEditor,
           closeBrackets(),
           EditorState.languageData.of(() => [{ closeBrackets: { brackets: ["[", "("] } }]), // aspas não: atrapalham o texto
           autocompletion({ override: [completarLinks, completarTags], icons: false }),

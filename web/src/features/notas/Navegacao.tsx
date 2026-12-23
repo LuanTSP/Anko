@@ -1,11 +1,14 @@
 // Painel direito da nota: navegação pelos títulos #, ## e ### em árvore; o título em que a
-// leitura está fica na cor de destaque (acompanha a rolagem do centro).
+// leitura está fica na cor de destaque (acompanha a rolagem do centro). No modo de edição, os
+// títulos, o atual e o "ir até" vêm do editor (navegacaoEdicao.ts), ao vivo enquanto se digita.
 import "./navegacao.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
+import { ehCelular, usePaineis } from "../../app/layout/paineis";
 import { CabecalhoPainel } from "../../app/layout/partes";
-import { arvore, NIVEL_MAXIMO, type No } from "./arvore";
+import { arvore, indiceAtual, NIVEL_MAXIMO, type No } from "./arvore";
 import { useNota } from "./consultas";
+import { useNavegacaoEdicao } from "./navegacaoEdicao";
 
 /** O título atual: o último que já passou do topo do centro (ignora os escondidos numa seção recolhida). */
 function useAtual(ids: string[]): string | null {
@@ -20,13 +23,12 @@ function useAtual(ids: string[]): string | null {
       // no fim da rolagem, os últimos títulos não chegam ao topo: vale o último que aparece na tela
       const noFim = centro.scrollTop > 0 && centro.scrollTop + centro.clientHeight >= centro.scrollHeight - 2;
       const limite = noFim ? caixa.bottom - 24 : caixa.top + 64; // 64: um pouco abaixo do scroll-margin-top (50) dos títulos
-      let id: string | null = null;
-      for (const i of ids) {
+      const tops = ids.map((i) => {
         const h = document.getElementById(i);
-        if (!h || !centro.contains(h) || h.offsetParent === null) continue;
-        if (id === null || h.getBoundingClientRect().top <= limite) id = i;
-        else break;
-      }
+        return h && centro.contains(h) && h.offsetParent !== null ? h.getBoundingClientRect().top : null;
+      });
+      const k = indiceAtual(tops, limite);
+      const id = k >= 0 ? ids[k] : null;
       setAtual(id);
     };
     const pedir = () => {
@@ -46,13 +48,30 @@ function useAtual(ids: string[]): string | null {
   return atual;
 }
 
-function Ramo({ nos, atual }: { nos: No[]; atual: string | null }) {
+function escolher(ir: (id: string) => void, id: string) {
+  if (ehCelular()) usePaineis.getState().fecharGavetas();
+  ir(id);
+}
+
+function Ramo({ nos, atual, ir }: { nos: No[]; atual: string | null; ir?: (id: string) => void }) {
   return (
     <ul>
       {nos.map((n) => (
         <li key={n.id}>
           <a
-            href={"#" + encodeURIComponent(n.id)}
+            // na leitura é uma âncora (o interceptador de links rola); na edição, um botão que chama o editor
+            {...(ir
+              ? {
+                  role: "button",
+                  tabIndex: 0,
+                  onClick: () => escolher(ir, n.id),
+                  onKeyDown: (e: React.KeyboardEvent) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    escolher(ir, n.id);
+                  },
+                }
+              : { href: "#" + encodeURIComponent(n.id) })}
             data-alvo={n.id}
             title={n.texto}
             className={n.id === atual ? "ativo" : undefined}
@@ -60,7 +79,7 @@ function Ramo({ nos, atual }: { nos: No[]; atual: string | null }) {
           >
             {n.texto}
           </a>
-          {n.filhos.length > 0 && <Ramo nos={n.filhos} atual={atual} />}
+          {n.filhos.length > 0 && <Ramo nos={n.filhos} atual={atual} ir={ir} />}
         </li>
       ))}
     </ul>
@@ -70,9 +89,13 @@ function Ramo({ nos, atual }: { nos: No[]; atual: string | null }) {
 export function Navegacao() {
   const slug = useParams().slug ?? "";
   const { data } = useNota(slug);
-  const nos = useMemo(() => arvore(data?.topicos ?? []), [data]);
-  const ids = useMemo(() => (data?.topicos ?? []).filter((t) => t.nivel <= NIVEL_MAXIMO).map((t) => t.id), [data]);
-  const atual = useAtual(ids);
+  const edicao = useNavegacaoEdicao();
+  const editando = edicao.ativo;
+  const topicos = editando ? edicao.titulos : data?.topicos;
+  const nos = useMemo(() => arvore(topicos ?? []), [topicos]);
+  const ids = useMemo(() => (editando ? [] : (data?.topicos ?? []).filter((t) => t.nivel <= NIVEL_MAXIMO).map((t) => t.id)), [data, editando]);
+  const atualLeitura = useAtual(ids);
+  const atual = editando ? edicao.atual : atualLeitura;
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -84,10 +107,10 @@ export function Navegacao() {
       <CabecalhoPainel titulo="Navegação" />
       {nos.length > 0 && (
         <nav className="navegacao" aria-label="Navegação da nota" ref={ref}>
-          <Ramo nos={nos} atual={atual} />
+          <Ramo nos={nos} atual={atual} ir={editando ? edicao.ir : undefined} />
         </nav>
       )}
-      {data && !nos.length && <p className="sutil pequeno painel-vazio">Esta nota não tem títulos.</p>}
+      {(data || editando) && !nos.length && <p className="sutil pequeno painel-vazio">Esta nota não tem títulos.</p>}
     </>
   );
 }

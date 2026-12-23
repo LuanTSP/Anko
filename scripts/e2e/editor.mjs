@@ -207,6 +207,25 @@ await ev(`[...document.querySelectorAll('#direita a')].find(a => a.textContent.t
 check("tópico de uma seção recolhida abre a seção", await visivel("#detalhe"));
 await ev(`document.querySelector('.markdown li.dobravel > .dobra').click()`); await sleep(150);
 check("recolher item esconde a sublista", !(await ev(`[...document.querySelectorAll('.markdown li li')].some(li => li.offsetParent)`)));
+// --- Navegação também no modo de edição (títulos do texto, ao vivo)
+await ev(`sessionStorage.clear()`);
+await ir("/nota/Tipografia?modo=editar", 2000);
+const navTextos = () => ev(`[...document.querySelectorAll('#direita .navegacao a')].map(a => a.textContent)`);
+check("edição: a mesma árvore no painel", JSON.stringify(await navTextos()) === JSON.stringify(["Tipografia", "Listas", "Detalhe", "Tabela"]), JSON.stringify(await navTextos()));
+check("edição: no topo, o atual é o primeiro", (await atualNav()) === "Tipografia");
+await irParaFim();
+await digitar("\n\n## Seção nova");
+await sleep(400);
+check("edição: título digitado aparece na hora", (await navTextos()).includes("Seção nova"), JSON.stringify(await navTextos()));
+await ev(`[...document.querySelectorAll('#direita .navegacao a')].find(a => a.textContent === 'Detalhe').click()`); await sleep(500);
+check("edição: clicar leva o cursor para o título", await ev(`(() => { const s = getSelection(); const l = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement).closest('.cm-line'); return !!l && l.textContent === '### Detalhe'; })()`));
+check("edição: e rola até ele, perto do topo", await ev(`(() => { const l = [...document.querySelectorAll('.cm-line')].find(x => x.textContent === '### Detalhe'); const d = l.getBoundingClientRect().top - document.getElementById('centro').getBoundingClientRect().top; return d > 20 && d < 80; })()`));
+check("edição: o atual passa a ser o título clicado", (await atualNav()) === "Detalhe", await atualNav());
+await foto("navegacao-edicao");
+await ev(`document.getElementById('centro').scrollTop = 0`); await sleep(400);
+check("edição: rolar ao topo volta o atual", (await atualNav()) === "Tipografia", await atualNav());
+await tecla("e", CTRL, "KeyE"); await sleep(1200);
+check("de volta à leitura, o painel segue funcionando", (await navTextos()).includes("Seção nova") && (await atualNav()) === "Tipografia", JSON.stringify(await navTextos()));
 await ev(`sessionStorage.clear()`);
 rmSync(`${VAULT}/notas/Tipografia.md`);
 

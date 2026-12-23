@@ -8,3 +8,4 @@
 .navegacao a:hover { opacity: 1; }
 .navegacao a.ativo { color: var(--accent); background: var(--atencao-1); opacity: 1; font-weight: 700; }
 .navegacao a.ativo:hover { color: var(--accent); background: var(--atencao-2); }
+.navegacao a[role="button"] { cursor: pointer; }
