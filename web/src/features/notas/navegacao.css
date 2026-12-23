@@ -2,10 +2,23 @@
    as regras de .navigation-sidebar do shell.css, como o explorador. */
 .navegacao { padding: 0 var(--s1) var(--s4); font-size: 90%; }
 .navegacao ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
-.navegacao ul ul { margin-left: 13px; padding-left: 4px; border-left: 1px solid var(--borda); }
-.navegacao a { display: block; line-height: var(--h-linha); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.85; }
+.navegacao ul ul { margin-left: 9px; padding-left: 3px; border-left: 1px solid var(--borda); } /* guia sob o centro da seta */
+.navegacao a { line-height: var(--h-linha); opacity: 0.85; }
+.navegacao-texto { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.navegacao a .icone { opacity: 0.7; }
+.navegacao a.ativo .icone { opacity: 1; }
 .navegacao > ul > li > a { font-weight: 600; }
 .navegacao a:hover { opacity: 1; }
 .navegacao a.ativo { color: var(--accent); background: var(--atencao-1); opacity: 1; font-weight: 700; }
 .navegacao a.ativo:hover { color: var(--accent); background: var(--atencao-2); }
 .navegacao a[role="button"] { cursor: pointer; }
+
+/* ramos recolhíveis: seta antes do item (vão do mesmo tamanho nos que não têm filhos, para alinhar) */
+.navegacao-linha { display: flex; align-items: center; gap: 2px; }
+.navegacao-linha > a { flex: 1; min-width: 0; }
+.navegacao-dobra { flex: none; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: var(--r-mini); background: none; color: inherit; }
+button.navegacao-dobra { cursor: pointer; opacity: 0.55; }
+button.navegacao-dobra:hover { opacity: 1; background: var(--cinza-1); }
+button.navegacao-dobra:focus-visible { opacity: 1; outline: 2px solid var(--accent-bg); }
+.navegacao-dobra .icone { width: 12px; height: 12px; rotate: 90deg; transition: rotate 0.12s; }
+.navegacao-dobra[aria-expanded="false"] .icone { rotate: 0deg; }

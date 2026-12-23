@@ -38,6 +38,9 @@ describe("prefixar", () => {
     expect(mostra(c.prefixar(t("## Tít|ulo"), "h1"))).toBe("# Tít|ulo");
     expect(mostra(c.prefixar(t("# Tít|ulo"), "h1"))).toBe("Tít|ulo");
     expect(mostra(c.prefixar(t("### Tít|ulo"), "normal"))).toBe("Tít|ulo");
+    expect(mostra(c.prefixar(t("Tít|ulo"), "h6"))).toBe("###### Tít|ulo");
+    expect(mostra(c.prefixar(t("###### Tít|ulo"), "h4"))).toBe("#### Tít|ulo");
+    expect(mostra(c.prefixar(t("#### Tít|ulo"), "h4"))).toBe("Tít|ulo");
   });
   it("lista numerada conta as linhas e pula as vazias", () => {
     expect(mostra(c.prefixar(t("[a\nb\n\nc]"), "numerada"))).toBe("[1. a\n2. b\n\n3. c]");

@@ -17,6 +17,8 @@
 .arvore details[open] > summary .pasta-aberta { display: block; }
 .arvore summary .icone { opacity: 0.8; }
 .arvore details[open] > summary .icone { opacity: 1; }
+.arvore-item .icone { opacity: 0.8; }
+.arvore-item.ativo .icone { opacity: 1; }
 .resultados-busca { gap: 3px; }
 .resultados-busca li { display: block; }
 .resultados-busca .trecho { display: block; padding: 0 8px 3px; opacity: var(--dim-opacity); font-size: 82%; line-height: 1.35; overflow-wrap: anywhere; }

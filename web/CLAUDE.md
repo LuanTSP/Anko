@@ -4,7 +4,7 @@ React 19 + TypeScript + Vite: o único cliente do Anko (o htmx saiu na fase 4 de
 `docs/arquitetura.md`). Fala com o servidor **só pela API JSON** (`/api/*`), mais `/arquivo/*`
 para anexos e o SSE `/api/eventos`. Página única no estilo VS Code: barra de atividades (Notas,
 Grafo, Cards) · explorador (esquerda) · barra de abas + **centro** · painel **direita**: na nota, a
-**Navegação** (títulos #, ##, ### em árvore; o atual na cor de destaque); nas outras telas fica em
+**Navegação** (títulos # a ###### em árvore; o atual na cor de destaque); nas outras telas fica em
 branco por decisão do usuário (nada novo ali sem ele pedir).
 
 ## Comandos (dentro de `web/`)
@@ -62,6 +62,8 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   texto). Claro/escuro segue o sistema. Nada de hex solto fora do `:root`.
 - **Painéis flutuantes**: explorador, centro e direita têm raio `--r-painel` e um vão de
   5px (`--vao`) sobre `--shell-bg`; as divisórias são esse vão.
+  Contorno fino dos painéis: `--borda-painel` (escuro no tema claro, claro no escuro). A coluna das
+  atividades mede `--w-atividades` (50px), com botões de `--h-atividade` (36px).
 - **Densidade compacta**: texto 14px, grade de 5px (`--s1..--s5`), controles 30px
   (`--h-botao`), linhas 28px (`--h-linha`), miúdos 22px (`--h-mini`). Tamanho novo = token.
 - **Raios concêntricos, só três**: `--r-painel` 13 · `--r` 8 (controles de 30px) ·
@@ -77,6 +79,10 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   (largo), `.pequeno`, `.icone-botao`, `.ligados`. Superfícies: `.cartao`, `.lista-caixa`,
   `.status`, `.estado-*`, `.tag`, `.chip`.
 - Ícones: `<Icone nome="..." />` (`ui/Icone.tsx`, sprite 16×16, traço 1.5, `currentColor`).
+  Só traço (nada preenchido), cantos arredondados. **Todo item de menu e de lista do explorador/navegação
+  tem ícone** (`ItemMenu.icone` é obrigatório). Títulos: `titulo` (#) e `h1`…`h6` (# com o nível, até onde o markdown vai);
+  nota `nota`, pasta `pasta`/`pasta-aberta`, cards `cards` (flashcard frente/verso, não confundir com `copiar`).
+  Ícone novo: desenhe no mesmo traço e confira ampliado ao lado dos outros antes de usar.
 - Fonte: Inter variável embutida (`estilos/fontes`, licença OFL ao lado).
 - Barras de rolagem: flutuantes (`useRolagem`; as nativas ficam ocultas por CSS). No explorador
   quem rola é a árvore (cabeçalho e filtro ficam fora), com o polegar laranja (`.rolagem-destaque`).
@@ -96,8 +102,11 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
 - `comandos.ts`: formatação como **funções puras** (texto + seleção → texto + seleção, com testes);
   `menu.ts` monta o menu de botão direito / botão "Aa" e os atalhos Ctrl+B/I/K, aplicando só o trecho
   que mudou. Comando novo: função em `comandos.ts` + teste + item em `itensDoMenu`.
-- Navegação (`features/notas/Navegacao.tsx`, `arvore.ts` testado): só #, ## e ###; o atual é o último título
+- Navegação (`features/notas/Navegacao.tsx`, `arvore.ts` testado): todos os níveis (# a ######); o atual é o último título
   que passou do topo do centro (no fim da rolagem, o último visível); títulos recolhidos não contam.
+  Ramos recolhíveis: seta em quem tem subtópicos; estado na sessão (`anko:navegacao:<slug>`), chaveado pelo
+  caminho dos textos (`chaveDe`), então vale na leitura e na edição. Atual escondido num ramo recolhido:
+  marca o ramo (`marcado`).
   Na edição, o editor (`editor/navegacao.ts`) tira os títulos do texto ao vivo (`titulosDoTexto`) e os
   publica em `notas/navegacaoEdicao.ts` (zustand, sem CodeMirror); ali os itens são botões (sem `href`,
   senão o interceptador de links trata como âncora) que rolam o editor e põem o cursor no título.

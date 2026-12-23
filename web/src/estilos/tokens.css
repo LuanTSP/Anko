@@ -41,6 +41,7 @@
   --headerbar-shade: rgb(0 0 6 / 14%);
   --sidebar-bg: #e3e3e7;
   --sidebar-shade: rgb(0 0 6 / 10%);
+  --borda-painel: var(--sidebar-shade);   /* contorno fino dos três painéis: escuro no claro */
   --secondary-sidebar-bg: #eaeaed;
   --card-bg: #ffffff;
   --card-shade: rgb(0 0 6 / 10%);
@@ -91,6 +92,8 @@
   --h-botao: 30px; --h-linha: 28px; --h-mini: 22px;
   --barra-pad: var(--s1);
   --h-barra: calc(var(--h-botao) + 2 * var(--barra-pad));   /* 40px */
+  --w-atividades: 50px;   /* coluna das atividades (Notas, Grafo, Cards): botões de 36px */
+  --h-atividade: 36px;
   --curva: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --transicao: 200ms var(--curva);
   --sombra-card: 0 0 0 1px rgb(0 0 6 / 3%), 0 1px 3px 1px rgb(0 0 6 / 7%), 0 2px 6px 2px rgb(0 0 6 / 3%);
@@ -110,6 +113,7 @@
     --headerbar-shade: rgb(0 0 6 / 50%);
     --sidebar-bg: #242428;
     --sidebar-shade: rgb(0 0 6 / 36%);
+    --borda-painel: rgb(255 255 255 / 16%);   /* no escuro, contorno claro */
     --secondary-sidebar-bg: #212125;
     --card-bg: rgb(255 255 255 / 8%);
     --card-shade: rgb(0 0 6 / 36%);

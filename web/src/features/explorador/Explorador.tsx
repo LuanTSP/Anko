@@ -68,6 +68,7 @@ function Lista({ itens, ativa }: { itens: ItemArvore[]; ativa: string | null }) 
               data-slug={it.nota.slug}
               title={it.nota.titulo}
             >
+              <Icone nome="nota" />
               <span className="arvore-nome">{it.nota.slug}</span>
             </a>
           </li>
@@ -95,6 +96,7 @@ function Resultados({ q }: { q: string }) {
               data-slug={r.nota.slug}
               title={r.nota.path}
             >
+              <Icone nome="nota" />
               <span className="arvore-nome">{r.nota.titulo}</span>
             </a>
             {r.trecho && <small className="trecho" dangerouslySetInnerHTML={{ __html: r.trecho }} />}

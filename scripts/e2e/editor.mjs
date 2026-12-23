@@ -170,6 +170,7 @@ writeFileSync(`${VAULT}/notas/Tipografia.md`, [
   "# Tipografia", "", "Texto de abertura com `código` e $e^{i\\pi}+1=0$.", "",
   "## Listas", "", "- um", "  - um.a", "  - um.b", "- dois", "", "1. primeiro", "2. segundo", "", "- [ ] a fazer", "- [x] feito", "",
   "### Detalhe", "", "Parágrafo dentro do detalhe.", "",
+  "#### Quarto", "", "Texto do quarto.", "", "##### Quinto", "", "Texto do quinto.", "", "###### Sexto", "", "Texto do sexto.", "",
   "## Tabela", "", "| Nome | Valor |", "| ---- | ----: |", "| a | 1 |", "| b | 22 |", "| c | 333 |", "",
   "> Uma citação com **ênfase**.", "", "```", "bloco de código", "```", "", "$$", "\\int_0^1 x\\,dx = \\tfrac12", "$$", "",
   "---", "", "Com nota de rodapé.[^1]", "", "[^1]: A nota.", "",
@@ -182,10 +183,16 @@ check("item com sublista ganha seta", (await ev(`document.querySelectorAll('.mar
 await foto("leitura-tipografia");
 // painel direito: Navegação em árvore (#, ##, ###), o atual na cor de destaque
 check("painel se chama Navegação", (await ev(`document.querySelector('#direita .barra-titulo').textContent`)) === "Navegação");
+check("níveis 4 a 6 aparecem, aninhados e com o ícone do nível", await ev(`(() => {
+  const a = (t) => [...document.querySelectorAll('#direita .navegacao a')].find((x) => x.textContent === t);
+  const pai = (t) => a(t)?.closest('ul').closest('li').querySelector(':scope > .navegacao-linha > a');
+  const icone = (t) => a(t)?.querySelector('use').getAttribute('href');
+  return pai('Sexto') === a('Quinto') && pai('Quinto') === a('Quarto') && pai('Quarto') === a('Detalhe')
+    && icone('Quarto') === '#i-h4' && icone('Quinto') === '#i-h5' && icone('Sexto') === '#i-h6'; })()`));
 check("árvore: ### dentro do ##, ## dentro do #", await ev(`(() => {
   const a = (t) => [...document.querySelectorAll('#direita .navegacao a')].find((x) => x.textContent === t);
-  return a('Detalhe').closest('ul').closest('li').querySelector(':scope > a') === a('Listas')
-    && a('Listas').closest('ul').closest('li').querySelector(':scope > a') === a('Tipografia'); })()`));
+  return a('Detalhe').closest('ul').closest('li').querySelector(':scope > .navegacao-linha > a') === a('Listas')
+    && a('Listas').closest('ul').closest('li').querySelector(':scope > .navegacao-linha > a') === a('Tipografia'); })()`));
 const atualNav = () => ev(`document.querySelector('#direita .navegacao a.ativo')?.textContent ?? null`);
 check("no topo, o atual é o primeiro título", (await atualNav()) === "Tipografia");
 await ev(`(() => { const c = document.getElementById('centro'); c.scrollTop = document.getElementById('detalhe').getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 10; })()`); await sleep(400);
@@ -194,6 +201,25 @@ await ev(`document.getElementById('centro').scrollTop = 1e6`); await sleep(400);
 check("no fim da nota, o atual é o último título", (await atualNav()) === "Tabela", await atualNav());
 check("o atual está na cor de destaque", await ev(`(() => { const a = document.querySelector('#direita .navegacao a.ativo'); const t = document.createElement('span'); t.style.color = 'var(--accent)'; document.body.append(t); const c = getComputedStyle(t).color; t.remove(); return getComputedStyle(a).color === c; })()`));
 await foto("navegacao");
+// ramos recolhíveis (hierárquico), lembrados na sessão
+const navA = (t) => `[...document.querySelectorAll('#direita .navegacao a')].find((x) => x.textContent === ${JSON.stringify(t)})`;
+const seta = (t) => ev(`${navA(t)}.closest('.navegacao-linha').querySelector('button.navegacao-dobra').click()`);
+const mostra = (t) => ev(`!!${navA(t)}`);
+check("só quem tem subtópicos tem seta", (await ev(`document.querySelectorAll('#direita button.navegacao-dobra').length`)) === 5);
+await seta("Quarto"); await sleep(150);
+check("recolher Quarto esconde Quinto e Sexto", !(await mostra("Quinto")) && !(await mostra("Sexto")) && (await mostra("Quarto")));
+await seta("Listas"); await sleep(150);
+check("recolher Listas esconde todos os níveis abaixo", !(await mostra("Detalhe")) && !(await mostra("Quarto")) && (await mostra("Tabela")));
+await seta("Listas"); await sleep(150);
+check("abrir Listas mostra Detalhe e Quarto, mas Quarto continua recolhido", (await mostra("Detalhe")) && (await mostra("Quarto")) && !(await mostra("Quinto")));
+await seta("Quarto"); await sleep(150);
+check("abrir Quarto de novo mostra Quinto e Sexto", (await mostra("Quinto")) && (await mostra("Sexto")));
+await seta("Listas"); await sleep(150);
+await ev(`(() => { const c = document.getElementById('centro'); c.scrollTop = document.getElementById('sexto').getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 10; })()`); await sleep(400);
+check("atual escondido num ramo recolhido: o ramo fica marcado", (await atualNav()) === "Listas", await atualNav());
+check("recolhido fica salvo na sessão", (await ev(`sessionStorage.getItem('anko:navegacao:Tipografia')`)) === JSON.stringify(["Tipografia/Listas"]));
+await foto("navegacao-recolhida");
+await seta("Listas"); await sleep(150);
 await ev(`document.getElementById('centro').scrollTop = 0`); await sleep(300);
 await ev(`document.querySelector('#listas > .dobra').click()`); await sleep(150);
 const visivel = (sel) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && e.offsetParent !== null; })()`);
@@ -211,7 +237,12 @@ check("recolher item esconde a sublista", !(await ev(`[...document.querySelector
 await ev(`sessionStorage.clear()`);
 await ir("/nota/Tipografia?modo=editar", 2000);
 const navTextos = () => ev(`[...document.querySelectorAll('#direita .navegacao a')].map(a => a.textContent)`);
-check("edição: a mesma árvore no painel", JSON.stringify(await navTextos()) === JSON.stringify(["Tipografia", "Listas", "Detalhe", "Tabela"]), JSON.stringify(await navTextos()));
+await ev(`sessionStorage.setItem('anko:navegacao:Tipografia', JSON.stringify(['Tipografia/Listas/Detalhe/Quarto']))`);
+await ir("/nota/Tipografia?modo=editar", 2000);
+check("edição: o recolhido da leitura vale aqui", !(await navTextos()).includes("Quinto") && (await navTextos()).includes("Quarto"), JSON.stringify(await navTextos()));
+await ev(`sessionStorage.removeItem('anko:navegacao:Tipografia')`);
+await ir("/nota/Tipografia?modo=editar", 2000);
+check("edição: a mesma árvore no painel", JSON.stringify(await navTextos()) === JSON.stringify(["Tipografia", "Listas", "Detalhe", "Quarto", "Quinto", "Sexto", "Tabela"]), JSON.stringify(await navTextos()));
 check("edição: no topo, o atual é o primeiro", (await atualNav()) === "Tipografia");
 await irParaFim();
 await digitar("\n\n## Seção nova");

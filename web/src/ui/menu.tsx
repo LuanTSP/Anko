@@ -7,7 +7,7 @@ import { create } from "zustand";
 import { Icone } from "./Icone";
 
 export interface ItemMenu {
-  icone?: string;
+  icone: string; // todo item tem ícone (consistência do app)
   rotulo: string;
   acao?: () => void;
   perigo?: boolean;
@@ -55,7 +55,7 @@ function Itens({ itens, aoSub, subAberto, aoEscolher }: { itens: (ItemMenu | nul
         onPointerEnter={aoSub ? (e) => aoSub(it.sub ? i : null, e.currentTarget) : undefined}
         onClick={(e) => (it.sub ? aoSub?.(subAberto === i ? null : i, e.currentTarget) : aoEscolher(it))}
       >
-        {it.icone ? <Icone nome={it.icone} /> : <span className="icone" />}
+        <Icone nome={it.icone} />
         <span className="menu-rotulo">{it.rotulo}</span>
         {it.atalho && <kbd className="menu-atalho">{it.atalho}</kbd>}
         {it.sub && <Icone nome="seta" className="menu-seta" />}

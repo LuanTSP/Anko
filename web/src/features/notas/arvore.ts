@@ -1,4 +1,4 @@
-// Árvore da navegação: os títulos #, ## e ### da nota, aninhados pelo nível.
+// Árvore da navegação: os títulos da nota (# a ######), aninhados pelo nível.
 
 export interface Topico {
   id: string;
@@ -9,9 +9,9 @@ export interface No extends Topico {
   filhos: No[];
 }
 
-export const NIVEL_MAXIMO = 3;
+export const NIVEL_MAXIMO = 6; // todos os níveis do markdown
 
-/** Aninha os títulos pelo nível (um ### logo depois de um # fica sob o #); ignora #### e abaixo. */
+/** Aninha os títulos pelo nível (um ### logo depois de um # fica sob o #). */
 export function arvore(topicos: Topico[]): No[] {
   const raiz: No[] = [];
   const pilha: No[] = [];
@@ -41,7 +41,7 @@ function limpar(t: string): string {
 }
 
 /**
- * Títulos #, ## e ### do markdown (também os sublinhados com === / ---), fora de blocos de código
+ * Títulos # a ###### do markdown (também os sublinhados com === / ---), fora de blocos de código
  * e de fórmulas $$. Os ids são só a ordem ("e0", "e1"…): valem enquanto o texto não muda.
  */
 export function titulosDoTexto(doc: string): TituloDoTexto[] {
@@ -87,4 +87,23 @@ export function indiceAtual(tops: (number | null)[], limite: number): number {
     else break;
   }
   return atual;
+}
+
+/** Chave de um nó para lembrar se está recolhido: o caminho dos textos ("Nota/Seção/Sub"), igual na leitura e na edição. */
+export const chaveDe = (prefixo: string, n: Topico) => (prefixo ? prefixo + "/" : "") + n.texto;
+
+const contem = (n: No, id: string): boolean => n.filhos.some((f) => f.id === id || contem(f, id));
+
+/**
+ * Qual item marcar como atual: o próprio título, se estiver à mostra; se estiver dentro de um ramo
+ * recolhido, o ramo recolhido mais de fora que o esconde (o que aparece no painel).
+ */
+export function marcado(nos: No[], atual: string | null, fechado: (chave: string) => boolean, prefixo = ""): string | null {
+  if (!atual) return null;
+  for (const n of nos) {
+    const k = chaveDe(prefixo, n);
+    if (n.id === atual) return n.id;
+    if (contem(n, atual)) return fechado(k) ? n.id : marcado(n.filhos, atual, fechado, k);
+  }
+  return null;
 }
