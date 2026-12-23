@@ -81,7 +81,8 @@ Contratos para as fases 5 e 6:
   `Vault.atomic_write` e `index.update_paths`.
 - **Grafo:** `GET /api/grafo?visao=notas|categorias&q=…`. O esquema é comum às visões:
   `{nos: [{id, tipo, rotulo, grupo, slug?}], arestas: [{origem, destino, tipo}]}`.
-  - Cada visão é um arquivo em `anko/grafo/visoes/`, registrado em `VISOES` (`notas`, `categorias`).
+  - Cada visão é um arquivo em `anko/grafo/visoes/`, registrado em `VISOES` (`notas`, `categorias`, `tags`).
+  - Na visão `tags`, as tags são nós (sem hierarquia) e as arestas `marcada` vão de cada nota para cada tag dela.
   - Na visão `notas`, as arestas `link` têm direção (quem cita → citada).
   - Na visão `categorias`, as categorias são nós coloridos pelo ramo de primeiro nível, e as arestas
     vão da subcategoria para a mãe (`subcategoria`) e da nota para a sua categoria direta (`contem`).

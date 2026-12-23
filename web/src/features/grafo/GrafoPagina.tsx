@@ -2,8 +2,9 @@
 // - notas: cada nó é uma nota (cor = ilha); setas de quem cita para a citada.
 // - categorias: anéis = categorias (cor = ramo de primeiro nível), setas da filha para a mãe;
 //   pontos cinza = notas, ligadas à pasta onde estão.
-// Linguagem visual comum: ponto cheio = nota, anel = categoria; laranja (destaque) só para o que o
-// usuário aponta (mouse, busca). Clicar numa nota abre em outra aba; numa categoria, filtra o explorador.
+// - tags: anéis = tags (cor = ilha; sem hierarquia), pontos cinza = notas ligadas a cada tag delas.
+// Linguagem visual comum: ponto cheio = nota, anel = categoria/tag; laranja (destaque) só para o que o
+// usuário aponta (mouse, busca). Clicar numa nota abre em outra aba; numa categoria ou tag, filtra o explorador.
 // A busca (?q=, digitada no painel direito) só destaca: quem casa ganha o anel laranja e o resto apaga.
 // As ilhas vão para o painel (useEstadoGrafo); clicar numa lá pede o zoom aqui.
 import ForceGraph from "force-graph";
@@ -16,13 +17,13 @@ import { filtrarExplorador } from "../explorador/estado";
 import { corIlha, corOutras, useTema, type Tema } from "./cores";
 import { useGrafo } from "./consultas";
 import { useEstadoGrafo } from "./estado";
-import { casa, idDe, ilhas, lerBusca, montar, urlGrafo, visaoDe, VISOES, vizinhanca, type Ligacao, type No, type Visao } from "./modelo";
+import { casa, ehAnel, idDe, ilhas, lerBusca, montar, urlGrafo, visaoDe, VISOES, vizinhanca, type Ligacao, type No, type Visao } from "./modelo";
 
 const css = (nome: string, padrao: string) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || padrao;
 
 // forças: perto, mas sem encostar (colisão pelo raio + folga), e tudo puxado devagar para o centro
 const FOLGA = 2.5;
-const DISTANCIA: Record<string, number> = { link: 22, subcategoria: 34, contem: 14 };
+const DISTANCIA: Record<string, number> = { link: 22, subcategoria: 34, contem: 14, marcada: 16 };
 
 const ZOOM_MAXIMO = 4; // enquadrar um nó só (ou vizinhos colados) não vira um zoom de microscópio
 
@@ -71,7 +72,7 @@ export function GrafoPagina() {
     const div = el.current!;
     const cor = (n: No) => {
       const { visao, tema } = estado.current;
-      if (n.tipo === "nota" && visao === "categorias") return corOutras(tema);
+      if (n.tipo === "nota" && visao !== "notas") return corOutras(tema); // categorias e tags: notas em cinza
       return corIlha(n.grupo, tema);
     };
     // o que está em foco: o nó sob o mouse e seus vizinhos; sem mouse, o que a busca achou; senão, tudo
@@ -91,7 +92,7 @@ export function GrafoPagina() {
         const origem = typeof l.source === "string" ? null : l.source;
         return origem ? cor(origem) : c.seta;
       }
-      return ponta || l.tipo === "contem" ? c.seta : c.link; // nota → categoria: linha curta, um pouco mais forte
+      return ponta || l.tipo === "contem" || l.tipo === "marcada" ? c.seta : c.link; // nota → categoria/tag: linha curta, mais forte
     };
 
     const g = new ForceGraph<No, Ligacao>(div)
@@ -100,14 +101,14 @@ export function GrafoPagina() {
       .nodeRelSize(1)
       .nodeVal((n) => n.r * n.r) // raio = √val × 1: a ponta da seta para na borda do nó
       .nodeLabel((n) =>
-        n.tipo === "categoria"
-          ? `Categoria ${n.categoria} · ${n.notas} nota${n.notas === 1 ? "" : "s"}`
+        ehAnel(n)
+          ? `${n.tipo === "tag" ? "Tag " + n.rotulo : "Categoria " + n.categoria} · ${n.notas} nota${n.notas === 1 ? "" : "s"}`
           : n.rotulo + (n.tags.length ? "  #" + n.tags.join(" #") : ""),
       )
       .linkColor((l) => corLigacao(l, false))
       .linkWidth((l) => (l.tipo === "subcategoria" ? 1.6 : 1) + (tocaFoco(l) ? 0.8 : 0))
       .linkCurvature((l) => (l.mutua ? 0.25 : 0))
-      .linkDirectionalArrowLength((l) => (l.tipo === "contem" ? 0 : 5))
+      .linkDirectionalArrowLength((l) => (l.tipo === "contem" || l.tipo === "marcada" ? 0 : 5)) // pertencer não tem seta
       .linkDirectionalArrowRelPos(1)
       .linkDirectionalArrowColor((l) => corLigacao(l, true))
       // com mouse ou busca, só as ligações do que está em foco
@@ -121,6 +122,7 @@ export function GrafoPagina() {
       })
       .onNodeClick((n) => {
         if (n.tipo === "categoria") filtrarExplorador("@" + n.categoria.replace(/\s+/g, "-"));
+        else if (n.tipo === "tag") filtrarExplorador(n.rotulo);
         else if (n.slug) abrirEmAba(urlNota(n.slug), n.rotulo, "nota");
       })
       .onEngineStop(() => {
@@ -142,7 +144,7 @@ export function GrafoPagina() {
         ctx.globalAlpha = emFoco(n.id) ? 1 : 0.2;
         ctx.beginPath();
         ctx.arc(x, y, n.r, 0, 2 * Math.PI);
-        if (n.tipo === "categoria") {
+        if (ehAnel(n)) {
           // anel: superfície por dentro, um véu da cor do ramo e a borda grossa na cor do ramo
           ctx.fillStyle = c.superficie;
           ctx.fill();
@@ -169,13 +171,13 @@ export function GrafoPagina() {
           ctx.lineWidth = 2 / escala;
           ctx.stroke();
         }
-        // rótulos: categorias sempre; notas com zoom, sob o mouse (e vizinhas) ou na busca
+        // rótulos: categorias e tags sempre; notas com zoom, sob o mouse (e vizinhas) ou na busca
         const s = sobre.current;
-        const perto = escala >= (estado.current.visao === "categorias" ? 2.2 : 1.6);
-        const mostra = n.tipo === "categoria" || marcado || (s ? emFoco(n.id) : perto);
+        const perto = escala >= (estado.current.visao === "notas" ? 1.6 : 2.2);
+        const mostra = ehAnel(n) || marcado || (s ? emFoco(n.id) : perto);
         if (mostra) {
-          const tam = (n.tipo === "categoria" && n.nivel === 1 ? 13 : 12) / escala;
-          const peso = n.tipo === "categoria" ? (n.nivel === 1 ? 700 : 600) : marcado ? 600 : 400;
+          const tam = (ehAnel(n) && n.nivel === 1 ? 13 : 12) / escala;
+          const peso = ehAnel(n) ? (n.nivel === 1 ? 700 : 600) : marcado ? 600 : 400;
           ctx.font = `${peso} ${tam}px ${c.fonte}`;
           ctx.textAlign = "center";
           ctx.textBaseline = "top";
@@ -228,7 +230,7 @@ export function GrafoPagina() {
     const link = g.d3Force("link") as unknown as { distance(d: (l: Ligacao) => number): void } | undefined;
     link?.distance((l) => DISTANCIA[l.tipo] ?? DISTANCIA.link);
     const carga = g.d3Force("charge") as unknown as { strength(s: (n: No) => number): { distanceMax(d: number): void } } | undefined;
-    carga?.strength((n) => (n.tipo === "categoria" ? -70 : -22)).distanceMax(160);
+    carga?.strength((n) => (ehAnel(n) ? -70 : -22)).distanceMax(160);
     ajustar.current = true;
     g.graphData({ nodes, links });
     useEstadoGrafo.getState().publicar(ilhas(nodes, links));
@@ -289,7 +291,7 @@ export function GrafoPagina() {
           </nav>
         }
       />
-      <div id="grafo" data-visao={visao} aria-label={visao === "notas" ? "Grafo de notas" : "Grafo de categorias"} ref={el} />
+      <div id="grafo" data-visao={visao} aria-label={"Grafo de " + rotuloVisao.toLowerCase()} ref={el} />
     </div>
   );
 }

@@ -33,11 +33,15 @@ await ev(`(() => { const i = document.getElementById('busca-grafo'); i.value = '
 await ev(`document.querySelector('#direita .ilha-item').click()`); await sleep(300);
 check("clicar numa ilha marca a ilha", await ev(`document.querySelector('#direita .ilha-item').classList.contains('ativo')`));
 check("grafo começa na visão por notas", (await ev(`document.getElementById('grafo').dataset.visao`)) === "notas");
-await ev(`document.querySelector('.centro-grafo .alternador a:last-child').click()`); await sleep(1200);
+check("alternador com as três visões", (await ev(`[...document.querySelectorAll('.centro-grafo .alternador a')].map(a => a.textContent).join('|')`)) === "Notas|Categorias|Tags");
+await ev(`document.querySelectorAll('.centro-grafo .alternador a')[1].click()`); await sleep(1200);
 check("alternador troca para a visão por categorias", (await ev(`location.search`)) === "?visao=categorias"
   && (await ev(`document.getElementById('grafo').dataset.visao`)) === "categorias"
   && (await ev(`document.querySelector('.centro-grafo .alternador [aria-current=page]').textContent`)) === "Categorias");
 s = await abas(); check("trocar a visão fica na mesma aba", s.ativa === "Grafo" && s.atividade === "grafo", JSON.stringify(s));
+await ev(`document.querySelectorAll('.centro-grafo .alternador a')[2].click()`); await sleep(1500);
+check("visão por tags", (await ev(`location.search`)) === "?visao=tags" && (await ev(`document.getElementById('grafo').dataset.visao`)) === "tags"
+  && (await ev(`[...document.querySelectorAll('#direita .ilha-nome')].some(e => e.textContent.startsWith('#'))`)));
 
 // cards: revisão
 await atividade("cards"); await sleep(1200);

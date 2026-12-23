@@ -449,7 +449,7 @@ export interface paths {
         };
         /**
          * Afetadas
-         * @description Notas que a ação mudaria (renomear inclui as subtags; apagar só a tag exata).
+         * @description Notas que a ação mudaria (as duas mexem só na tag exata; ``acao`` fica por compatibilidade).
          */
         get: operations["afetadas_api_tags_afetadas_get"];
         put?: never;

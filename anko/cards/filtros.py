@@ -12,14 +12,14 @@ def allowed_paths(
 ) -> set[str] | None:
     """Notas cujos cards entram no filtro; None = todas.
 
-    Tags: qualquer uma das marcadas (inclui subtags). Categorias: qualquer uma das marcadas
+    Tags: qualquer uma das marcadas (só a tag exata: tags não têm hierarquia). Categorias: qualquer uma das marcadas
     (inclui subcategorias). Tags e categorias juntas: a nota precisa passar nos dois.
     """
     allowed: set[str] | None = None
     if tags:
         allowed = set()
         for t in tags:
-            allowed.update(index.paths_with_tag(t, include_children=True))
+            allowed.update(index.paths_with_tag(t))
     if categorias:
         base = allowed if allowed is not None else {n.path for n in index.all_notes()}
         allowed = {p for p in base if em_alguma(p, categorias)}

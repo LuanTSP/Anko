@@ -21,8 +21,8 @@ def listar(st: Estado):
 
 @router.get("/afetadas", response_model=list[NotaRef])
 def afetadas(tag: str, st: Estado, acao: Literal["renomear", "apagar"] = "renomear"):
-    """Notas que a ação mudaria (renomear inclui as subtags; apagar só a tag exata)."""
-    notas = [st.index.get_by_path(p) for p in affected(st.index, tag, include_children=(acao == "renomear"))]
+    """Notas que a ação mudaria (as duas mexem só na tag exata; ``acao`` fica por compatibilidade)."""
+    notas = [st.index.get_by_path(p) for p in affected(st.index, tag)]
     return [nota_ref(n) for n in notas if n]
 
 

@@ -1,4 +1,4 @@
-// Gerenciar tags: renomear (com as filhas) e apagar em todas as notas, com prévia das afetadas.
+// Gerenciar tags: renomear e apagar (só a tag exata: tags não têm hierarquia) em todas as notas, com prévia das afetadas.
 import { useState } from "react";
 import { textoDoErro } from "../../api/cliente";
 import { CentroTopo, Trilha, useTitulo } from "../../app/layout/partes";

@@ -29,7 +29,7 @@ def search_notes(
     limit: int = 200,
     categorias: list[str] | None = None,
 ) -> list[Result]:
-    """Tags e categorias filtram (todas precisam casar, incluindo filhas); o texto ordena."""
+    """Tags e categorias filtram (todas precisam casar; tag aproximada, categoria com as filhas); o texto ordena."""
     tags = [t for t in (tags or []) if t]
     categorias = [c for c in (categorias or []) if c]
     notes = {n.path: n for n in index.all_notes(order=order)}

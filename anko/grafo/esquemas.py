@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 class No(BaseModel):
     id: str
-    tipo: str  # "nota" (e "categoria" na visão por categorias)
+    tipo: str  # "nota", "categoria" (visão categorias) ou "tag" (visão tags)
     rotulo: str
     grupo: int  # ilha (visão notas) ou cor (visão categorias); 0 = a maior
     slug: str | None = None  # só nós de nota
@@ -18,7 +18,7 @@ class No(BaseModel):
 class Aresta(BaseModel):
     origem: str
     destino: str
-    tipo: str = "link"  # "link" (nota–nota), "subcategoria", "contem"
+    tipo: str = "link"  # "link" (nota–nota), "subcategoria", "contem" (nota → categoria), "marcada" (nota → tag)
 
 
 class Grafo(BaseModel):
