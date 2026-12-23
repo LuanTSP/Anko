@@ -1,12 +1,11 @@
 // Barra de rolagem flutuante: as nativas ficam escondidas (CSS); no lugar, um indicador fino por
-// cima do conteúdo, que aparece ao rolar ou com o mouse perto da borda, some sozinho e pode ser
-// arrastado. O indicador fica no <body> (position: fixed). Uso: useRolagem(ref, "y").
+// cima do conteúdo, que aparece só ao rolar (passar o mouse não mostra), some sozinho e, enquanto
+// visível, pode ser arrastado (o mouse sobre ele o mantém na tela). O indicador fica no <body> (position: fixed). Uso: useRolagem(ref, "y").
 import "./rolagem.css";
 import { useEffect, type RefObject } from "react";
 
 const MARGEM = 2; // distância da borda do painel
 const MINIMO = 28; // tamanho mínimo do indicador
-const BORDA = 18; // faixa perto da borda que mostra o indicador ao passar o mouse
 const ESPERA = 900; // ms até sumir
 
 export function useRolagem(ref: RefObject<HTMLElement | null>, eixo: "x" | "y", destaque = false): void {
@@ -20,7 +19,7 @@ export function useRolagem(ref: RefObject<HTMLElement | null>, eixo: "x" | "y", 
     t.setAttribute("aria-hidden", "true");
     document.body.appendChild(t);
     let timer = 0;
-    let perto = false;
+    let perto = false; // mouse sobre o indicador
     let arrastando = false;
 
     function medir() {
@@ -68,14 +67,6 @@ export function useRolagem(ref: RefObject<HTMLElement | null>, eixo: "x" | "y", 
       perto = false;
       t.classList.remove("visivel");
     }
-    function aoMover(e: PointerEvent) {
-      if (e.pointerType !== "mouse" || document.body.classList.contains("redimensionando")) return;
-      const r = el!.getBoundingClientRect();
-      const antes = perto;
-      perto = y ? e.clientX >= r.right - BORDA : true;
-      if (perto) mostrar();
-      else if (antes) agendar();
-    }
     function aoSair() {
       if (perto) {
         perto = false;
@@ -114,13 +105,12 @@ export function useRolagem(ref: RefObject<HTMLElement | null>, eixo: "x" | "y", 
       t.addEventListener("pointercancel", soltar);
     }
     const polegarPerto = () => {
+      if (!t.classList.contains("visivel")) return; // escondido não acorda com o mouse
       perto = true;
-      mostrar();
+      agendar();
     };
 
     el.addEventListener("scroll", mostrar, { passive: true });
-    el.addEventListener("pointermove", aoMover, { passive: true });
-    el.addEventListener("pointerleave", aoSair);
     t.addEventListener("pointerdown", aoPressionar);
     t.addEventListener("pointerenter", polegarPerto);
     t.addEventListener("pointerleave", aoSair);
@@ -128,8 +118,6 @@ export function useRolagem(ref: RefObject<HTMLElement | null>, eixo: "x" | "y", 
     return () => {
       window.clearTimeout(timer);
       el.removeEventListener("scroll", mostrar);
-      el.removeEventListener("pointermove", aoMover);
-      el.removeEventListener("pointerleave", aoSair);
       window.removeEventListener("resize", esconder);
       t.remove();
     };
