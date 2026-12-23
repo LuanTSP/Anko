@@ -52,6 +52,13 @@ await ev(`document.querySelector('[data-mostrar]').click()`); await sleep(200);
 await ev(`document.querySelector('form.respostas button[data-tecla="3"]').click()`); await sleep(1000);
 const id2 = await ev(`document.querySelector('#carta input[name=card_id]')?.value`);
 check("responder traz outro card", id1 && id1 !== id2, `${id1} -> ${id2}`);
+check("progresso do dia na tela", await ev(`!!document.querySelector('.revisao-progresso [role=progressbar]')`));
+await ev(`document.querySelector('.flashcard .flashcard-corpo').click()`); await sleep(200);
+check("tocar no card mostra a resposta", await ev(`!!document.querySelector('.flashcard .verso') && !!document.querySelector('form.respostas')`));
+for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "1", code: "Digit1", text: type === "keyDown" ? "1" : undefined, windowsVirtualKeyCode: 49 });
+await sleep(1000);
+const id3 = await ev(`document.querySelector('#carta input[name=card_id]')?.value`);
+check("tecla 1 responde", id3 !== id2 && !(await ev(`!!document.querySelector('.flashcard .verso')`)), `${id2} -> ${id3}`);
 await foto("smoke-cards");
 
 // cards: só a revisão (os cards se criam na nota); nota: flashcards fora da leitura, seção e rodapé

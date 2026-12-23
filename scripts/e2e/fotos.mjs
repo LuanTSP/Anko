@@ -4,7 +4,7 @@ import { abrir } from "./h.mjs";
 
 const { send, ev, ir, foto, fim, check } = await abrir(9351);
 const telas = [["inicio", "/"], ["nota", "/nota/C%C3%A1lculo"], ["grafo", "/grafo"], ["revisar", "/cards"],
-  ["todos", "/cards/todos"], ["nova", "/nova"], ["naoexiste", "/nota/xyz"], ["tags", "/tags"]];
+  ["nova", "/nova"], ["naoexiste", "/nota/xyz"], ["tags", "/tags"]];
 const noCelular = ["inicio", "nota", "revisar"];
 for (const tema of ["light", "dark"]) {
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: tema }] });

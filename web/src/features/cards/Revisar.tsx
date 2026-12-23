@@ -1,4 +1,6 @@
-// Revisão (FSRS): mostra a frente, Espaço/Enter mostra a resposta, 1–4 respondem.
+// Revisão (FSRS), pensada primeiro para o celular: o progresso do dia em cima, o card ocupando a tela
+// (tocar nele mostra a resposta) e as respostas numa barra embaixo, ao alcance do polegar.
+// No computador: a mesma coluna, centrada; Espaço/Enter mostra a resposta e 1–4 respondem.
 import "./cards.css";
 import { useEffect, useRef, useState } from "react";
 import { CentroTopo, useTitulo } from "../../app/layout/partes";
@@ -8,14 +10,13 @@ import { Markdown } from "../../ui/Markdown";
 import { avisar } from "../../ui/dialogo";
 import { useFila, useResponder } from "./consultas";
 import { useFiltrosCards } from "./filtros";
+import { progresso } from "./fila";
 import { FiltroNota, ROTULOS, TrilhaCards } from "./partes";
 import type { Esquemas } from "../../api/cliente";
 
-const MENSAGEM_VAZIA = (
-  <p className="sutil">
-    Abra uma nota e use <strong>Novo flashcard</strong>, na seção Flashcards dela.
-  </p>
-);
+type Resumo = Esquemas["ResumoFila"];
+
+const TIPO: Record<string, string> = { novo: "novo", aprendendo: "aprendendo" };
 
 function Flashcard({ carta }: { carta: Esquemas["Carta"] }) {
   const [verso, setVerso] = useState(false);
@@ -55,33 +56,127 @@ function Flashcard({ carta }: { carta: Esquemas["Carta"] }) {
     return () => document.removeEventListener("keydown", tecla);
   }, []);
 
-  const tipo = carta.tipo === "novo" || carta.tipo === "aprendendo" ? carta.tipo : "revisao";
+  const slug = carta.path.split("/").pop()!.replace(/\.md$/, "");
   return (
-    <article className="flashcard" data-inicio>
-      <p className="card-meta">
-        <span className={"estado estado-" + tipo}>{carta.tipo}</span>
-        <a href={urlNota(carta.path.split("/").pop()!.replace(/\.md$/, ""))}>{carta.titulo}</a>
-      </p>
-      <Markdown className="frente" html={carta.frente_html} />
-      <div className="verso markdown" hidden={!verso}>
-        <hr />
-        {verso && <Markdown html={carta.verso_html} />}
-      </div>
-      {!verso && (
-        <button type="button" className="botao primario pilula mostrar" data-mostrar onClick={mostrar}>
-          Mostrar resposta
-        </button>
-      )}
-      <form className="respostas" hidden={!verso} ref={respostas} onSubmit={(e) => e.preventDefault()}>
+    <>
+      <article
+        className={"flashcard" + (verso ? " virado" : "")}
+        data-inicio
+        onClick={(e) => {
+          if (!(e.target as HTMLElement).closest("a, button")) mostrar();
+        }}
+      >
         <input type="hidden" name="card_id" value={carta.id} />
-        {Object.entries(ROTULOS).map(([n, rotulo]) => (
-          <button key={n} type="button" className={"botao nota-" + n} data-tecla={n} disabled={responder.isPending} onClick={() => responderCom(Number(n))}>
-            {rotulo}
-            <small>{carta.intervalos[n]}</small>
+        <header className="card-meta">
+          <a className="card-nota" href={urlNota(slug)} title="Abrir a nota">
+            <Icone nome="nota" />
+            {carta.titulo}
+          </a>
+          <span className={"estado estado-" + (TIPO[carta.tipo] ?? "revisao")}>{carta.tipo}</span>
+        </header>
+        <div className="flashcard-corpo">
+          <Markdown className="frente" html={carta.frente_html} />
+          {verso && (
+            <div className="verso">
+              <Markdown html={carta.verso_html} />
+            </div>
+          )}
+        </div>
+        {!verso && (
+          <p className="flashcard-dica">
+            <span className="so-toque">Toque para ver a resposta</span>
+            <span className="so-teclado">
+              <kbd>Espaço</kbd> mostra a resposta
+            </span>
+          </p>
+        )}
+      </article>
+      <div className="revisao-doca">
+        {!verso ? (
+          <button type="button" className="botao primario mostrar" data-mostrar onClick={mostrar}>
+            Mostrar resposta
           </button>
-        ))}
-      </form>
-    </article>
+        ) : (
+          <form className="respostas" ref={respostas} onSubmit={(e) => e.preventDefault()}>
+            {Object.entries(ROTULOS).map(([n, rotulo]) => (
+              <button key={n} type="button" className={"botao nota-" + n} data-tecla={n} disabled={responder.isPending} onClick={() => responderCom(Number(n))}>
+                <span className="resposta-rotulo">
+                  <kbd className="so-teclado">{n}</kbd>
+                  {rotulo}
+                </span>
+                <small>{carta.intervalos[n]}</small>
+              </button>
+            ))}
+          </form>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Progresso({ r }: { r: Resumo }) {
+  const p = progresso(r);
+  return (
+    <div className="revisao-progresso">
+      <div className="progresso-barra" role="progressbar" aria-label="Progresso de hoje" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.fracao * 100)}>
+        <span style={{ width: `${p.fracao * 100}%` }} />
+      </div>
+      <p className="contadores">
+        <span>
+          {r.pendentes > 0 && (
+            <span className="atencao" title="Cards vencidos para revisar agora">
+              <strong>{r.pendentes}</strong> para revisar
+            </span>
+          )}
+          {r.pendentes > 0 && r.novos > 0 && " · "}
+          {r.novos > 0 && (
+            <span title="Cards novos que ainda cabem hoje">
+              <strong>{r.novos}</strong> {r.novos === 1 ? "novo" : "novos"}
+            </span>
+          )}
+          {p.faltam === 0 && "Nada para agora"}
+        </span>
+        <span className="sutil" title="Revisões feitas hoje">
+          <strong>{p.feitas}</strong> {p.feitas === 1 ? "feita" : "feitas"} hoje
+        </span>
+      </p>
+    </div>
+  );
+}
+
+function Fim({ r, filtrada }: { r: Resumo; filtrada: boolean }) {
+  if (!r.total)
+    return (
+      <div className="revisao-fim">
+        <Icone nome="cards" className="status-icone" />
+        <h2>Nenhum flashcard{filtrada ? " aqui" : " ainda"}</h2>
+        <p className="sutil">
+          Abra uma nota e use <strong>Novo flashcard</strong>, na seção Flashcards dela. Os cards aparecem aqui para estudar.
+        </p>
+        {filtrada && (
+          <a className="botao pilula" href="/cards">
+            Revisar todas as notas
+          </a>
+        )}
+      </div>
+    );
+  return (
+    <div className="revisao-fim">
+      <Icone nome="vazio" className="status-icone" />
+      <h2>Tudo em dia</h2>
+      <p className="sutil">
+        {r.revisados_hoje > 0 ? `${r.revisados_hoje} ${r.revisados_hoje === 1 ? "revisão feita" : "revisões feitas"} hoje. ` : ""}
+        {r.aprendendo_em_breve > 0
+          ? `${r.aprendendo_em_breve} ${r.aprendendo_em_breve === 1 ? "card em aprendizado volta" : "cards em aprendizado voltam"} em alguns minutos.`
+          : "Volte amanhã para a próxima revisão."}
+      </p>
+      {!r.novos_restantes && <p className="sutil pequeno">O limite diário de cards novos foi atingido.</p>}
+      {filtrada && (
+        <a className="botao pilula" href="/cards">
+          Revisar todas as notas
+        </a>
+      )}
+    </div>
   );
 }
 
@@ -93,43 +188,12 @@ export function Revisar() {
   return (
     <div className="centro-conteudo" data-modo="cards" data-visao="revisar">
       <CentroTopo trilha={<TrilhaCards f={f} />} acoes={<FiltroNota f={f} />} />
-      <div className="centro-pagina tela-revisao">
-        {r && (
-          <section id="carta" className="carta-area">
-            <p className="contadores">
-              <span title="Para revisar" className={r.pendentes ? "atencao" : undefined}>
-                <strong>{r.pendentes}</strong> para revisar
-              </span>
-              <span title="Novos (limite diário)">
-                <strong>{r.novos}</strong> novos
-              </span>
-              <span title="Revisões feitas hoje" className="sutil">
-                <strong>{r.revisados_hoje}</strong> feitas hoje
-              </span>
-            </p>
-            {data.carta ? (
-              <Flashcard key={data.carta.id} carta={data.carta} />
-            ) : r.total ? (
-              <div className="flashcard vazio">
-                <Icone nome="vazio" className="status-icone" />
-                <p className="title-2">Revisão concluída por hoje. 🎉</p>
-                {r.aprendendo_em_breve > 0 && <p className="sutil">{r.aprendendo_em_breve} cartão(ões) em aprendizado voltam em alguns minutos.</p>}
-                {!r.novos_restantes && <p className="sutil">Limite diário de cartões novos atingido.</p>}
-              </div>
-            ) : (
-              <div className="flashcard vazio">
-                <Icone nome="cards" className="status-icone" />
-                <p className="title-2">Nenhum flashcard{f.tag.length || f.cat.length || f.nota ? " com esses filtros" : ""}.</p>
-                {MENSAGEM_VAZIA}
-              </div>
-            )}
-          </section>
-        )}
-        <p className="sutil pequeno atalhos">
-          Atalhos: <kbd>Espaço</kbd> mostra a resposta · <kbd>1</kbd>–<kbd>4</kbd> respondem.
-        </p>
-      </div>
+      {r && (
+        <section id="carta" className="tela-revisao">
+          {r.total > 0 && <Progresso r={r} />}
+          {data.carta ? <Flashcard key={data.carta.id} carta={data.carta} /> : <Fim r={r} filtrada={!!(f.nota || f.tag.length || f.cat.length)} />}
+        </section>
+      )}
     </div>
   );
 }
-
