@@ -3,6 +3,9 @@
 .navegacao { padding: 0 var(--s1) var(--s4); font-size: 90%; }
 .navegacao ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 .navegacao li { min-width: 0; }   /* a coluna não cresce com o texto: o que passa vira reticências */
+/* notas com centenas de títulos: os ramos de cima fora da vista não são desenhados (trocar o destaque
+   não repinta a lista toda). O tamanho estimado só vale até o ramo aparecer uma vez. */
+.navegacao > ul > li { content-visibility: auto; contain-intrinsic-size: auto 29px; overflow-clip-margin: 4px; }
 .navegacao ul ul { margin-left: 9px; padding-left: 3px; border-left: 1px solid var(--borda); } /* guia sob o centro da seta */
 .navegacao a { line-height: var(--h-linha); opacity: 0.85; }
 .navegacao-texto { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
