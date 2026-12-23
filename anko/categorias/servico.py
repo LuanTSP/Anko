@@ -95,6 +95,24 @@ def tem_tag(tags: list[str], filtro: str) -> bool:
     return any(casa_sequencia(t, filtro) for t in tags)
 
 
+def _palavras(texto: str) -> list[str]:
+    return [p for p in re.split(r"[^0-9a-z]+", normalizar(texto)) if p]
+
+
+def casa_texto(digitado: str, texto: str) -> bool:
+    """Cada palavra digitada casa (aproximado, como ``parecido``) com alguma palavra do texto?
+
+    Também vale um trecho igual no meio do texto (``urie`` acha "Fourier"). É a regra do texto
+    livre em todas as caixas de busca (explorador, cards, grafo no cliente).
+    """
+    alvo = _palavras(digitado)
+    if not alvo:
+        return False
+    corpo = "-".join(_palavras(texto))
+    palavras = set(corpo.split("-"))
+    return all(a in corpo or any(parecido(a, p) for p in palavras) for a in alvo)
+
+
 def tags_aprox(filtro: str, existentes: list[str]) -> list[str]:
     """Tags existentes que casam com o que foi digitado (para filtros que somam tags exatas)."""
     return [t for t in existentes if casa_sequencia(t, filtro)]

@@ -57,16 +57,20 @@ describe("grafo/busca e ilhas", () => {
   const no = (rotulo: string, categoria = "", tags: string[] = []) => ({ rotulo, categoria, tags });
 
   it("lê #tag, @categoria e texto", () => {
-    expect(lerBusca(" #Mat fourier @Física/ondas x")).toEqual({ tags: ["mat"], categorias: ["fisica/ondas"], palavras: ["fourier", "x"] });
+    expect(lerBusca(" #Mat fourier @Física/ondas x")).toEqual({ tags: ["Mat"], categorias: ["Física/ondas"], texto: "fourier x" });
     expect(buscaVazia(lerBusca("  "))).toBe(true);
   });
 
-  it("tudo precisa casar; tag e categoria valem para as filhas", () => {
+  it("tudo precisa casar; tag e categoria valem para as filhas; tudo aproximado", () => {
     const som = no("Som grave", "Física/Ondas", ["fis/acustica"]);
     expect(casa(som, lerBusca("som"))).toBe(true);
     expect(casa(som, lerBusca("#fis"))).toBe(true);
-    expect(casa(som, lerBusca("#fi"))).toBe(false); // tag: inteira ou pai
-    expect(casa(som, lerBusca("@fis"))).toBe(true); // categoria: pelo começo, sem acento
+    expect(casa(som, lerBusca("#fi"))).toBe(false); // 2 letras: só igual
+    expect(casa(som, lerBusca("#acustca"))).toBe(true); // aproximado
+    expect(casa(som, lerBusca("grav"))).toBe(true);
+    expect(casa(som, lerBusca("gzxe"))).toBe(false); // longe demais ("grvae" ainda casa: 80 de semelhança)
+    expect(casa(som, lerBusca("@fisca"))).toBe(true); // categoria aproximada
+    expect(casa(som, lerBusca("@fis"))).toBe(true); // pelo começo, sem acento
     expect(casa(som, lerBusca("@ondas"))).toBe(true);
     expect(casa(som, lerBusca("@fis/ond grave"))).toBe(true);
     expect(casa(som, lerBusca("@quimica"))).toBe(false);

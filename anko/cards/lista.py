@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 
 from fsrs import State
 
+from ..categorias.servico import casa_texto
 from ..core.index import Index
 from .filtros import allowed_paths
 from .revisoes import CardState, ReviewStore, format_interval
@@ -72,7 +73,7 @@ def list_cards(
     now = now or datetime.now(UTC)
     states = store.states()
     allowed = allowed_paths(index, tags, nota, categorias)
-    termos = [t for t in q.casefold().split() if t]
+    q = q.strip()
     seen: set[str] = set()
     todos: list[CardInfo] = []
     for row in index.cards():
@@ -81,10 +82,8 @@ def list_cards(
         seen.add(row["id"])
         if allowed is not None and row["path"] not in allowed:
             continue
-        if termos:
-            texto = f"{row['front']}\n{row['back']}\n{row['title']}".casefold()
-            if not all(t in texto for t in termos):
-                continue
+        if q and not casa_texto(q, f"{row['front']}\n{row['back']}\n{row['title']}"):
+            continue
         st = states.get(row["id"])
         if st is None:
             info = CardInfo(

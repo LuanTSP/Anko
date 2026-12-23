@@ -106,6 +106,7 @@ def test_list_cards_states_search_and_counts(index, vault):
     novos, cont = list_cards(index, store, q="frequências", estado="novos", now=later)
     assert [c.id for c in novos] == [FT] and cont["todos"] == 1  # contagem respeita a busca
     assert [c.id for c in list_cards(index, store, q="fourier", now=later)[0]] == [FT]  # busca no título da nota
+    assert [c.id for c in list_cards(index, store, q="fourir", now=later)[0]] == [FT]  # aproximado
 
 
 def test_due_label_and_forecast(index, vault):

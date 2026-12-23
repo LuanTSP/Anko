@@ -1,4 +1,6 @@
 // Regras puras do grafo (testadas): nós com raio e vizinhança, links mútuos, visão da URL.
+import { casaSequencia, casaTexto } from "../../ui/fuzzy";
+
 export type Visao = "notas" | "categorias";
 export const VISOES: { visao: Visao; rotulo: string }[] = [
   { visao: "notas", rotulo: "Notas" },
@@ -114,44 +116,34 @@ export function vizinhanca(links: Ligacao[]): Map<string, Set<string>> {
 }
 
 // ---------------------------------------------------------------- busca (destaca, não filtra)
-const normal = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[\s_]+/g, "-");
+// Aproximada como em todas as caixas (ui/fuzzy.ts = a regra do servidor).
 
 export interface Busca {
   tags: string[];
   categorias: string[];
-  palavras: string[];
+  texto: string;
 }
 /** Mesma sintaxe das outras caixas: `#tag`, `@categoria` e texto; tudo precisa casar. */
 export function lerBusca(q: string): Busca {
-  const b: Busca = { tags: [], categorias: [], palavras: [] };
+  const b: Busca = { tags: [], categorias: [], texto: "" };
+  const texto: string[] = [];
   for (const w of q.split(/\s+/)) {
     if (!w) continue;
-    if (w[0] === "#" && w.length > 1) b.tags.push(normal(w.slice(1)));
-    else if (w[0] === "@" && w.length > 1) b.categorias.push(normal(w.slice(1).replace(/^\/+|\/+$/g, "")));
-    else b.palavras.push(normal(w));
+    if (w[0] === "#" && w.length > 1) b.tags.push(w.slice(1));
+    else if (w[0] === "@" && w.length > 1) b.categorias.push(w.slice(1));
+    else texto.push(w);
   }
+  b.texto = texto.join(" ");
   return b;
 }
-export const buscaVazia = (b: Busca) => !b.tags.length && !b.categorias.length && !b.palavras.length;
-
-/** `@fis/ond` casa com "Física/Ondas" e as filhas: segmentos seguidos, cada um pelo começo. */
-function casaCategoria(categoria: string, filtro: string): boolean {
-  if (!categoria) return false;
-  const c = normal(categoria).split("/");
-  const f = filtro.split("/");
-  for (let i = 0; i + f.length <= c.length; i++) if (f.every((s, j) => c[i + j].startsWith(s))) return true;
-  return false;
-}
-/** `#mat` casa com "mat" e "mat/calculo" (a tag e as filhas). */
-const casaTag = (tags: string[], filtro: string) => tags.some((t) => normal(t) === filtro || normal(t).startsWith(filtro + "/"));
+export const buscaVazia = (b: Busca) => !b.tags.length && !b.categorias.length && !b.texto;
 
 export function casa(n: Pick<No, "rotulo" | "tags" | "categoria">, b: Busca): boolean {
   if (buscaVazia(b)) return false;
-  const rotulo = normal(n.rotulo);
   return (
-    b.tags.every((t) => casaTag(n.tags, t)) &&
-    b.categorias.every((c) => casaCategoria(n.categoria, c)) &&
-    b.palavras.every((p) => rotulo.includes(p))
+    b.tags.every((t) => n.tags.some((x) => casaSequencia(x, t))) && // a tag e as filhas
+    b.categorias.every((c) => !!n.categoria && casaSequencia(n.categoria, c)) && // a categoria e as filhas
+    (!b.texto || casaTexto(b.texto, n.rotulo))
   );
 }
 
