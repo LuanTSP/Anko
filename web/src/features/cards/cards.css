@@ -7,6 +7,7 @@
 .flashcard { padding: var(--s4); min-height: 15rem; display: flex; flex-direction: column; gap: var(--s2); }
 .flashcard > p { margin: 0; }
 .flashcard .frente { font-size: 118%; }
+.flashcard img { display: block; max-width: 100%; max-height: 45vh; margin: var(--s2) auto; border-radius: var(--r); object-fit: contain; }
 .flashcard .mostrar { margin-top: auto; width: 100%; }
 .respostas { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s1); margin-top: auto; }
 .respostas .botao { flex-direction: column; gap: 0; padding: var(--s1) 3px; min-height: 44px; }

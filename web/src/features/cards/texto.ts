@@ -118,3 +118,20 @@ export function apagarCard(texto: string, card: CardTexto): string {
 
 /** Mesma normalização do card_id do servidor: espaços colapsados, minúsculas. */
 export const chaveFrente = (frente: string) => frente.split(/\s+/).filter(Boolean).join(" ").toLowerCase();
+
+/** Põe ![[nome]] no lugar da seleção [de, ate), com espaço em volta se encostar em texto. Devolve o texto e o cursor. */
+export function inserirImagens(valor: string, de: number, ate: number, nomes: string[]): { valor: string; cursor: number } {
+  const antes = valor.slice(0, de);
+  const depois = valor.slice(ate);
+  const meio = (antes && !/\s$/.test(antes) ? " " : "") + nomes.map((n) => `![[${n}]]`).join(" ") + (depois && !/^\s/.test(depois) ? " " : "");
+  return { valor: antes + meio + depois, cursor: antes.length + meio.length };
+}
+
+/** Tira a primeira ![[nome]] (com ou sem |tamanho) do texto, sem deixar espaços dobrados. */
+export function tirarImagem(valor: string, nome: string): string {
+  const esc = nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return valor
+    .replace(new RegExp(`[ \\t]*!\\[\\[${esc}(?:\\|[^\\]\\n]*)?\\]\\]`), "")
+    .replace(/^[ \t]+/gm, "")
+    .trim();
+}

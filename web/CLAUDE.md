@@ -117,7 +117,7 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   `externo.n` muda, sem entrar no desfazer.
 - `markdown.ts` (sintaxe: `[[wikilink]]`, `$…$`/`$$…$$`, `#tag`), `tema.ts` (classes de destaque e frases
   pt-BR), `completar.ts` (`[[` notas, `![[` imagens, `#` tags), `imagens.ts` (colar/arrastar envia para
-  `/api/anexos`), `EtiquetasTags.tsx` (campo de tags: digitar acrescenta com Enter/Tab/vírgula/espaço, sugestões
+  `/api/anexos` pelo `ui/anexos.ts`), `EtiquetasTags.tsx` (campo de tags: digitar acrescenta com Enter/Tab/vírgula/espaço, sugestões
   aproximadas ↑↓, Backspace vazio tira a última, sair do campo não cria tag; as #tags do texto só aparecem).
 - Cabeçalho da nota (`notas/CabecalhoNota.tsx`, nos dois modos): cartão à parte acima do texto com o título e as
   propriedades (Tags, Criada, Modificada, Ligações, Flashcards). Na leitura, o `# título` do começo do texto fica escondido
@@ -129,7 +129,9 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   cards do texto da sessão (`cards/texto.ts`: `acharCards` é cópia da regra do `core/parser.py`, com os mesmos casos de
   teste; mudou uma, mude a outra) com o estado vindo de `/api/cards?nota=` (casado pela frente, `chaveFrente`).
   Novo/editar/apagar reescrevem o texto e passam por `useEdicao().trocarCorpo` (o editor recebe o texto novo e grava
-  já). O card novo vai para o fim da nota (`frente :: verso`, ou o bloco com `?` se tiver várias linhas). A leitura
+  já). O card novo vai para o fim da nota (`frente :: verso`, ou o bloco com `?` se tiver várias linhas). Imagens: colar,
+  arrastar ou o botão do campo enviam para `anexos/` (`ui/anexos.ts`, o mesmo envio do editor) e põem `![[nome]]` no
+  cursor; o campo mostra miniaturas com × para tirar. A leitura
   não mostra os cards (o servidor os tira do HTML, `strip_cards`); o cabeçalho tem a propriedade Flashcards.
   A aba Cards é só o Revisar (`?nota=` mostra a etiqueta "Só <nota> ×"); `/cards/todos` redireciona para `/cards`.
 - `comandos.ts`: formatação como **funções puras** (texto + seleção → texto + seleção, com testes);

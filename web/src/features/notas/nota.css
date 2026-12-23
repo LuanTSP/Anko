@@ -103,9 +103,36 @@ a.ligacao:hover { background: var(--cinza-1); text-decoration: none; }
   display: grid; gap: var(--s2); padding: var(--s3); border-radius: var(--r);
   box-shadow: inset 0 0 0 1px var(--borda-painel); background: var(--cinza-1);
 }
-.flashcard-form label { display: grid; gap: 2px; }
-.flashcard-form label > span { font-size: 80%; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; opacity: var(--dim-opacity); }
-.flashcard-form textarea { width: 100%; min-height: var(--h-botao); resize: none; field-sizing: content; font: inherit; line-height: 1.45; }
+.flashcard-campo { display: grid; gap: 2px; }
+.flashcard-campo > label { font-size: 80%; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; opacity: var(--dim-opacity); }
+.flashcard-campo-caixa { position: relative; }
+.flashcard-form textarea {
+  width: 100%; min-height: var(--h-botao); padding-right: calc(var(--h-mini) + var(--s2)); resize: none; field-sizing: content;
+  font: inherit; line-height: 1.45;
+}
+.flashcard-campo.soltando textarea { box-shadow: inset 0 0 0 2px var(--accent-bg); background: var(--atencao-1); }
+.flashcard-imagem {   /* dentro do campo, no canto: raio 8 − 4 */
+  position: absolute; top: 4px; right: 4px; width: var(--h-mini); height: var(--h-mini); min-height: var(--h-mini);
+  border-radius: calc(var(--r) - 4px); opacity: 0.6;
+}
+.flashcard-imagem:hover { opacity: 1; }
+.flashcard-imagem .icone { width: 14px; height: 14px; }
+.flashcard-miniaturas { display: flex; flex-wrap: wrap; gap: var(--s1); margin: var(--s1) 0 0; padding: 0; list-style: none; }
+.flashcard-miniaturas li { position: relative; }
+.flashcard-miniaturas img {
+  display: block; height: 64px; max-width: 160px; object-fit: cover; border-radius: var(--r-mini);
+  box-shadow: 0 0 0 1px var(--borda-painel); background: var(--cinza-1);
+}
+.flashcard-tirar {
+  position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 18px; height: 18px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--card-bg); color: inherit; box-shadow: 0 0 0 1px var(--borda-painel); cursor: pointer;
+  opacity: 0; transition: opacity var(--transicao);
+}
+.flashcard-miniaturas li:hover .flashcard-tirar, .flashcard-tirar:focus-visible { opacity: 1; }
+@media (hover: none) { .flashcard-tirar { opacity: 1; } }
+.flashcard-tirar .icone { width: 10px; height: 10px; }
+/* imagens dos cards na lista: pequenas, sem quebrar o cartão */
+.flashcard-textos img, .flashcard-textos .markdown p > img:only-child { display: block; max-width: min(100%, 320px); max-height: 180px; margin: var(--s1) 0; border-radius: var(--r-mini); object-fit: contain; }
 .flashcard-form-acoes { display: flex; align-items: center; gap: var(--s1); }
 .flashcard-form-acoes > .sutil { margin-right: auto; }
 .nota-pendentes { margin-left: var(--s2); }

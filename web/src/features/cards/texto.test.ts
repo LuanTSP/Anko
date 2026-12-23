@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acharCards, acrescentarCard, apagarCard, chaveFrente, formatarCard, trocarCard } from "./texto";
+import { acharCards, acrescentarCard, apagarCard, chaveFrente, formatarCard, inserirImagens, tirarImagem, trocarCard } from "./texto";
 
 describe("acharCards (mesmos casos do tests/test_parser.py)", () => {
   it("uma linha: lista sim, dataview, sem espaço e código não", () => {
@@ -57,5 +57,22 @@ describe("acrescentar, trocar e apagar", () => {
   });
   it("chaveFrente normaliza como o card_id", () => {
     expect(chaveFrente(" O que é  X? ")).toBe(chaveFrente("o que é x?"));
+  });
+});
+
+describe("imagens no card", () => {
+  it("insere no cursor com espaços quando encosta em texto", () => {
+    expect(inserirImagens("Qual é?", 7, 7, ["a.png"])).toEqual({ valor: "Qual é? ![[a.png]]", cursor: 18 });
+    expect(inserirImagens("ab", 1, 1, ["x.png", "y.png"]).valor).toBe("a ![[x.png]] ![[y.png]] b");
+    expect(inserirImagens("", 0, 0, ["a.png"]).valor).toBe("![[a.png]]");
+  });
+  it("tira a imagem do texto", () => {
+    expect(tirarImagem("Qual é? ![[a.png]]", "a.png")).toBe("Qual é?");
+    expect(tirarImagem("![[a b.png|200]] resto", "a b.png")).toBe("resto");
+  });
+  it("card com imagem continua de uma linha", () => {
+    const t = acrescentarCard("", "Que órgão é este? ![[c.png]]", "Coração");
+    expect(t).toBe("Que órgão é este? ![[c.png]] :: Coração\n");
+    expect(acharCards(t)[0].frente).toBe("Que órgão é este? ![[c.png]]");
   });
 });

@@ -2,13 +2,14 @@
 // e cria, edita e apaga sem a sintaxe. Os cards continuam no .md (`frente :: verso` ou o bloco com `?`);
 // tudo passa pela sessão de edição (`trocarCorpo`), então grava com o autosave e o aviso de conflito.
 // Na leitura o texto não mostra os cards: esta seção é o lugar deles.
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import type { Esquemas } from "../../api/cliente";
-import { abrirDialogo } from "../../ui/dialogo";
+import { Fragment, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { textoDoErro, type Esquemas } from "../../api/cliente";
+import { enviarImagem, imagensDe, imagensDoTexto, urlArquivo } from "../../ui/anexos";
+import { abrirDialogo, avisar } from "../../ui/dialogo";
 import { Icone } from "../../ui/Icone";
 import { Markdown } from "../../ui/Markdown";
 import { EstadoCard } from "../cards/partes";
-import { acharCards, acrescentarCard, apagarCard, chaveFrente, trocarCard, type CardTexto } from "../cards/texto";
+import { acharCards, acrescentarCard, apagarCard, chaveFrente, inserirImagens, tirarImagem, trocarCard, type CardTexto } from "../cards/texto";
 import type { Edicao } from "../editor/sessao";
 
 type CardItem = Esquemas["CardItem"];
@@ -19,17 +20,128 @@ interface PropsForm {
   aoCancelar: () => void;
 }
 
+interface PropsCampo {
+  nome: "frente" | "verso";
+  rotulo: string;
+  dica: string;
+  valor: string;
+  mudar: (v: string) => void;
+  campo: RefObject<HTMLTextAreaElement | null>;
+  aoTecla: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
+  aoEnviar: (n: number) => void; // +1 começou um envio, -1 terminou
+  autoFocus?: boolean;
+}
+
+/** Frente ou verso: texto com imagens (colar, arrastar ou o botão), que viram ![[nome]] no card e aparecem em miniatura. */
+function CampoCard({ nome, rotulo, dica, valor, mudar, campo, aoTecla, aoEnviar, autoFocus }: PropsCampo) {
+  const arquivo = useRef<HTMLInputElement>(null);
+  const atual = useRef(valor);
+  atual.current = valor;
+  const [soltando, setSoltando] = useState(false);
+  const imagens = imagensDoTexto(valor);
+
+  async function enviar(arquivos: File[]) {
+    if (!arquivos.length) return;
+    const t = campo.current;
+    const sel = t && document.activeElement === t ? [t.selectionStart, t.selectionEnd] : [atual.current.length, atual.current.length];
+    aoEnviar(1);
+    const nomes: string[] = [];
+    for (const f of arquivos) {
+      try {
+        nomes.push(await enviarImagem(f));
+      } catch (e) {
+        avisar(textoDoErro(e));
+      }
+    }
+    aoEnviar(-1);
+    if (!nomes.length) return;
+    const v = atual.current; // o texto pode ter mudado durante o envio
+    const de = Math.min(sel[0], v.length);
+    const r = inserirImagens(v, de, Math.min(Math.max(sel[1], de), v.length), nomes);
+    mudar(r.valor);
+    requestAnimationFrame(() => {
+      campo.current?.focus();
+      campo.current?.setSelectionRange(r.cursor, r.cursor);
+    });
+  }
+
+  return (
+    <div className={"flashcard-campo" + (soltando ? " soltando" : "")}>
+      <label htmlFor={"card-" + nome}>{rotulo}</label>
+      <div className="flashcard-campo-caixa">
+        <textarea
+          id={"card-" + nome}
+          ref={campo}
+          name={nome}
+          rows={1}
+          autoFocus={autoFocus}
+          placeholder={dica}
+          value={valor}
+          onChange={(e) => mudar(e.target.value)}
+          onKeyDown={aoTecla}
+          onPaste={(e) => {
+            const arquivos = imagensDe(e.clipboardData.files);
+            if (!arquivos.length) return;
+            e.preventDefault();
+            void enviar(arquivos);
+          }}
+          onDragOver={(e) => {
+            if (![...e.dataTransfer.items].some((i) => i.kind === "file")) return;
+            e.preventDefault();
+            setSoltando(true);
+          }}
+          onDragLeave={() => setSoltando(false)}
+          onDrop={(e) => {
+            setSoltando(false);
+            const arquivos = imagensDe(e.dataTransfer.files);
+            if (!arquivos.length) return;
+            e.preventDefault();
+            void enviar(arquivos);
+          }}
+        />
+        <button type="button" className="icone-botao flashcard-imagem" aria-label={"Imagem na " + rotulo.toLowerCase()} title="Pôr uma imagem (ou cole / arraste)" onClick={() => arquivo.current?.click()}>
+          <Icone nome="imagem" />
+        </button>
+        <input
+          ref={arquivo}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => {
+            void enviar(imagensDe(e.target.files));
+            e.target.value = "";
+          }}
+        />
+      </div>
+      {imagens.length > 0 && (
+        <ul className="flashcard-miniaturas">
+          {imagens.map((n, i) => (
+            <li key={n + i}>
+              <img src={urlArquivo(n)} alt={n} title={n} />
+              <button type="button" className="flashcard-tirar" aria-label={"Tirar a imagem " + n} title="Tirar a imagem" onClick={() => mudar(tirarImagem(atual.current, n))}>
+                <Icone nome="fechar" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function FormCard({ inicial, aoSalvar, aoCancelar }: PropsForm) {
   const [frente, setFrente] = useState(inicial?.frente ?? "");
   const [verso, setVerso] = useState(inicial?.verso ?? "");
   const refFrente = useRef<HTMLTextAreaElement>(null);
   const refVerso = useRef<HTMLTextAreaElement>(null);
-  const pronto = frente.trim() !== "" && verso.trim() !== "";
+  const [enviando, setEnviando] = useState(0);
+  const pronto = frente.trim() !== "" && verso.trim() !== "" && enviando === 0;
   const mudouPergunta = inicial && chaveFrente(frente) !== chaveFrente(inicial.frente);
 
   function salvar() {
     if (!pronto) {
-      (frente.trim() ? refVerso : refFrente).current?.focus();
+      if (enviando === 0) (frente.trim() ? refVerso : refFrente).current?.focus();
       return;
     }
     aoSalvar(frente, verso);
@@ -60,38 +172,17 @@ function FormCard({ inicial, aoSalvar, aoCancelar }: PropsForm) {
         salvar();
       }}
     >
-      <label>
-        <span>Frente</span>
-        <textarea
-          ref={refFrente}
-          name="frente"
-          rows={1}
-          autoFocus
-          placeholder="A pergunta"
-          value={frente}
-          onChange={(e) => setFrente(e.target.value)}
-          onKeyDown={(e) => tecla(e, "frente")}
-        />
-      </label>
-      <label>
-        <span>Verso</span>
-        <textarea
-          ref={refVerso}
-          name="verso"
-          rows={1}
-          placeholder="A resposta"
-          value={verso}
-          onChange={(e) => setVerso(e.target.value)}
-          onKeyDown={(e) => tecla(e, "verso")}
-        />
-      </label>
+      <CampoCard nome="frente" rotulo="Frente" dica="A pergunta" valor={frente} mudar={setFrente} campo={refFrente} aoTecla={(e) => tecla(e, "frente")} aoEnviar={(n) => setEnviando((x) => x + n)} autoFocus />
+      <CampoCard nome="verso" rotulo="Verso" dica="A resposta" valor={verso} mudar={setVerso} campo={refVerso} aoTecla={(e) => tecla(e, "verso")} aoEnviar={(n) => setEnviando((x) => x + n)} />
       <div className="flashcard-form-acoes">
         <span className="sutil pequeno">
-          {mudouPergunta ? (
+          {enviando > 0 ? (
+            "Enviando a imagem…"
+          ) : mudouPergunta ? (
             <span className="atencao">Mudar a pergunta recomeça o histórico deste card.</span>
           ) : (
             <>
-              <kbd>Enter</kbd> avança e salva · <kbd>Shift</kbd>+<kbd>Enter</kbd> quebra a linha
+              <kbd>Enter</kbd> avança e salva · <kbd>Shift</kbd>+<kbd>Enter</kbd> quebra a linha · cole ou arraste imagens
             </>
           )}
         </span>
@@ -108,7 +199,16 @@ function FormCard({ inicial, aoSalvar, aoCancelar }: PropsForm) {
 
 /** Frente ou verso: o HTML do servidor (com KaTeX) quando o índice já tem este texto, senão o texto cru. */
 function Lado({ texto, html, className }: { texto: string; html?: string; className: string }) {
-  return html !== undefined ? <Markdown className={className + " markdown"} html={html} /> : <p className={className + " cru"}>{texto}</p>;
+  if (html !== undefined) return <Markdown className={className + " markdown"} html={html} />;
+  const partes = texto.split(/(!\[\[[^[\]\n]+?\]\])/);
+  return (
+    <p className={className + " cru"}>
+      {partes.map((p, i) => {
+        const img = imagensDoTexto(p)[0];
+        return <Fragment key={i}>{img ? <img src={urlArquivo(img)} alt={img} /> : p}</Fragment>;
+      })}
+    </p>
+  );
 }
 
 interface Props {
