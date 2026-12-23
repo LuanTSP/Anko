@@ -1,21 +1,87 @@
 /* ====================================================================== */
-/* Revisão (flashcards)                                                    */
+/* Revisão (flashcards): celular primeiro                                  */
 /* ====================================================================== */
-.tela-revisao { max-width: 760px; }
-.contadores strong.atencao { font-weight: 800; }
-.contadores { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-variant-numeric: tabular-nums; font-size: 93%; margin: 0 0 var(--s2); }
-.flashcard { padding: var(--s4); min-height: 15rem; display: flex; flex-direction: column; gap: var(--s2); }
-.flashcard > p { margin: 0; }
-.flashcard .frente { font-size: 118%; }
-.flashcard img { display: block; max-width: 100%; max-height: 45vh; margin: var(--s2) auto; border-radius: var(--r); object-fit: contain; }
-.flashcard .mostrar { margin-top: auto; width: 100%; }
-.respostas { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s1); margin-top: auto; }
-.respostas .botao { flex-direction: column; gap: 0; padding: var(--s1) 3px; min-height: 44px; }
-.respostas small { font-weight: 400; opacity: 0.75; font-size: 82%; }
-.respostas .nota-1 { background: color-mix(in srgb, var(--destructive) 14%, transparent); color: var(--destructive-text); }
-.respostas .nota-3 { background: var(--accent-bg); color: var(--accent-fg); }
-.atalhos { margin-top: var(--s2); }
-@media (max-width: 720px) { .atalhos { display: none; } }
+/* a tela ocupa a altura do centro: progresso em cima, o card no meio (cresce), a doca embaixo */
+.centro-conteudo[data-modo="cards"] { display: flex; flex-direction: column; height: 100%; }
+.tela-revisao {
+  flex: 1; display: flex; flex-direction: column; gap: var(--s3); width: 100%; max-width: 680px; margin: 0 auto;
+  padding: var(--s3) var(--s3) 0;
+}
 
-.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px var(--s2); font-size: 82%; }
-.card-meta > span:not(.estado, .atencao) { opacity: var(--dim-opacity); }
+/* progresso do dia */
+.revisao-progresso { display: grid; gap: var(--s1); }
+.progresso-barra { height: 4px; border-radius: 2px; background: var(--cinza-2); overflow: hidden; }
+.progresso-barra > span { display: block; height: 100%; border-radius: 2px; background: var(--accent-bg); transition: width 300ms var(--curva); }
+.contadores { display: flex; justify-content: space-between; gap: var(--s2); margin: 0; font-size: 85%; font-variant-numeric: tabular-nums; }
+.contadores strong { font-weight: 700; }
+
+/* o card: toque em qualquer lugar mostra a resposta */
+.flashcard {
+  flex: 1; display: flex; flex-direction: column; gap: var(--s3); min-height: 240px; padding: var(--s4);
+  border-radius: var(--r-painel); background: var(--card-bg); box-shadow: 0 0 0 1px var(--borda-painel);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; animation: card-entra 180ms var(--curva);
+}
+.flashcard.virado { cursor: default; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); font-size: 82%; }
+.card-nota { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: inherit; opacity: var(--dim-opacity); font-weight: 600; }
+.card-nota:hover { opacity: 1; }
+.card-nota .icone { flex-shrink: 0; width: 13px; height: 13px; }
+.flashcard-corpo { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--s4); text-align: center; overflow-wrap: anywhere; }
+.flashcard .frente { font-size: 125%; font-weight: 600; line-height: 1.4; transition: font-size 180ms var(--curva); }
+.flashcard.virado .frente { font-size: 105%; opacity: 0.75; }
+.flashcard .verso { padding-top: var(--s4); border-top: 1px dashed var(--borda-painel); font-size: 115%; animation: verso-entra 200ms var(--curva); }
+.flashcard .markdown > :first-child { margin-top: 0; }
+.flashcard .markdown > :last-child { margin-bottom: 0; }
+.flashcard img { display: block; max-width: 100%; max-height: 40vh; margin: var(--s2) auto; border-radius: var(--r); object-fit: contain; }
+.flashcard .katex-display { margin: var(--s2) 0; overflow-x: auto; overflow-y: hidden; }
+.flashcard-dica { margin: 0; text-align: center; font-size: 82%; opacity: 0.55; }
+@keyframes card-entra { from { opacity: 0; transform: translateY(6px); } }
+@keyframes verso-entra { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .flashcard, .flashcard .verso { animation: none; } }
+
+/* doca: embaixo, grudada, ao alcance do polegar */
+.revisao-doca {
+  position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--s3)); padding: var(--s2) var(--s3) var(--s3);
+  background: linear-gradient(transparent, var(--view-bg) var(--s3));
+}
+.revisao-doca .mostrar { width: 100%; min-height: 52px; border-radius: var(--r-painel); font-size: 105%; }
+.respostas { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s1); }
+.respostas .botao {
+  flex-direction: column; gap: 1px; min-height: 56px; padding: var(--s1) 2px; border-radius: var(--r-painel);
+  background: var(--cinza-1); box-shadow: inset 0 0 0 1px var(--borda-painel);
+}
+.respostas .botao:hover { background: var(--cinza-2); }
+.resposta-rotulo { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.respostas small { font-weight: 500; opacity: 0.7; font-size: 80%; font-variant-numeric: tabular-nums; }
+.respostas .nota-1 { color: var(--destructive-text); background: color-mix(in srgb, var(--destructive) 10%, transparent); }
+.respostas .nota-1:hover { background: color-mix(in srgb, var(--destructive) 18%, transparent); }
+.respostas .nota-3 { color: var(--accent-fg); background: var(--accent-bg); box-shadow: none; }
+.respostas .nota-3:hover { background: color-mix(in srgb, var(--accent-bg) 88%, black); }
+.respostas kbd { font-size: 75%; opacity: 0.7; }
+
+/* fim: tudo em dia / sem cards */
+.revisao-fim {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2);
+  padding: var(--s5) var(--s3) 15vh; text-align: center;
+}
+.revisao-fim h2 { margin: 0; font-size: 140%; }
+.revisao-fim p { margin: 0; max-width: 34em; }
+.revisao-fim .botao { margin-top: var(--s2); }
+.revisao-fim .status-icone { width: 72px; height: 72px; }
+
+/* toque x teclado: a dica e os atalhos certos para cada aparelho */
+.so-teclado { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .so-toque { display: none; }
+  .so-teclado { display: inline; }
+}
+
+/* computador: mais ar, o card centrado na altura, doca sem fundo */
+@media (min-width: 900px) {
+  .tela-revisao { justify-content: center; padding: var(--s5) var(--s4) 10vh; gap: var(--s4); }
+  .flashcard { flex: 0 1 auto; min-height: 340px; padding: var(--s5); }
+  .flashcard .frente { font-size: 150%; }
+  .flashcard.virado .frente { font-size: 115%; }
+  .flashcard .verso { font-size: 125%; }
+  .revisao-doca { position: static; margin: 0; padding: 0; background: none; }
+}

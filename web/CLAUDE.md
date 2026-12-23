@@ -134,6 +134,12 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   cursor; o campo mostra miniaturas com × para tirar. A leitura
   não mostra os cards (o servidor os tira do HTML, `strip_cards`); o cabeçalho tem a propriedade Flashcards.
   A aba Cards é só o Revisar (`?nota=` mostra a etiqueta "Só <nota> ×"); `/cards/todos` redireciona para `/cards`.
+- Revisar (`cards/Revisar.tsx`, celular primeiro): a tela ocupa a altura do centro — barra de progresso do dia
+  (`fila.ts`: feitas / feitas + o que falta), o card crescendo no meio (tocar em qualquer lugar mostra a resposta; a
+  frente encolhe e o verso entra embaixo) e a **doca** grudada embaixo, ao alcance do polegar ("Mostrar resposta" ou
+  as 4 respostas com o intervalo). No computador (≥ 900px) é a mesma coluna centrada na altura, sem doca grudada.
+  Dicas por aparelho: `.so-toque` / `.so-teclado` (`hover: hover` e `pointer: fine`; o Chrome headless não tem mouse
+  nem emula, então os prints forçam por CSS). Espaço/Enter mostra, 1–4 respondem (com o número no botão).
 - `comandos.ts`: formatação como **funções puras** (texto + seleção → texto + seleção, com testes);
   `menu.ts` monta o menu de botão direito / botão "Aa" e os atalhos Ctrl+B/I/K, aplicando só o trecho
   que mudou. Comando novo: função em `comandos.ts` + teste + item em `itensDoMenu`.
