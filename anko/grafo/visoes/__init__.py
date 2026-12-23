@@ -11,10 +11,12 @@ from collections.abc import Callable
 from ...categorias.servico import Consulta
 from ...estado import AppState
 from ..esquemas import Grafo
+from .categorias import visao_categorias
 from .notas import visao_notas
 
 Visao = Callable[[AppState, Consulta, bool], Grafo]
 
 VISOES: dict[str, Visao] = {
     "notas": visao_notas,
+    "categorias": visao_categorias,
 }

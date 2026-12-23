@@ -18,7 +18,7 @@ autorização do usuário.
 | 3 | cliente React + TypeScript + Vite com **paridade** total, em `/` (antigo em `/legado`) | feita |
 | 4 | remover Jinja, htmx, `static/js` e `vendor/` antigos | feita |
 | 4b | limpeza: formatos do cliente antigo fora, código morto, arquivos grandes divididos | feita |
-| 5 | rodapé Links / Backlinks; grafo por categorias | a fazer |
+| 5 | rodapé Links / Backlinks (a fazer); grafo por categorias (feito) | em parte |
 | 6 | editor: modos Ler/Editar (CodeMirror), gravação automática, tags, imagens, menu, dobras | feita |
 
 Ao terminar uma fase, atualize a tabela no mesmo commit.
@@ -81,9 +81,10 @@ Contratos para as fases 5 e 6:
   `Vault.atomic_write` e `index.update_paths`.
 - **Grafo:** `GET /api/grafo?visao=notas|categorias&q=…`. O esquema é comum às visões:
   `{nos: [{id, tipo, rotulo, grupo, slug?}], arestas: [{origem, destino, tipo}]}`.
-  - Cada visão é um arquivo em `anko/grafo/visoes/`, registrado em `VISOES` (hoje só `notas`).
-  - Na visão `categorias`, as categorias são nós coloridos, e as arestas vão de categoria
-    para subcategoria e de categoria para nota (só a categoria direta).
+  - Cada visão é um arquivo em `anko/grafo/visoes/`, registrado em `VISOES` (`notas`, `categorias`).
+  - Na visão `notas`, as arestas `link` têm direção (quem cita → citada).
+  - Na visão `categorias`, as categorias são nós coloridos pelo ramo de primeiro nível, e as arestas
+    vão da subcategoria para a mãe (`subcategoria`) e da nota para a sua categoria direta (`contem`).
 
 ### Cliente (`web/`)
 ```

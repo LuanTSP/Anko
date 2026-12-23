@@ -86,6 +86,7 @@
   /* grafo (o canvas não entende color-mix: valores prontos) */
   --grafo-texto: rgb(0 0 6 / 80%);
   --grafo-link: rgb(0 0 6 / 18%);
+  --grafo-seta: rgb(0 0 6 / 42%);   /* ponta das setas: mais forte que a linha */
 
   /* métricas */
   --s1: 5px; --s2: 10px; --s3: 15px; --s4: 20px; --s5: 30px;
@@ -133,6 +134,7 @@
 
     --grafo-texto: rgb(255 255 255 / 85%);
     --grafo-link: rgb(255 255 255 / 18%);
+    --grafo-seta: rgb(255 255 255 / 48%);
 
     --sombra-card: 0 0 0 1px rgb(0 0 6 / 9%), 0 1px 3px 1px rgb(0 0 6 / 20%), 0 2px 6px 2px rgb(0 0 6 / 9%);
     --sombra-popover: 0 0 0 1px rgb(0 0 6 / 36%), 0 1px 5px 1px rgb(0 0 6 / 36%), 0 2px 14px 3px rgb(0 0 6 / 25%);

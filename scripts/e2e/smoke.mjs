@@ -24,6 +24,12 @@ await atividade("grafo"); await sleep(1800);
 s = await abas(); check("grafo abre na aba dele", s.ativa === "Grafo" && s.atividade === "grafo" && (await ev(`!!document.querySelector('#grafo canvas')`)), JSON.stringify(s));
 const emBranco = () => ev(`(() => { const d = document.getElementById('direita'); return d.querySelector('.barra-titulo').textContent === '' && d.querySelectorAll('a, input, nav, section').length === 0; })()`);
 check("painel direito em branco no grafo", await emBranco());
+check("grafo começa na visão por notas", (await ev(`document.getElementById('grafo').dataset.visao`)) === "notas");
+await ev(`document.querySelector('.centro-grafo .alternador a:last-child').click()`); await sleep(1200);
+check("alternador troca para a visão por categorias", (await ev(`location.search`)) === "?visao=categorias"
+  && (await ev(`document.getElementById('grafo').dataset.visao`)) === "categorias"
+  && (await ev(`document.querySelector('.centro-grafo .alternador [aria-current=page]').textContent`)) === "Categorias");
+s = await abas(); check("trocar a visão fica na mesma aba", s.ativa === "Grafo" && s.atividade === "grafo", JSON.stringify(s));
 
 // cards: revisão
 await atividade("cards"); await sleep(1200);

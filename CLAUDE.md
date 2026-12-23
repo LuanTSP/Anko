@@ -13,11 +13,12 @@ para traduzir). Commits em pt-BR.
   ficam visíveis; nada de WYSIWYG) e leitura pelo HTML do servidor. O YAML fica fora do editor:
   as tags são etiquetas no topo e o servidor regrava o cabeçalho. Gravação automática, com aviso
   de conflito (409) quando o arquivo muda por fora. Organizar continua pelo explorador.
-- **Sem hierarquia entre notas.** `[[X]]` é um link simples: o grafo não tem direção e não há
-  nota pai/filha, raízes nem folhas.
+- **Sem hierarquia entre notas.** `[[X]]` é um link simples: não há nota pai/filha, raízes nem
+  folhas. O grafo mostra a direção do link (seta de quem cita para a citada), a pedido do usuário.
 - **Rodapé da nota (fase 5):** automático e não editável, só **Links** (para onde a nota liga)
   e **Backlinks** (quem liga para ela). Hoje a nota não tem rodapé.
-- **Grafo (fase 5):** visão por notas (atual) e por categorias.
+- **Grafo:** duas visões (`?visao=`): por **notas** (setas entre notas, cor = ilha) e por **categorias**
+  (categorias como anéis, seta da filha para a mãe; notas em cinza ligadas à pasta onde estão).
 - Sem site público e sem CLI por enquanto: toda a gestão é pelo cliente web.
 - Deploy híbrido: Docker no servidor (com login) e, opcionalmente, instância local no PC
   (sem login, só 127.0.0.1). Sincronização do vault pelo Syncthing.

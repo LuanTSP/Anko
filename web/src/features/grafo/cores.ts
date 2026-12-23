@@ -1,6 +1,7 @@
-// Cores das ilhas: paleta categórica GNOME validada (validate_palette.js da skill dataviz) sobre
+// Cores das ilhas (visão notas) e dos ramos de categoria (visão categorias): paleta categórica GNOME
+// validada (validate_palette.js da skill dataviz) sobre
 // --view-bg claro (#fff) e escuro (#1d1d20). Sem laranja nem vermelho: são destaque e erro.
-// Só as 3 maiores ilhas têm cor; as demais ficam cinza ("Outras ilhas").
+// Só os 3 maiores grupos têm cor; os demais ficam cinza ("Outras").
 import { useSyncExternalStore } from "react";
 
 export type Tema = "claro" | "escuro";
