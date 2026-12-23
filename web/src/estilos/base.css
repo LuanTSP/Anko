@@ -72,12 +72,9 @@ input, select, textarea, button { font: inherit; color: inherit; }
 .botao.pequeno { min-height: var(--h-mini); padding: 0 var(--s1); font-size: 90%; border-radius: var(--r-mini); }
 .icone-botao { min-width: var(--h-botao); padding: 0; color: inherit; }
 .icone-botao.pequeno { min-width: var(--h-mini); min-height: var(--h-mini); border-radius: var(--r-mini); }
-/* "ligado" = cor de destaque + contorno: botão de painel aberto, modo escolhido, filtro aplicado */
-.icone-botao[aria-pressed="true"] {
-  color: var(--accent); background: var(--atencao-1);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-bg) 45%, transparent);
-}
-.icone-botao[aria-pressed="true"]:hover { background: var(--atencao-2); }
+/* botão "ligado" (ex.: painel aberto): só o fundo neutro, sem cor de destaque nem contorno */
+.icone-botao[aria-pressed="true"] { background: var(--cinza-2); }
+.icone-botao[aria-pressed="true"]:hover { background: var(--cinza-3); }
 /* alternador de modos (Ler | Editar, Revisar | Todos): contorno em volta, o escolhido "ligado" */
 .alternador {
   display: inline-flex; flex-shrink: 0; gap: 2px; padding: 2px; border-radius: var(--r);
