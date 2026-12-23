@@ -77,6 +77,10 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   (largo), `.pequeno`, `.icone-botao`, `.ligados`. Superfícies: `.cartao`, `.lista-caixa`,
   `.status`, `.estado-*`, `.tag`, `.chip`.
 - Ícones: `<Icone nome="..." />` (`ui/Icone.tsx`, sprite 16×16, traço 1.5, `currentColor`).
+  Só traço (nada preenchido), cantos arredondados. **Todo item de menu e de lista do explorador/navegação
+  tem ícone** (`ItemMenu.icone` é obrigatório). Títulos: `titulo` (#) e `h1`/`h2`/`h3` (# com o nível);
+  nota `nota`, pasta `pasta`/`pasta-aberta`, cards `cards` (flashcard frente/verso, não confundir com `copiar`).
+  Ícone novo: desenhe no mesmo traço e confira ampliado ao lado dos outros antes de usar.
 - Fonte: Inter variável embutida (`estilos/fontes`, licença OFL ao lado).
 - Barras de rolagem: flutuantes (`useRolagem`; as nativas ficam ocultas por CSS). No explorador
   quem rola é a árvore (cabeçalho e filtro ficam fora), com o polegar laranja (`.rolagem-destaque`).

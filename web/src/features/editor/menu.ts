@@ -113,8 +113,8 @@ export function itensDoMenu(view: EditorView): (ItemMenu | null)[] {
   if (c.naTabela(doc, head)) {
     itens.push(
       { icone: "tabela", rotulo: "Formatar tabela", acao: ap(c.formatarTabela) },
-      { rotulo: "Adicionar linha", acao: ap(c.adicionarLinha) },
-      { rotulo: "Adicionar coluna", acao: ap(c.adicionarColuna) },
+      { icone: "adicionar-linha", rotulo: "Adicionar linha", acao: ap(c.adicionarLinha) },
+      { icone: "adicionar-coluna", rotulo: "Adicionar coluna", acao: ap(c.adicionarColuna) },
       null,
     );
   }
@@ -128,27 +128,27 @@ export function itensDoMenu(view: EditorView): (ItemMenu | null)[] {
     { icone: "colar", rotulo: "Colar", atalho: atalho("V"), acao: () => void colar(view) },
     null,
     { icone: "negrito", rotulo: "Negrito", atalho: atalho("B"), acao: ap((t) => c.envolver(t, "**")) },
-    { rotulo: "Itálico", atalho: atalho("I"), acao: ap((t) => c.envolver(t, "*")) },
-    { rotulo: "Riscado", acao: ap((t) => c.envolver(t, "~~")) },
+    { icone: "italico", rotulo: "Itálico", atalho: atalho("I"), acao: ap((t) => c.envolver(t, "*")) },
+    { icone: "riscado", rotulo: "Riscado", acao: ap((t) => c.envolver(t, "~~")) },
     { icone: "codigo", rotulo: "Código", acao: ap((t) => c.envolver(t, "`")) },
     {
       icone: "titulo",
       rotulo: "Título",
       sub: [
-        { rotulo: "Título 1", acao: ap((t) => c.prefixar(t, "h1")) },
-        { rotulo: "Título 2", acao: ap((t) => c.prefixar(t, "h2")) },
-        { rotulo: "Título 3", acao: ap((t) => c.prefixar(t, "h3")) },
-        { rotulo: "Texto normal", acao: ap((t) => c.prefixar(t, "normal")) },
+        { icone: "h1", rotulo: "Título 1", acao: ap((t) => c.prefixar(t, "h1")) },
+        { icone: "h2", rotulo: "Título 2", acao: ap((t) => c.prefixar(t, "h2")) },
+        { icone: "h3", rotulo: "Título 3", acao: ap((t) => c.prefixar(t, "h3")) },
+        { icone: "paragrafo", rotulo: "Texto normal", acao: ap((t) => c.prefixar(t, "normal")) },
       ],
     },
     {
       icone: "lista",
       rotulo: "Lista",
       sub: [
-        { rotulo: "Lista", acao: ap((t) => c.prefixar(t, "lista")) },
-        { rotulo: "Lista numerada", acao: ap((t) => c.prefixar(t, "numerada")) },
-        { rotulo: "Tarefa", acao: ap((t) => c.prefixar(t, "tarefa")) },
-        { rotulo: "Citação", acao: ap((t) => c.prefixar(t, "citacao")) },
+        { icone: "lista", rotulo: "Lista", acao: ap((t) => c.prefixar(t, "lista")) },
+        { icone: "lista-numerada", rotulo: "Lista numerada", acao: ap((t) => c.prefixar(t, "numerada")) },
+        { icone: "tarefa", rotulo: "Tarefa", acao: ap((t) => c.prefixar(t, "tarefa")) },
+        { icone: "citacao", rotulo: "Citação", acao: ap((t) => c.prefixar(t, "citacao")) },
       ],
     },
     null,
@@ -160,20 +160,21 @@ export function itensDoMenu(view: EditorView): (ItemMenu | null)[] {
         startCompletion(view);
       },
     },
-    { rotulo: "Link externo…", atalho: atalho("K"), acao: () => linkExterno(view) },
+    { icone: "link-externo", rotulo: "Link externo…", atalho: atalho("K"), acao: () => linkExterno(view) },
     {
       icone: "imagem",
       rotulo: "Imagem",
       sub: [
         {
+          icone: "imagem",
           rotulo: "Dos anexos",
           acao: () => {
             aplicar(view, (t) => c.imagemAnexo(t));
             startCompletion(view);
           },
         },
-        { rotulo: "Enviar arquivo…", acao: () => enviarArquivo(view) },
-        { rotulo: "Da internet…", acao: () => imagemDaInternet(view) },
+        { icone: "enviar", rotulo: "Enviar arquivo…", acao: () => enviarArquivo(view) },
+        { icone: "internet", rotulo: "Da internet…", acao: () => imagemDaInternet(view) },
       ],
     },
     {
@@ -181,11 +182,11 @@ export function itensDoMenu(view: EditorView): (ItemMenu | null)[] {
       rotulo: "Inserir",
       sub: [
         { icone: "formula", rotulo: "Fórmula na linha", acao: ap(c.formulaInline) },
-        { rotulo: "Fórmula em bloco", acao: ap(c.formulaBloco) },
+        { icone: "formula-bloco", rotulo: "Fórmula em bloco", acao: ap(c.formulaBloco) },
         { icone: "codigo", rotulo: "Bloco de código", acao: ap(c.blocoCodigo) },
         { icone: "tabela", rotulo: "Tabela", acao: ap(c.tabela) },
         { icone: "cards", rotulo: "Card (frente :: verso)", acao: ap(c.card) },
-        { rotulo: "Linha horizontal", acao: ap(c.linhaHorizontal) },
+        { icone: "linha", rotulo: "Linha horizontal", acao: ap(c.linhaHorizontal) },
       ],
     },
   );

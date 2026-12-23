@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { ehCelular, usePaineis } from "../../app/layout/paineis";
 import { CabecalhoPainel } from "../../app/layout/partes";
+import { Icone } from "../../ui/Icone";
 import { arvore, indiceAtual, NIVEL_MAXIMO, type No } from "./arvore";
 import { useNota } from "./consultas";
 import { useNavegacaoEdicao } from "./navegacaoEdicao";
@@ -77,7 +78,8 @@ function Ramo({ nos, atual, ir }: { nos: No[]; atual: string | null; ir?: (id: s
             className={n.id === atual ? "ativo" : undefined}
             aria-current={n.id === atual ? "location" : undefined}
           >
-            {n.texto}
+            <Icone nome={"h" + n.nivel} />
+            <span className="navegacao-texto">{n.texto}</span>
           </a>
           {n.filhos.length > 0 && <Ramo nos={n.filhos} atual={atual} ir={ir} />}
         </li>

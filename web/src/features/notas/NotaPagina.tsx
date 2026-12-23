@@ -90,7 +90,7 @@ function Nota({ slug }: { slug: string }) {
       {editando && (
         <button
           type="button"
-          className="botao fantasma botao-formatar"
+          className="icone-botao botao-formatar"
           aria-label="Formatar"
           title="Formatar (ou botão direito no texto)"
           onClick={(e) => {
@@ -98,7 +98,7 @@ function Nota({ slug }: { slug: string }) {
             menuEditor.current?.(r.left, r.bottom + 4);
           }}
         >
-          Aa
+          <Icone nome="formatar" />
         </button>
       )}
       <span className="ligados modo-nota" role="group" aria-label="Modo">

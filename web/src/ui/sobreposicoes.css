@@ -12,7 +12,6 @@
 .menu-item span { overflow: hidden; text-overflow: ellipsis; }
 .menu-item:hover, .menu-item:focus-visible { background: var(--cinza-1); outline: none; }
 .menu-item.perigo { color: var(--destructive-text); }
-.menu-item > span.icone { display: inline-block; flex: none; }
 .menu-rotulo { flex: 1; }
 .menu-atalho { margin-left: var(--s3); font: inherit; font-size: 12px; font-weight: 400; opacity: 0.55; }
 .menu-seta { margin-left: var(--s3); opacity: 0.6; }
