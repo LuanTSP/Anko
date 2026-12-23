@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arvore, indiceAtual, titulosDoTexto, type No } from "./arvore";
+import { arvore, chaveDe, indiceAtual, marcado, titulosDoTexto, type No } from "./arvore";
 
 const t = (nivel: number, id: string) => ({ id, texto: id, nivel });
 const forma = (nos: No[]): unknown => nos.map((n) => (n.filhos.length ? [n.id, forma(n.filhos)] : n.id));
@@ -46,5 +46,21 @@ describe("indiceAtual", () => {
     expect(indiceAtual([200, 300], 100)).toBe(0);
     expect(indiceAtual([null, 200], 100)).toBe(1);
     expect(indiceAtual([], 100)).toBe(-1);
+  });
+});
+
+describe("marcado", () => {
+  const nos = arvore([t(1, "a"), t(2, "b"), t(3, "c"), t(2, "d")]);
+  it("o próprio título quando está à mostra", () => {
+    expect(marcado(nos, "c", () => false)).toBe("c");
+  });
+  it("o ramo recolhido mais de fora que esconde o atual", () => {
+    expect(marcado(nos, "c", (k) => k === "a/b")).toBe("b");
+    expect(marcado(nos, "c", (k) => k === "a" || k === "a/b")).toBe("a");
+    expect(marcado(nos, "d", (k) => k === "a/b")).toBe("d");
+  });
+  it("chave é o caminho dos textos", () => {
+    expect(chaveDe("", nos[0])).toBe("a");
+    expect(chaveDe("a/b", nos[0].filhos[0].filhos[0])).toBe("a/b/c");
   });
 });

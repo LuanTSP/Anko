@@ -102,6 +102,9 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   que mudou. Comando novo: função em `comandos.ts` + teste + item em `itensDoMenu`.
 - Navegação (`features/notas/Navegacao.tsx`, `arvore.ts` testado): todos os níveis (# a ######); o atual é o último título
   que passou do topo do centro (no fim da rolagem, o último visível); títulos recolhidos não contam.
+  Ramos recolhíveis: seta em quem tem subtópicos; estado na sessão (`anko:navegacao:<slug>`), chaveado pelo
+  caminho dos textos (`chaveDe`), então vale na leitura e na edição. Atual escondido num ramo recolhido:
+  marca o ramo (`marcado`).
   Na edição, o editor (`editor/navegacao.ts`) tira os títulos do texto ao vivo (`titulosDoTexto`) e os
   publica em `notas/navegacaoEdicao.ts` (zustand, sem CodeMirror); ali os itens são botões (sem `href`,
   senão o interceptador de links trata como âncora) que rolam o editor e põem o cursor no título.

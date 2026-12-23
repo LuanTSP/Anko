@@ -88,3 +88,22 @@ export function indiceAtual(tops: (number | null)[], limite: number): number {
   }
   return atual;
 }
+
+/** Chave de um nó para lembrar se está recolhido: o caminho dos textos ("Nota/Seção/Sub"), igual na leitura e na edição. */
+export const chaveDe = (prefixo: string, n: Topico) => (prefixo ? prefixo + "/" : "") + n.texto;
+
+const contem = (n: No, id: string): boolean => n.filhos.some((f) => f.id === id || contem(f, id));
+
+/**
+ * Qual item marcar como atual: o próprio título, se estiver à mostra; se estiver dentro de um ramo
+ * recolhido, o ramo recolhido mais de fora que o esconde (o que aparece no painel).
+ */
+export function marcado(nos: No[], atual: string | null, fechado: (chave: string) => boolean, prefixo = ""): string | null {
+  if (!atual) return null;
+  for (const n of nos) {
+    const k = chaveDe(prefixo, n);
+    if (n.id === atual) return n.id;
+    if (contem(n, atual)) return fechado(k) ? n.id : marcado(n.filhos, atual, fechado, k);
+  }
+  return null;
+}
