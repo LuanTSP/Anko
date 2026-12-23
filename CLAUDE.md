@@ -17,6 +17,10 @@ para traduzir). Commits em pt-BR.
   folhas. O grafo mostra a direção do link (seta de quem cita para a citada), a pedido do usuário.
 - **Rodapé da nota (feito):** automático e não editável, só **Liga para** (links da nota, quebrados
   marcados) e **Ligada por** (backlinks), num cartão como o do cabeçalho.
+- **Flashcards na nota (feito):** os cards continuam escritos no `.md` (`frente :: verso` ou o bloco com `?`),
+  mas a **leitura não os mostra**: cada nota tem a seção **Flashcards** (listar, criar, editar, apagar, sem
+  precisar da sintaxe) e a contagem no cabeçalho. A aba **Cards é só para estudar** (Revisar; `?nota=` revisa
+  uma nota). Não há mais a lista "Todos os cards".
 - **Grafo:** três visões (`?visao=`): por **notas** (setas entre notas, cor = ilha), por **categorias**
   (categorias como anéis, seta da filha para a mãe; notas em cinza ligadas à pasta onde estão) e por
   **tags** (tags como anéis, notas em cinza ligadas a cada tag delas).
@@ -50,6 +54,7 @@ scripts/check.sh                  # ruff, pytest, contrato da API, tsc, eslint, 
 node scripts/e2e/smoke.mjs        # fumaça no navegador (Chrome headless), com o dev.sh rodando
 ANKO_URL=http://127.0.0.1:5173 node scripts/e2e/smoke.mjs  # o mesmo no Vite
 node scripts/e2e/editor.mjs       # editor (ALTERA o vault: depois scripts/dev.sh --limpar)
+ANKO_URL=… ANKO_VAULT_DIR=<cópia> node scripts/e2e/flashcards.mjs  # seção Flashcards (ALTERA o vault: só numa instância com cópia)
 node scripts/e2e/login.mjs        # login com senha: sobe a própria instância (:8097), não precisa do dev.sh
 ```
 - **Modo dev** (`ANKO_DEV=true`, ligado pelo `dev.sh`): uvicorn reinicia ao mudar `.py`; no React,

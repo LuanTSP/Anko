@@ -14,7 +14,7 @@ Organizado em **fatias por funcionalidade** (ver `docs/arquitetura.md`): cada pa
 | `config.py` | `Settings` a partir de `ANKO_*` (VAULT, DATA, DEVICE, HOST, PORT, AUTH, DEV, …); `validate()` falha cedo |
 | `__main__.py`, `hashpw.py` | `python -m anko` (uvicorn; `reload` no modo dev); `python -m anko.hashpw` define a senha |
 | `core/vault.py` | acesso ao vault (layout, leitura, escrita atômica, conflitos do Syncthing, criar nota pelo template) |
-| `core/parser.py` | frontmatter, links `[[X]]`, tags, flashcards, `card_id` (hash do texto da frente) |
+| `core/parser.py` | frontmatter, links `[[X]]`, tags, flashcards (`Card.line`/`end`, `strip_cards` para a leitura), `card_id` (hash do texto da frente) |
 | `core/index.py` | índice SQLite **descartável** (`data/cache.db`): notas, links, tags, cards, FTS5; `version` muda a cada alteração. Esquema e `NoteRow` em `core/index_schema.py` (mudou o esquema? suba `SCHEMA_VERSION`) |
 | `core/watcher.py` | watchdog + varredura periódica que mantêm o índice em dia |
 | `core/render.py` | markdown-it → HTML: wikilinks, `#tags`, LaTeX, ids nos cabeçalhos (`render_note` devolve os tópicos) |

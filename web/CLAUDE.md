@@ -120,11 +120,18 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   `/api/anexos`), `EtiquetasTags.tsx` (campo de tags: digitar acrescenta com Enter/Tab/vírgula/espaço, sugestões
   aproximadas ↑↓, Backspace vazio tira a última, sair do campo não cria tag; as #tags do texto só aparecem).
 - Cabeçalho da nota (`notas/CabecalhoNota.tsx`, nos dois modos): cartão à parte acima do texto com o título e as
-  propriedades (Tags, Criada, Modificada, Ligações). Na leitura, o `# título` do começo do texto fica escondido
+  propriedades (Tags, Criada, Modificada, Ligações, Flashcards). Na leitura, o `# título` do começo do texto fica escondido
   (`.nota-corpo.com-titulo`), mas continua na Navegação; na edição ele aparece, porque é texto.
 - Rodapé da nota (`notas/RodapeNota.tsx`, `#ligacoes`, nos dois modos): cartão igual ao do cabeçalho com
   **Liga para** (links; quebrados riscados, "não existe" e Criar) e **Ligada por** (backlinks), vindos do índice
   (`NotaDetalhe.links`/`backlinks`). A propriedade Ligações do cabeçalho leva até ele.
+- Flashcards da nota (`notas/FlashcardsNota.tsx`, `#flashcards`, nos dois modos, entre o texto e o rodapé): lista os
+  cards do texto da sessão (`cards/texto.ts`: `acharCards` é cópia da regra do `core/parser.py`, com os mesmos casos de
+  teste; mudou uma, mude a outra) com o estado vindo de `/api/cards?nota=` (casado pela frente, `chaveFrente`).
+  Novo/editar/apagar reescrevem o texto e passam por `useEdicao().trocarCorpo` (o editor recebe o texto novo e grava
+  já). O card novo vai para o fim da nota (`frente :: verso`, ou o bloco com `?` se tiver várias linhas). A leitura
+  não mostra os cards (o servidor os tira do HTML, `strip_cards`); o cabeçalho tem a propriedade Flashcards.
+  A aba Cards é só o Revisar (`?nota=` mostra a etiqueta "Só <nota> ×"); `/cards/todos` redireciona para `/cards`.
 - `comandos.ts`: formatação como **funções puras** (texto + seleção → texto + seleção, com testes);
   `menu.ts` monta o menu de botão direito / botão "Aa" e os atalhos Ctrl+B/I/K, aplicando só o trecho
   que mudou. Comando novo: função em `comandos.ts` + teste + item em `itensDoMenu`.
@@ -145,7 +152,7 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   fechadas e lembram o estado na sessão do navegador (`sessionStorage` `anko:pastas-abertas`).
 - Toda caixa de busca usa a mesma sintaxe: `#tag` e `@categoria` filtram (com filhas) e o
   resto é texto (`ler_consulta` no servidor). Explorador (filtra no cliente, `filtrarExplorador`)
-  e grafo (pela URL `?q=`, só destaca): tudo precisa casar. Cards: os filtros vêm da URL (`?tag=`, `?cat=`, `?nota=`, `?q=`).
+  e grafo (pela URL `?q=`, só destaca): tudo precisa casar. Cards (só a revisão): os filtros vêm da URL (`?tag=`, `?cat=`, `?nota=`).
 - **Tudo é aproximado (fuzzy)**, nas três caixas (explorador, cards, painel do grafo): `#` e `@` por
   segmento (`parecido`/`casa_sequencia` em `anko/categorias/servico.py`) e o texto palavra a palavra
   (`casa_texto`): igual, começo (3+ letras), parecido (4+, limiar 80) ou trecho do meio. `@caclulo`,

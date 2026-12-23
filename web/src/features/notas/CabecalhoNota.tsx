@@ -1,5 +1,5 @@
 // Cabeçalho da nota (nos dois modos): uma seção à parte, acima do texto, com o título e as
-// propriedades: tags (editáveis, gravam no YAML), criação, modificação e ligações.
+// propriedades: tags (editáveis, gravam no YAML), criação, modificação, ligações e flashcards.
 import type { ReactNode } from "react";
 import { Icone } from "../../ui/Icone";
 import { dataHora } from "../../ui/formatos";
@@ -32,12 +32,14 @@ interface Props {
   modificada: number;
   links: number;
   backlinks: number;
+  cards: number;
+  pendentes: number;
   tagsYaml: string[];
   tagsTexto: string[];
   aoMudarTags: (tags: string[]) => void;
 }
 
-export function CabecalhoNota({ titulo, criada, modificada, links, backlinks, tagsYaml, tagsTexto, aoMudarTags }: Props) {
+export function CabecalhoNota({ titulo, criada, modificada, links, backlinks, cards, pendentes, tagsYaml, tagsTexto, aoMudarTags }: Props) {
   return (
     <header className="nota-cabecalho" aria-label="Propriedades da nota">
       <h1 className="nota-titulo">{titulo}</h1>
@@ -57,6 +59,12 @@ export function CabecalhoNota({ titulo, criada, modificada, links, backlinks, ta
           <a className="nota-ligacoes" href="#ligacoes" title="Ver no rodapé">
             liga para {links} · ligada por {backlinks}
           </a>
+        </Propriedade>
+        <Propriedade icone="cards" rotulo="Flashcards">
+          <a className="nota-ligacoes" href="#flashcards" title="Ver os flashcards da nota">
+            {cards === 0 ? "nenhum" : cards === 1 ? "1 card" : `${cards} cards`}
+          </a>
+          {pendentes > 0 && <span className="contagem atencao-4 nota-pendentes">{pendentes} para revisar</span>}
         </Propriedade>
       </dl>
     </header>

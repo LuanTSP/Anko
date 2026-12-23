@@ -58,6 +58,7 @@ class Card:
     front: str
     back: str
     line: int  # linha (1-based) no arquivo onde o cartão começa
+    end: int = 0  # última linha (1-based) do cartão no arquivo
 
 
 @dataclass
@@ -210,7 +211,7 @@ def extract_cards(masked_body: str, original_body: str, line_offset: int) -> lis
         front = "\n".join(olines[start:i]).strip()
         back = "\n".join(olines[i + 1 : end]).strip()
         used.update(range(start, end))
-        cards.append(Card(card_id(front), front, back, start + 1 + line_offset))
+        cards.append(Card(card_id(front), front, back, start + 1 + line_offset, end + line_offset))
 
     # Uma linha: frente :: verso
     for i, line in enumerate(mlines):
@@ -226,10 +227,20 @@ def extract_cards(masked_body: str, original_body: str, line_offset: int) -> lis
         back = stripped[m.start("back") :].strip()
         if front.startswith("#"):
             continue
-        cards.append(Card(card_id(front), front, back, i + 1 + line_offset))
+        cards.append(Card(card_id(front), front, back, i + 1 + line_offset, i + 1 + line_offset))
 
     cards.sort(key=lambda c: c.line)
     return cards
+
+
+def strip_cards(body: str) -> str:
+    """O corpo sem as linhas dos cartões (a leitura não mostra os flashcards)."""
+    cards = extract_cards(mask_code(body), body, 0)
+    if not cards:
+        return body
+    drop = {n for c in cards for n in range(c.line - 1, c.end)}
+    lines = body.splitlines(keepends=True)
+    return "".join(ln for i, ln in enumerate(lines) if i not in drop)
 
 
 def first_heading(body_masked: str) -> str | None:

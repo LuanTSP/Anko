@@ -1,10 +1,10 @@
-// Peças comuns das visões de cards: trilha, segmentos Revisar/Todos e o estado de um card.
+// Peças comuns dos cards: trilha da revisão, o filtro por nota e o estado de um card.
 import { Trilha } from "../../app/layout/partes";
+import { navegar } from "../../app/navegacao";
+import { Icone } from "../../ui/Icone";
 import { useNotas } from "../notas/consultas";
-import { useFila } from "./consultas";
-import { comuns, qs, type FiltrosCards } from "./filtros";
+import type { FiltrosCards } from "./filtros";
 
-export const ESTADOS: Record<string, string> = { pendentes: "Pendentes", novos: "Novos", aprendendo: "Aprendendo", revisao: "Em revisão" };
 export const ROTULOS: Record<string, string> = { "1": "De novo", "2": "Difícil", "3": "Bom", "4": "Fácil" };
 
 /** Título da nota do filtro (slug ou caminho). */
@@ -13,24 +13,21 @@ export function useNotaDoFiltro(nota: string) {
   return nota ? notas.find((n) => n.slug === nota || n.path === nota) : undefined;
 }
 
-export function TrilhaCards({ visao, f }: { visao: "revisar" | "todos"; f: FiltrosCards }) {
+export function TrilhaCards({ f }: { f: FiltrosCards }) {
   const nota = useNotaDoFiltro(f.nota);
-  return <Trilha partes={["Cards"]} atual={visao === "revisar" ? "Revisar" : "Todos os cards"} extra={nota?.titulo ?? (f.nota || undefined)} />;
+  return <Trilha partes={["Cards"]} atual="Revisar" extra={nota?.titulo ?? (f.nota || undefined)} />;
 }
 
-export function NavCards({ visao, f }: { visao: "revisar" | "todos"; f: FiltrosCards }) {
-  const r = useFila(f).data?.resumo;
-  const q = qs(comuns(f));
-  const aRevisar = (r?.pendentes ?? 0) + (r?.novos ?? 0);
+/** Revisando só uma nota (vindo da seção Flashcards dela): etiqueta com × para revisar tudo. */
+export function FiltroNota({ f }: { f: FiltrosCards }) {
+  const nota = useNotaDoFiltro(f.nota);
+  if (!f.nota) return null;
   return (
-    <nav className="segmentos alternador" aria-label="Visões dos cards">
-      <a href={"/cards" + q} className={visao === "revisar" ? "ativo" : undefined} aria-current={visao === "revisar" ? "page" : undefined}>
-        Revisar{aRevisar > 0 && <span className="contagem atencao-4">{aRevisar}</span>}
-      </a>
-      <a href={"/cards/todos" + q} className={visao === "todos" ? "ativo" : undefined} aria-current={visao === "todos" ? "page" : undefined}>
-        Todos os cards <span className="contagem">{r?.total ?? 0}</span>
-      </a>
-    </nav>
+    <button type="button" className="botao pequeno filtro-nota" title="Revisar os cards de todas as notas" onClick={() => navegar("/cards", { replace: true })}>
+      <Icone nome="nota" />
+      Só {nota?.titulo ?? f.nota}
+      <Icone nome="fechar" />
+    </button>
   );
 }
 

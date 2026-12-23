@@ -71,6 +71,7 @@ def abrir(slug: str, st: Estado):
         links=[LinkSaida(alvo=alvo, nota=nota_ref(m) if m else None) for alvo, m in aberta.links],
         backlinks=[nota_ref(m) for m in aberta.backlinks],
         versao=aberta.versao,
+        cards=len(aberta.parsed.cards),
         tags_yaml=frontmatter_tags(aberta.parsed.meta),
     )
 

@@ -42,7 +42,9 @@ Ao terminar uma fase, atualize a tabela no mesmo commit.
    - Markdown, wikilinks, cards e tags ficam só no Python (`anko/core/parser.py`,
      `anko/core/render.py`).
    - O cliente nunca reimplementa o parser: a pré-visualização do editor usa o renderizador
-     do servidor.
+     do servidor. Exceções pequenas, com os mesmos casos de teste dos dois lados: a busca
+     aproximada (`web/src/ui/fuzzy.ts`) e a localização dos flashcards no texto, para a seção
+     Flashcards da nota editar no lugar (`web/src/features/cards/texto.ts`).
 6. **Um comando verifica tudo:** `scripts/check.sh`. O e2e no navegador roda à parte.
 
 ## Estrutura alvo

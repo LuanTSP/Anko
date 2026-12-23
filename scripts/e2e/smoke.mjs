@@ -54,12 +54,12 @@ const id2 = await ev(`document.querySelector('#carta input[name=card_id]')?.valu
 check("responder traz outro card", id1 && id1 !== id2, `${id1} -> ${id2}`);
 await foto("smoke-cards");
 
-// cards: todos e busca; rodapé da nota
-await ev(`document.querySelector('.segmentos a[href^="/cards/todos"]').click()`); await sleep(1200);
-check("todos os cards", (await ev(`document.querySelector('.cards-total').textContent`)) === "3 card(s)");
-await ev(`(() => { const i = document.getElementById('cards-q'); i.value = 'derivada'; i.dispatchEvent(new Event('input', {bubbles: true})); })()`); await sleep(900);
-check("busca na lista", (await ev(`document.querySelector('.cards-total').textContent`)) === "1 card(s)");
+// cards: só a revisão (os cards se criam na nota); nota: flashcards fora da leitura, seção e rodapé
+check("aba Cards sem a lista de todos", !(await ev(`document.querySelector('#centro').innerText.includes('Todos os cards')`)));
 await ev(`[...document.querySelectorAll('#abas .aba')].find(a => a.textContent.includes('Cálculo')).click()`); await sleep(1000);
+check("leitura sem os cards; seção Flashcards com eles", !(await ev(`document.querySelector('#centro .nota-corpo').innerText.includes('::')`))
+  && (await ev(`document.querySelectorAll('#centro #flashcards .flashcard-item').length`)) > 0
+  && (await ev(`!!document.querySelector('#centro .nota-props a[href="#flashcards"]')`)));
 check("rodapé com Liga para / Ligada por, sem pai/filho e sem Obsidian", (await ev(`[...document.querySelectorAll('#centro .nota-rodape .painel-secao')].map(h => h.firstChild.textContent.trim()).join('|')`)) === "Liga para|Ligada por"
   && (await ev(`document.querySelectorAll('#centro .nota-rodape a.ligacao').length`)) > 0 && !/obsidian|pai|filha/i.test(await ev(`document.querySelector('#centro .nota-rodape').innerText`)));
 

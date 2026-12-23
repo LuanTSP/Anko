@@ -19,7 +19,7 @@ const vazio: EstadoAbas = { lista: [], ativa: null };
 describe("abas", () => {
   it("modo e atividade pela URL", () => {
     expect(modoDe("/nota/C%C3%A1lculo")).toBe("nota");
-    expect(modoDe("/cards/todos")).toBe("cards");
+    expect(modoDe("/cards")).toBe("cards");
     expect(modoDe("/")).toBe("inicio");
     expect(atividadeDe("tags")).toBe("nota");
     expect(atividadeDe("grafo")).toBe("grafo");
@@ -45,10 +45,10 @@ describe("abas", () => {
 
   it("achar aba e a mais recente da atividade", () => {
     let s = comNovaAba(vazio, "/cards", "Cards", "cards", 1);
-    s = comNovaAba(s, "/cards/todos", "Todos", "cards", 5);
+    s = comNovaAba(s, "/cards?nota=A", "Revisar A", "cards", 5);
     s = comNovaAba(s, "/nota/A", "A", "nota", 9);
     expect(acharAba(s, "/nota/A#x")?.titulo).toBe("A");
-    expect(abaDaAtividade(s, "cards")?.titulo).toBe("Todos");
+    expect(abaDaAtividade(s, "cards")?.titulo).toBe("Revisar A");
     expect(abaDaAtividade(s, "grafo")).toBeNull();
   });
 

@@ -546,6 +546,8 @@ export interface components {
         CardItem: {
             /** Estado */
             estado: string;
+            /** Frente */
+            frente: string;
             /** Frente Html */
             frente_html: string;
             /** Id */
@@ -566,6 +568,8 @@ export interface components {
             titulo: string;
             /** Vence */
             vence: string | null;
+            /** Verso */
+            verso: string;
             /** Verso Html */
             verso_html: string;
         };
@@ -774,6 +778,8 @@ export interface components {
         NotaDetalhe: {
             /** Backlinks */
             backlinks: components["schemas"]["NotaRef"][];
+            /** Cards */
+            cards: number;
             /** Categoria */
             categoria: string | null;
             /** Criada */
