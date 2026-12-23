@@ -8,19 +8,24 @@
 .aba {
   position: relative; flex: 0 1 220px; min-width: 110px; display: flex; align-items: center; gap: var(--s1);
   height: var(--h-botao); padding: 0 4px 0 var(--s2); border-radius: var(--r);
-  font-size: 93%; cursor: pointer; user-select: none; white-space: nowrap; opacity: 0.8;
+  font-size: 93%; cursor: pointer; user-select: none; white-space: nowrap; opacity: 0.7;
   transition: background 150ms ease-in-out;
   -webkit-touch-callout: none; touch-action: pan-x;
 }
 .aba:hover { background: var(--cinza-1); opacity: 1; }
-.aba.ativa { background: var(--view-bg); opacity: 1; font-weight: 600; box-shadow: 0 0 0 1px var(--sidebar-shade), 0 1px 3px var(--shade); }
-.aba:focus-visible { outline: 2px solid var(--realce); outline-offset: -2px; }
-.aba + .aba::before {   /* separador entre abas inativas */
-  content: ""; position: absolute; left: -2px; top: 8px; bottom: 8px; width: 1px; background: var(--borda);
+/* ativa: superfície própria + contorno dos painéis + traço e ícone na cor de destaque */
+.aba.ativa {
+  background: var(--aba-ativa-bg); opacity: 1; font-weight: 600;
+  box-shadow: 0 0 0 1px var(--borda-painel), 0 1px 3px var(--shade);
 }
-.aba.ativa::before, .aba.ativa + .aba::before, .aba:hover::before, .aba:hover + .aba::before { display: none; }
+.aba.ativa::after {
+  content: ""; position: absolute; left: var(--s2); right: var(--s2); bottom: 0; height: 2px;
+  border-radius: 2px 2px 0 0; background: var(--accent-bg);
+}
+.aba.ativa .aba-icone { color: var(--accent); }
+.aba:focus-visible { outline: 2px solid var(--realce); outline-offset: -2px; }
 .aba.arrastando {
-  z-index: 3; cursor: grabbing; opacity: 1; background: var(--headerbar-bg); box-shadow: var(--sombra-popover);
+  z-index: 3; cursor: grabbing; opacity: 1; background: var(--aba-ativa-bg); box-shadow: var(--sombra-popover);
 }
 body.arrastando-aba, body.arrastando-aba * { cursor: grabbing !important; user-select: none; }
 .aba-icone { display: inline-grid; flex-shrink: 0; }

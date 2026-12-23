@@ -42,6 +42,7 @@
   --sidebar-bg: #e3e3e7;
   --sidebar-shade: rgb(0 0 6 / 10%);
   --borda-painel: var(--sidebar-shade);   /* contorno fino dos três painéis: escuro no claro */
+  --aba-ativa-bg: var(--view-bg);   /* aba ativa: a superfície do conteúdo (no escuro, um pouco mais clara que a barra) */
   --secondary-sidebar-bg: #eaeaed;
   --card-bg: #ffffff;
   --card-shade: rgb(0 0 6 / 10%);
@@ -114,6 +115,7 @@
     --sidebar-bg: #242428;
     --sidebar-shade: rgb(0 0 6 / 36%);
     --borda-painel: rgb(255 255 255 / 16%);   /* no escuro, contorno claro */
+    --aba-ativa-bg: color-mix(in srgb, white 9%, var(--window-bg));
     --secondary-sidebar-bg: #212125;
     --card-bg: rgb(255 255 255 / 8%);
     --card-shade: rgb(0 0 6 / 36%);
