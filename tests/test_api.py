@@ -187,6 +187,24 @@ def test_grafo_categorias(com_categorias, api):
     assert {n["id"] for n in filtrado["nos"]} == {"cat:Física", "cat:Física/Ondas", "notas/Física/Ondas/Som.md"}
 
 
+def test_grafo_tags(api):
+    g = api.get("/api/grafo", params={"visao": "tags"}).json()
+    assert g["visao"] == "tags"
+    tags = {n["id"]: n for n in g["nos"] if n["tipo"] == "tag"}
+    assert {"tag:mat", "tag:mat/calculo", "tag:sinais"} <= set(tags)
+    assert tags["tag:mat"]["rotulo"] == "#mat"
+    arestas = {(a["origem"], a["destino"], a["tipo"]) for a in g["arestas"]}
+    assert all(t == "marcada" and o.startswith("notas/") and d.startswith("tag:") for o, d, t in arestas)
+    # sem hierarquia: mat/calculo não se liga a mat; o Cálculo liga a cada tag dele
+    calc = {d for o, d, _ in arestas if o == "notas/Cálculo.md"}
+    assert {"tag:mat/calculo", "tag:estudo"} <= calc and "tag:mat" not in calc
+    notas = {n["rotulo"] for n in g["nos"] if n["tipo"] == "nota"}
+    assert "Farinha" in notas  # sem tag: solta
+    sem_soltas = api.get("/api/grafo", params={"visao": "tags", "isoladas": "false"}).json()
+    assert "Farinha" not in {n["rotulo"] for n in sem_soltas["nos"]}
+    assert api.get("/api/grafo", params={"visao": "xyz"}).status_code == 400
+
+
 def test_cards_fila_e_responder(api):
     f = api.get("/api/cards/fila").json()
     assert f["resumo"]["total"] == 3 and f["carta"]["frente_html"]

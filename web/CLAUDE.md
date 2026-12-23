@@ -94,13 +94,14 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
 - Fonte: Inter variável embutida (`estilos/fontes`, licença OFL ao lado).
 - Barras de rolagem: flutuantes (`useRolagem`; as nativas ficam ocultas por CSS). No explorador
   quem rola é a árvore (cabeçalho e filtro ficam fora), com o polegar laranja (`.rolagem-destaque`).
-- Grafo (`features/grafo/`, regras puras em `modelo.ts`): visões no `.alternador` do topo (`?visao=`,
-  padrão notas). Linguagem comum: **ponto cheio = nota, anel = categoria**; cor = ilha (notas) ou ramo de
-  primeiro nível (categorias), só 3 cores (paleta GNOME validada, `cores.ts`) + cinza para o resto; na visão
-  por categorias toda nota é cinza. Setas: `--grafo-seta`; linhas `--grafo-link`; links mútuos curvam.
+- Grafo (`features/grafo/`, regras puras em `modelo.ts`): visões Notas | Categorias | Tags no `.alternador`
+  do topo (`?visao=`, padrão notas). Linguagem comum: **ponto cheio = nota, anel = categoria ou tag**
+  (`ehAnel`); cor = ilha (notas, tags) ou ramo de primeiro nível (categorias), só 3 cores (paleta GNOME
+  validada, `cores.ts`) + cinza para o resto; nas visões por categorias e por tags toda nota é cinza.
+  Ligações de pertencer (nota → categoria `contem`, nota → tag `marcada`) não têm seta. Setas: `--grafo-seta`; linhas `--grafo-link`; links mútuos curvam.
   Laranja (`--accent-bg`) só para o que o usuário aponta: mouse (nó + vizinhos, o resto apaga) e busca.
   Forças: colisão pelo raio + folga (perto sem encostar), puxão leve ao centro e esfriamento lento.
-  Clicar numa nota abre em outra aba; numa categoria, filtra o explorador.
+  Clicar numa nota abre em outra aba; numa categoria ou tag, filtra o explorador (`@cat` / `#tag`).
   Painel direito: a busca (`?q=`, mesma sintaxe `#tag @categoria texto`, tudo precisa casar; `casa()` em
   `modelo.ts`) **só destaca** (anel laranja, o resto apaga, enquadra os achados); o servidor não filtra.
   Ilhas = componentes ligados da visão atual (`ilhas()`), do maior para o menor, com "Notas soltas" no

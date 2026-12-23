@@ -17,8 +17,12 @@ para traduzir). Commits em pt-BR.
   folhas. O grafo mostra a direção do link (seta de quem cita para a citada), a pedido do usuário.
 - **Rodapé da nota (fase 5):** automático e não editável, só **Links** (para onde a nota liga)
   e **Backlinks** (quem liga para ela). Hoje a nota não tem rodapé.
-- **Grafo:** duas visões (`?visao=`): por **notas** (setas entre notas, cor = ilha) e por **categorias**
-  (categorias como anéis, seta da filha para a mãe; notas em cinza ligadas à pasta onde estão).
+- **Grafo:** três visões (`?visao=`): por **notas** (setas entre notas, cor = ilha), por **categorias**
+  (categorias como anéis, seta da filha para a mãe; notas em cinza ligadas à pasta onde estão) e por
+  **tags** (tags como anéis, notas em cinza ligadas a cada tag delas).
+- **Tags sem hierarquia.** `/` é só um caractere: `mat/calculo` é uma tag própria, sem relação com `mat`
+  (filtrar por tag, renomear e apagar mexem só na tag exata). A busca continua aproximada: `#mat` acha
+  `mat/calculo` por texto, não por hierarquia.
 - Sem site público e sem CLI por enquanto: toda a gestão é pelo cliente web.
 - Deploy híbrido: Docker no servidor (com login) e, opcionalmente, instância local no PC
   (sem login, só 127.0.0.1). Sincronização do vault pelo Syncthing.

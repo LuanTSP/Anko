@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buscaVazia, casa, ilhas, lerBusca, montar, raio, urlGrafo, visaoDe, vizinhanca } from "./modelo";
+import { buscaVazia, casa, ehAnel, ilhas, lerBusca, montar, raio, urlGrafo, visaoDe, vizinhanca } from "./modelo";
 
 describe("grafo/modelo", () => {
   it("visão vem da URL e volta para ela mantendo a busca", () => {
@@ -120,5 +120,45 @@ describe("grafo/busca e ilhas", () => {
       ],
     );
     expect(ilhas(nodes, links).map((i) => [i.rotulo, i.notas])).toEqual([["F", 1], ["Q", 0]]);
+  });
+});
+
+describe("grafo/visão por tags", () => {
+  const dados = montar(
+    "tags",
+    [
+      { id: "tag:mat", tipo: "tag", rotulo: "#mat", grupo: 0 },
+      { id: "tag:mat/calculo", tipo: "tag", rotulo: "#mat/calculo", grupo: 0 },
+      { id: "a", tipo: "nota", rotulo: "Álgebra", grupo: 0, tags: ["mat"] },
+      { id: "b", tipo: "nota", rotulo: "Cálculo", grupo: 0, tags: ["mat", "mat/calculo"] },
+      { id: "c", tipo: "nota", rotulo: "Isolada", grupo: 1, tags: [] },
+    ],
+    [
+      { origem: "a", destino: "tag:mat", tipo: "marcada" },
+      { origem: "b", destino: "tag:mat", tipo: "marcada" },
+      { origem: "b", destino: "tag:mat/calculo", tipo: "marcada" },
+    ],
+  );
+  const no = (id: string) => dados.nodes.find((n) => n.id === id)!;
+
+  it("tag é anel e conta as notas marcadas", () => {
+    expect(visaoDe("tags")).toBe("tags");
+    expect([ehAnel(no("tag:mat")), no("tag:mat").notas, no("tag:mat/calculo").notas]).toEqual([true, 2, 1]);
+    expect(no("tag:mat").r).toBeGreaterThan(no("tag:mat/calculo").r);
+    expect(no("a").r).toBe(3); // nota: ponto pequeno
+  });
+
+  it("busca #tag destaca o nó da tag (fuzzy), @categoria nunca", () => {
+    expect(casa(no("tag:mat/calculo"), lerBusca("#calc"))).toBe(true);
+    expect(casa(no("tag:mat"), lerBusca("#mat"))).toBe(true);
+    expect(casa(no("tag:mat"), lerBusca("@mat"))).toBe(false);
+    expect(casa(no("tag:mat/calculo"), lerBusca("calculo"))).toBe(true); // pelo nome
+  });
+
+  it("ilha leva o nome da tag com mais notas", () => {
+    expect(ilhas(dados.nodes, dados.links).map((i) => [i.rotulo, i.notas, i.principal])).toEqual([
+      ["#mat", 2, "tag"],
+      ["Notas soltas", 1, "nota"],
+    ]);
   });
 });

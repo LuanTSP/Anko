@@ -1,12 +1,13 @@
 // Regras puras do grafo (testadas): nós com raio e vizinhança, links mútuos, visão da URL.
 import { casaSequencia, casaTexto } from "../../ui/fuzzy";
 
-export type Visao = "notas" | "categorias";
+export type Visao = "notas" | "categorias" | "tags";
 export const VISOES: { visao: Visao; rotulo: string }[] = [
   { visao: "notas", rotulo: "Notas" },
   { visao: "categorias", rotulo: "Categorias" },
+  { visao: "tags", rotulo: "Tags" },
 ];
-export const visaoDe = (v: string | null): Visao => (v === "categorias" ? "categorias" : "notas");
+export const visaoDe = (v: string | null): Visao => (v === "categorias" || v === "tags" ? v : "notas");
 
 /** URL do grafo mantendo a busca; a visão padrão (notas) não vai para a URL. */
 export function urlGrafo(visao: Visao, busca: string): string {
@@ -34,15 +35,15 @@ export interface ArestaApi {
 
 export interface No {
   id: string;
-  tipo: "nota" | "categoria";
+  tipo: "nota" | "categoria" | "tag";
   rotulo: string;
   grupo: number;
   slug?: string | null;
   categoria: string;
   tags: string[];
   grau: number; // ligações (entrando + saindo)
-  nivel: number; // categoria: 1 = primeiro nível; nota: 0
-  notas: number; // categoria: notas dentro dela (com as subcategorias)
+  nivel: number; // categoria: 1 = primeiro nível; tag: 1; nota: 0
+  notas: number; // categoria: notas dentro dela (com as subcategorias); tag: notas marcadas com ela
   r: number; // raio em unidades do grafo
   x?: number;
   y?: number;
@@ -50,16 +51,19 @@ export interface No {
 export interface Ligacao {
   source: string | No;
   target: string | No;
-  tipo: string; // link | subcategoria | contem
+  tipo: string; // link | subcategoria | contem | marcada
   mutua: boolean; // existe a volta (B → A): as duas setas se curvam para não se sobrepor
 }
 
 export const idDe = (x: string | No) => (typeof x === "string" ? x : x.id);
 
-/** Raio: nota cresce pouco com o grau; na visão por categorias toda nota é um ponto pequeno. */
+/** Categoria e tag são desenhadas como anel; nota, como ponto cheio. */
+export const ehAnel = (n: Pick<No, "tipo">) => n.tipo !== "nota";
+
+/** Raio: nota cresce pouco com o grau; nas visões por categorias e por tags toda nota é um ponto pequeno. */
 export function raio(n: Pick<No, "tipo" | "grau" | "nivel" | "notas">, visao: Visao): number {
-  if (n.tipo === "categoria") return 6 + 1.6 * Math.sqrt(n.notas) + (n.nivel === 1 ? 2 : 0);
-  return visao === "categorias" ? 3 : 3.5 + 1.4 * Math.sqrt(n.grau);
+  if (ehAnel(n)) return 6 + 1.6 * Math.sqrt(n.notas) + (n.nivel === 1 ? 2 : 0);
+  return visao === "notas" ? 3.5 + 1.4 * Math.sqrt(n.grau) : 3;
 }
 
 export function montar(visao: Visao, nos: NoApi[], arestas: ArestaApi[]): { nodes: No[]; links: Ligacao[] } {
@@ -80,15 +84,18 @@ export function montar(visao: Visao, nos: NoApi[], arestas: ArestaApi[]): { node
     }
   }
   const nodes = nos.map((n): No => {
-    const tipo = n.tipo === "categoria" ? "categoria" : "nota";
+    const tipo = n.tipo === "categoria" || n.tipo === "tag" ? n.tipo : "nota";
     const categoria = n.categoria ?? "";
+    const g = grau.get(n.id) ?? 0;
     const base = {
       tipo,
-      grau: grau.get(n.id) ?? 0,
-      nivel: tipo === "categoria" ? categoria.split("/").length : 0,
-      notas: tipo === "categoria" ? (porCategoria.get(categoria) ?? 0) : 0,
+      grau: g,
+      nivel: tipo === "categoria" ? categoria.split("/").length : tipo === "tag" ? 1 : 0,
+      notas: tipo === "categoria" ? (porCategoria.get(categoria) ?? 0) : tipo === "tag" ? g : 0,
     } as const;
-    return { id: n.id, rotulo: n.rotulo, grupo: n.grupo, slug: n.slug, categoria, tags: n.tags ?? [], ...base, r: raio(base, visao) };
+    // o nó de tag "tem" a própria tag, para a busca #tag destacá-lo pela mesma regra das notas
+    const tags = tipo === "tag" ? [n.rotulo.replace(/^#/, "")] : (n.tags ?? []);
+    return { id: n.id, rotulo: n.rotulo, grupo: n.grupo, slug: n.slug, categoria, tags, ...base, r: raio(base, visao) };
   });
   const links = arestas.map((a) => ({
     source: a.origem,
@@ -155,7 +162,8 @@ export interface Ilha {
   notas: number;
   grupo: number; // cor do nó principal (ilha ou ramo)
   soltas: boolean; // notas sem nenhuma ligação, juntas num item só
-  anel: boolean; // o principal é uma categoria (no painel, anel; nota, ponto cheio)
+  anel: boolean; // o principal é categoria ou tag (no painel, anel; nota, ponto cheio)
+  principal: No["tipo"];
 }
 
 /** Componentes ligados, do maior para o menor; notas sem ligação vão juntas para "Notas soltas" no fim. */
@@ -178,8 +186,8 @@ export function ilhas(nodes: No[], links: Ligacao[]): Ilha[] {
     if (!grupos.has(r)) grupos.set(r, []);
     grupos.get(r)!.push(n);
   }
-  // principal: a categoria mais alta e maior; sem categoria, a nota mais ligada
-  const peso = (n: No) => (n.tipo === "categoria" ? 1e6 - n.nivel * 1e4 + n.notas : n.grau);
+  // principal: a categoria mais alta e maior (ou a tag com mais notas); senão, a nota mais ligada
+  const peso = (n: No) => (ehAnel(n) ? 1e6 - n.nivel * 1e4 + n.notas : n.grau);
   const out: Ilha[] = [];
   const soltas: No[] = [];
   for (const membros of grupos.values()) {
@@ -195,11 +203,12 @@ export function ilhas(nodes: No[], links: Ligacao[]): Ilha[] {
       notas: membros.filter((n) => n.tipo === "nota").length,
       grupo: p.grupo,
       soltas: false,
-      anel: p.tipo === "categoria",
+      anel: ehAnel(p),
+      principal: p.tipo,
     });
   }
   out.sort((a, b) => b.ids.length - a.ids.length || a.rotulo.localeCompare(b.rotulo, "pt-BR"));
   if (soltas.length)
-    out.push({ chave: "soltas", rotulo: "Notas soltas", ids: soltas.map((n) => n.id), notas: soltas.length, grupo: -1, soltas: true, anel: false });
+    out.push({ chave: "soltas", rotulo: "Notas soltas", ids: soltas.map((n) => n.id), notas: soltas.length, grupo: -1, soltas: true, anel: false, principal: "nota" });
   return out;
 }

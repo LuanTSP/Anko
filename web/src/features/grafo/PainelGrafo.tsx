@@ -1,5 +1,5 @@
 // Painel direito do grafo: busca que destaca (#tag @categoria texto, na URL ?q=) e a lista de ilhas;
-// clicar numa ilha dá o zoom nela (o centro observa useEstadoGrafo). Ilha de categoria = anel,
+// clicar numa ilha dá o zoom nela (o centro observa useEstadoGrafo). Ilha de categoria ou tag = anel,
 // de notas = ponto cheio, notas soltas = ponto cinza (a mesma linguagem do desenho).
 import { useRef } from "react";
 import { useSearchParams } from "react-router";
@@ -58,7 +58,7 @@ export function PainelGrafo() {
               const titulo = i.soltas
                 ? `${i.notas} nota${i.notas === 1 ? "" : "s"} sem nenhuma ligação`
                 : i.anel
-                  ? `Categoria ${i.rotulo}: ${i.notas} nota${i.notas === 1 ? "" : "s"}`
+                  ? `${i.principal === "tag" ? "Tag" : "Categoria"} ${i.rotulo}: ${i.notas} nota${i.notas === 1 ? "" : "s"}`
                   : `Ilha de ${i.notas} notas em volta de ${i.rotulo}`;
               return (
                 <li key={i.chave}>
