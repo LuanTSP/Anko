@@ -2,47 +2,87 @@
 // leitura está fica na cor de destaque (acompanha a rolagem do centro). No modo de edição, os
 // títulos, o atual e o "ir até" vêm do editor (navegacaoEdicao.ts), ao vivo enquanto se digita.
 import "./navegacao.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { ehCelular, usePaineis } from "../../app/layout/paineis";
 import { CabecalhoPainel } from "../../app/layout/partes";
 import { Icone } from "../../ui/Icone";
-import { arvore, chaveDe, indiceAtual, marcado, NIVEL_MAXIMO, type No } from "./arvore";
+import { arvore, chaveDe, contem, indiceAtual, marcado, NIVEL_MAXIMO, type No } from "./arvore";
 import { useNota } from "./consultas";
 import { useNavegacaoEdicao } from "./navegacaoEdicao";
 
-/** O título atual: o último que já passou do topo do centro (ignora os escondidos numa seção recolhida). */
+/**
+ * O título atual: o último que já passou do topo do centro (ignora os escondidos numa seção recolhida).
+ * Não mede a cada quadro da rolagem: um IntersectionObserver avisa quando algum título cruza a linha
+ * (topo + 64px) e só então os títulos são medidos de novo (no máximo a cada 120 ms); a rolagem em si só
+ * confere se chegou ao fim.
+ */
 function useAtual(ids: string[]): string | null {
   const [atual, setAtual] = useState<string | null>(null);
   useEffect(() => {
     const centro = document.getElementById("centro");
     if (!centro || !ids.length) return setAtual(null);
+    const LINHA = 64; // um pouco abaixo do scroll-margin-top (50) dos títulos
     let quadro = 0;
+    // no fim da rolagem, os últimos títulos não chegam ao topo: vale o último que aparece na tela
+    const chegouAoFim = () => centro.scrollTop > 0 && centro.scrollTop + centro.clientHeight >= centro.scrollHeight - 2;
+    let noFim = chegouAoFim();
     const atualizar = () => {
       quadro = 0;
       const caixa = centro.getBoundingClientRect();
-      // no fim da rolagem, os últimos títulos não chegam ao topo: vale o último que aparece na tela
-      const noFim = centro.scrollTop > 0 && centro.scrollTop + centro.clientHeight >= centro.scrollHeight - 2;
-      const limite = noFim ? caixa.bottom - 24 : caixa.top + 64; // 64: um pouco abaixo do scroll-margin-top (50) dos títulos
+      noFim = chegouAoFim();
+      const limite = noFim ? caixa.bottom - 24 : caixa.top + LINHA;
       const tops = ids.map((i) => {
         const h = document.getElementById(i);
         return h && centro.contains(h) && h.offsetParent !== null ? h.getBoundingClientRect().top : null;
       });
       const k = indiceAtual(tops, limite);
-      const id = k >= 0 ? ids[k] : null;
-      setAtual(id);
+      setAtual(k >= 0 ? ids[k] : null);
     };
+    // no máximo uma atualização a cada INTERVALO: cada troca do destaque custa um quadro a mais
+    // (com a pintura da página inteira), e numa rolagem rápida um título cruza a linha a cada quadro
+    const INTERVALO = 120;
+    let ultima = 0;
+    let espera = 0;
     const pedir = () => {
-      if (!quadro) quadro = window.requestAnimationFrame(atualizar);
+      if (quadro || espera) return;
+      const falta = ultima + INTERVALO - performance.now();
+      const agora = () => {
+        espera = 0;
+        quadro = window.requestAnimationFrame((t) => {
+          ultima = t;
+          atualizar();
+        });
+      };
+      if (falta > 0) espera = window.setTimeout(agora, falta);
+      else agora();
+    };
+    const aoRolar = () => {
+      if (chegouAoFim() !== noFim) pedir();
     };
     pedir();
-    centro.addEventListener("scroll", pedir, { passive: true });
-    // recolher/abrir uma seção muda o que está visível sem rolar
-    const obs = new MutationObserver(pedir);
+    centro.addEventListener("scroll", aoRolar, { passive: true });
+    // a área observada começa na linha e desce muito além da tela: um título só muda de estado ao cruzar a linha
+    const io = new IntersectionObserver(pedir, { root: centro, rootMargin: `-${LINHA}px 0px 100000px 0px` });
+    const observar = () => {
+      io.disconnect();
+      for (const i of ids) {
+        const h = document.getElementById(i);
+        if (h && centro.contains(h)) io.observe(h);
+      }
+    };
+    observar();
+    // recolher/abrir uma seção muda o que está visível sem rolar; o HTML novo traz outros títulos
+    const obs = new MutationObserver((ms) => {
+      if (ms.some((m) => m.type === "childList")) observar();
+      pedir();
+    });
     obs.observe(centro, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
     return () => {
       window.cancelAnimationFrame(quadro);
-      centro.removeEventListener("scroll", pedir);
+      window.clearTimeout(espera);
+      centro.removeEventListener("scroll", aoRolar);
+      io.disconnect();
       obs.disconnect();
     };
   }, [ids]);
@@ -71,13 +111,16 @@ function useRecolhidos(slug: string) {
     setVisto(slug);
     setRecolhidos(ler());
   }
-  const alternar = (k: string) =>
-    setRecolhidos((atual) => {
-      const novo = new Set(atual);
-      if (!novo.delete(k)) novo.add(k);
-      sessionStorage.setItem(chave, JSON.stringify([...novo]));
-      return novo;
-    });
+  const alternar = useCallback(
+    (k: string) =>
+      setRecolhidos((atual) => {
+        const novo = new Set(atual);
+        if (!novo.delete(k)) novo.add(k);
+        sessionStorage.setItem(chave, JSON.stringify([...novo]));
+        return novo;
+      }),
+    [chave],
+  );
   return { recolhidos, alternar };
 }
 
@@ -90,7 +133,9 @@ interface PropsRamo {
   ir?: (id: string) => void;
 }
 
-function Ramo({ nos, prefixo, marcado, recolhidos, alternar, ir }: PropsRamo) {
+// Memorizado: quando o título atual muda, só os ramos que o contêm (antes ou agora) desenham de novo;
+// cada ramo passa `marcado` adiante só para o filho que o contém.
+const Ramo = memo(function Ramo({ nos, prefixo, marcado, recolhidos, alternar, ir }: PropsRamo) {
   return (
     <ul>
       {nos.map((n) => {
@@ -137,13 +182,22 @@ function Ramo({ nos, prefixo, marcado, recolhidos, alternar, ir }: PropsRamo) {
                 <span className="navegacao-texto">{n.texto}</span>
               </a>
             </div>
-            {temFilhos && !recolhido && <Ramo nos={n.filhos} prefixo={k} marcado={marcado} recolhidos={recolhidos} alternar={alternar} ir={ir} />}
+            {temFilhos && !recolhido && (
+              <Ramo
+                nos={n.filhos}
+                prefixo={k}
+                marcado={marcado !== null && contem(n, marcado) ? marcado : null}
+                recolhidos={recolhidos}
+                alternar={alternar}
+                ir={ir}
+              />
+            )}
           </li>
         );
       })}
     </ul>
   );
-}
+});
 
 export function Navegacao() {
   const slug = useParams().slug ?? "";
@@ -160,7 +214,14 @@ export function Navegacao() {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    ref.current?.querySelector(".ativo")?.scrollIntoView({ block: "nearest" });
+    // só rola o painel se o item atual saiu da vista (scrollIntoView sempre força o layout)
+    const nav = ref.current;
+    const item = nav?.querySelector<HTMLElement>(".ativo");
+    const painel = nav?.closest<HTMLElement>(".painel");
+    if (!item || !painel) return;
+    const a = item.getBoundingClientRect();
+    const p = painel.getBoundingClientRect();
+    if (a.top < p.top + 40 || a.bottom > p.bottom) item.scrollIntoView({ block: "nearest" });
   }, [destaque]);
 
   return (

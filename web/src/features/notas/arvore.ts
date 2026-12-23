@@ -92,7 +92,8 @@ export function indiceAtual(tops: (number | null)[], limite: number): number {
 /** Chave de um nó para lembrar se está recolhido: o caminho dos textos ("Nota/Seção/Sub"), igual na leitura e na edição. */
 export const chaveDe = (prefixo: string, n: Topico) => (prefixo ? prefixo + "/" : "") + n.texto;
 
-const contem = (n: No, id: string): boolean => n.filhos.some((f) => f.id === id || contem(f, id));
+/** Se `id` está entre os descendentes de `n`. */
+export const contem = (n: No, id: string): boolean => n.filhos.some((f) => f.id === id || contem(f, id));
 
 /**
  * Qual item marcar como atual: o próprio título, se estiver à mostra; se estiver dentro de um ramo

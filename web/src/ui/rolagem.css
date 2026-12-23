@@ -1,21 +1,22 @@
 /* ====================================================================== */
-/* Rolagem: nativas escondidas nos painéis; polegar flutuante (rolagem.js) */
+/* Rolagem: nativas escondidas nos painéis; polegar flutuante (rolagem.ts) */
 /* ====================================================================== */
 .shell-body * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 25%, transparent) transparent; }
 .shell-body .centro, .shell-body .painel, .shell-body .abas, .shell-body .arvore { scrollbar-width: none; }
 .centro::-webkit-scrollbar, .painel::-webkit-scrollbar, .abas::-webkit-scrollbar, .arvore::-webkit-scrollbar { display: none; }
 .rolagem-polegar {
   position: fixed; z-index: 50; border-radius: var(--r-mini); pointer-events: none; opacity: 0;
+  left: 0; top: 0; will-change: transform; user-select: none; touch-action: none;
   background: color-mix(in srgb, var(--window-fg) 35%, transparent);
-  transition: opacity 250ms ease, transform 150ms var(--curva), background-color 150ms var(--curva);
+  transition: opacity 250ms ease, scale 150ms var(--curva), background-color 150ms var(--curva);
 }
 .rolagem-y { width: 4px; transform-origin: right center; }
 .rolagem-x { height: 3px; transform-origin: center bottom; }
 .rolagem-polegar.visivel { opacity: 1; pointer-events: auto; }
 .rolagem-polegar:hover, .rolagem-polegar.arrastando { background: color-mix(in srgb, var(--window-fg) 55%, transparent); }
-.rolagem-y:hover, .rolagem-y.arrastando { transform: scaleX(1.5); }
-.rolagem-x:hover, .rolagem-x.arrastando { transform: scaleY(1.5); }
+/* scale (não transform): o transform é a posição, posta a cada rolagem pelo rolagem.ts */
+.rolagem-y:hover, .rolagem-y.arrastando { scale: 1.5 1; }
+.rolagem-x:hover, .rolagem-x.arrastando { scale: 1 1.5; }
 /* explorador: polegar na cor de destaque */
 .rolagem-destaque { background: color-mix(in srgb, var(--accent-bg) 65%, transparent); }
 .rolagem-destaque:hover, .rolagem-destaque.arrastando { background: var(--accent-bg); }
-body.arrastando-rolagem { user-select: none; }
