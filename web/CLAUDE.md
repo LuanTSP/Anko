@@ -62,6 +62,8 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   texto). Claro/escuro segue o sistema. Nada de hex solto fora do `:root`.
 - **Painéis flutuantes**: explorador, centro e direita têm raio `--r-painel` e um vão de
   5px (`--vao`) sobre `--shell-bg`; as divisórias são esse vão.
+  Contorno fino dos painéis: `--borda-painel` (escuro no tema claro, claro no escuro). A coluna das
+  atividades mede `--w-atividades` (50px), com botões de `--h-atividade` (36px).
 - **Densidade compacta**: texto 14px, grade de 5px (`--s1..--s5`), controles 30px
   (`--h-botao`), linhas 28px (`--h-linha`), miúdos 22px (`--h-mini`). Tamanho novo = token.
 - **Raios concêntricos, só três**: `--r-painel` 13 · `--r` 8 (controles de 30px) ·

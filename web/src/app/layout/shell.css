@@ -9,10 +9,10 @@
   --w-esq: 240px; --w-dir: 220px; --vao: var(--s1);
   --c-esq: var(--w-esq); --c-div-esq: var(--vao); --c-dir: var(--w-dir); --c-div-dir: var(--vao);
   display: grid; height: 100dvh; padding: var(--vao) var(--vao) var(--vao) 0;
-  grid-template-columns: var(--h-barra) var(--c-esq) var(--c-div-esq) minmax(0, 1fr) var(--c-div-dir) var(--c-dir);
+  grid-template-columns: var(--w-atividades) var(--c-esq) var(--c-div-esq) minmax(0, 1fr) var(--c-div-dir) var(--c-dir);
   grid-template-rows: minmax(0, 1fr);
 }
-.painel, .coluna-centro { border-radius: var(--r-painel); box-shadow: 0 0 0 1px var(--sidebar-shade); }
+.painel, .coluna-centro { border-radius: var(--r-painel); box-shadow: 0 0 0 1px var(--borda-painel); }
 .atividades { grid-column: 1; grid-row: 1; }
 .painel-esq { grid-column: 2; grid-row: 1; }
 .divisoria[data-lado="esq"] { grid-column: 3; grid-row: 1; }
@@ -28,15 +28,19 @@
 
 /* barra de atividades: botões planos de ícone */
 .atividades { background: transparent; }   /* .barra.vertical sobre o fundo */
+.atividades.barra.vertical {
+  min-width: var(--w-atividades); align-items: center;
+  padding-top: calc(var(--barra-pad) - (var(--h-atividade) - var(--h-botao)) / 2);   /* centro do logo na linha dos cabeçalhos */
+}
 .atividades-espaco { flex: 1; }
 .atividade-form { margin: 0; }
 .logo-mini {
-  width: var(--h-botao); height: var(--h-botao); display: grid; place-items: center; border-radius: var(--r);
+  width: var(--h-atividade); height: var(--h-atividade); display: grid; place-items: center; border-radius: var(--r);
   font-weight: 800; color: var(--accent-fg); background: var(--accent-bg);
 }
 .logo-mini:hover { text-decoration: none; background: color-mix(in srgb, var(--accent-bg), white 10%); }
 .atividade {
-  width: var(--h-botao); height: var(--h-botao); display: grid; place-items: center; border: 0; border-radius: var(--r);
+  width: var(--h-atividade); height: var(--h-atividade); display: grid; place-items: center; border: 0; border-radius: var(--r);
   background: transparent; color: inherit; cursor: pointer; opacity: 0.8;
   transition: background var(--transicao), opacity var(--transicao);
 }
