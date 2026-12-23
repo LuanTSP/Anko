@@ -67,11 +67,11 @@ body.redimensionando { cursor: col-resize; user-select: none; }
 body.redimensionando iframe, body.redimensionando canvas { pointer-events: none; }
 
 /* linhas no estilo .navigation-sidebar */
-.arvore-item, .arvore summary, .navegacao a {
+.arvore-item, .arvore summary, .navegacao a, .ilha-item {
   display: flex; align-items: center; gap: var(--s1); min-height: var(--h-linha); padding: 0 8px; border-radius: var(--r);
   color: inherit; transition: background var(--transicao);
 }
-.arvore-item:hover, .arvore summary:hover, .navegacao a:hover {
+.arvore-item:hover, .arvore summary:hover, .navegacao a:hover, .ilha-item:hover {
   background: var(--cinza-1); text-decoration: none; color: inherit;   /* linha de navegação: hover neutro */
 }
 .arvore-item.ativo {
@@ -142,5 +142,5 @@ body.redimensionando iframe, body.redimensionando canvas { pointer-events: none;
   .centro-topo .botao.fantasma > span { display: none; }   /* só o ícone na headerbar estreita */
   .centro-topo .botao.fantasma { min-width: var(--h-botao); padding: 0; }
   .centro .nota, .centro-pagina { padding-left: var(--s3); padding-right: var(--s3); }
-  .arvore-item, .arvore summary, .navegacao a { min-height: 40px; line-height: 40px; }
+  .arvore-item, .arvore summary, .navegacao a, .ilha-item { min-height: 40px; line-height: 40px; }
 }

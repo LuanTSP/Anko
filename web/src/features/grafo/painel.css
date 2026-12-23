@@ -1,0 +1,17 @@
+/* Painel direito do grafo: busca e ilhas (as linhas seguem as do explorador/navegação). */
+.painel-busca input { width: 100%; }
+.painel-busca-resumo { display: flex; align-items: center; gap: var(--s1); margin: 0; padding: 0 var(--s3) var(--s1); }
+.painel-secao {
+  display: flex; align-items: center; gap: var(--s1); margin: var(--s2) 0 var(--s1); padding: 0 var(--s3);
+  font-size: 80%; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; opacity: var(--dim-opacity);
+}
+.ilhas { padding: 0 var(--s1) var(--s4); font-size: 90%; }
+.ilhas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.ilha-item { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; opacity: 0.85; }
+.ilha-item:hover { opacity: 1; }
+.ilha-item.ativo { color: var(--accent); background: var(--atencao-1); opacity: 1; font-weight: 700; }
+.ilha-item.apagada { opacity: 0.4; }
+.ilha-marca { flex-shrink: 0; width: 10px; height: 10px; margin: 0 3px; border-radius: 50%; }
+.ilha-marca.anel { width: 12px; height: 12px; margin: 0 2px; border: 2.5px solid; }
+.ilha-nome { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ilhas-vazio { padding: 0 var(--s2); }

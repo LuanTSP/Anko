@@ -112,3 +112,102 @@ export function vizinhanca(links: Ligacao[]): Map<string, Set<string>> {
   }
   return m;
 }
+
+// ---------------------------------------------------------------- busca (destaca, não filtra)
+const normal = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[\s_]+/g, "-");
+
+export interface Busca {
+  tags: string[];
+  categorias: string[];
+  palavras: string[];
+}
+/** Mesma sintaxe das outras caixas: `#tag`, `@categoria` e texto; tudo precisa casar. */
+export function lerBusca(q: string): Busca {
+  const b: Busca = { tags: [], categorias: [], palavras: [] };
+  for (const w of q.split(/\s+/)) {
+    if (!w) continue;
+    if (w[0] === "#" && w.length > 1) b.tags.push(normal(w.slice(1)));
+    else if (w[0] === "@" && w.length > 1) b.categorias.push(normal(w.slice(1).replace(/^\/+|\/+$/g, "")));
+    else b.palavras.push(normal(w));
+  }
+  return b;
+}
+export const buscaVazia = (b: Busca) => !b.tags.length && !b.categorias.length && !b.palavras.length;
+
+/** `@fis/ond` casa com "Física/Ondas" e as filhas: segmentos seguidos, cada um pelo começo. */
+function casaCategoria(categoria: string, filtro: string): boolean {
+  if (!categoria) return false;
+  const c = normal(categoria).split("/");
+  const f = filtro.split("/");
+  for (let i = 0; i + f.length <= c.length; i++) if (f.every((s, j) => c[i + j].startsWith(s))) return true;
+  return false;
+}
+/** `#mat` casa com "mat" e "mat/calculo" (a tag e as filhas). */
+const casaTag = (tags: string[], filtro: string) => tags.some((t) => normal(t) === filtro || normal(t).startsWith(filtro + "/"));
+
+export function casa(n: Pick<No, "rotulo" | "tags" | "categoria">, b: Busca): boolean {
+  if (buscaVazia(b)) return false;
+  const rotulo = normal(n.rotulo);
+  return (
+    b.tags.every((t) => casaTag(n.tags, t)) &&
+    b.categorias.every((c) => casaCategoria(n.categoria, c)) &&
+    b.palavras.every((p) => rotulo.includes(p))
+  );
+}
+
+// ---------------------------------------------------------------- ilhas
+export interface Ilha {
+  chave: string; // id do nó principal (estável entre recargas) ou "soltas"
+  rotulo: string;
+  ids: string[];
+  notas: number;
+  grupo: number; // cor do nó principal (ilha ou ramo)
+  soltas: boolean; // notas sem nenhuma ligação, juntas num item só
+  anel: boolean; // o principal é uma categoria (no painel, anel; nota, ponto cheio)
+}
+
+/** Componentes ligados, do maior para o menor; notas sem ligação vão juntas para "Notas soltas" no fim. */
+export function ilhas(nodes: No[], links: Ligacao[]): Ilha[] {
+  const pai = new Map(nodes.map((n) => [n.id, n.id]));
+  const raiz = (x: string): string => {
+    let r = x;
+    while (pai.get(r) !== r) r = pai.get(r)!;
+    pai.set(x, r);
+    return r;
+  };
+  for (const l of links) {
+    const a = raiz(idDe(l.source));
+    const b = raiz(idDe(l.target));
+    if (a !== b) pai.set(a, b);
+  }
+  const grupos = new Map<string, No[]>();
+  for (const n of nodes) {
+    const r = raiz(n.id);
+    if (!grupos.has(r)) grupos.set(r, []);
+    grupos.get(r)!.push(n);
+  }
+  // principal: a categoria mais alta e maior; sem categoria, a nota mais ligada
+  const peso = (n: No) => (n.tipo === "categoria" ? 1e6 - n.nivel * 1e4 + n.notas : n.grau);
+  const out: Ilha[] = [];
+  const soltas: No[] = [];
+  for (const membros of grupos.values()) {
+    if (membros.length === 1 && membros[0].tipo === "nota") {
+      soltas.push(membros[0]);
+      continue;
+    }
+    const p = membros.reduce((a, b) => (peso(b) > peso(a) || (peso(b) === peso(a) && b.rotulo < a.rotulo) ? b : a));
+    out.push({
+      chave: p.id,
+      rotulo: p.rotulo,
+      ids: membros.map((n) => n.id),
+      notas: membros.filter((n) => n.tipo === "nota").length,
+      grupo: p.grupo,
+      soltas: false,
+      anel: p.tipo === "categoria",
+    });
+  }
+  out.sort((a, b) => b.ids.length - a.ids.length || a.rotulo.localeCompare(b.rotulo, "pt-BR"));
+  if (soltas.length)
+    out.push({ chave: "soltas", rotulo: "Notas soltas", ids: soltas.map((n) => n.id), notas: soltas.length, grupo: -1, soltas: true, anel: false });
+  return out;
+}

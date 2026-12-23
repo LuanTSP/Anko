@@ -23,7 +23,13 @@ check("Navegação no painel direito", (await ev(`document.querySelector('#direi
 await atividade("grafo"); await sleep(1800);
 s = await abas(); check("grafo abre na aba dele", s.ativa === "Grafo" && s.atividade === "grafo" && (await ev(`!!document.querySelector('#grafo canvas')`)), JSON.stringify(s));
 const emBranco = () => ev(`(() => { const d = document.getElementById('direita'); return d.querySelector('.barra-titulo').textContent === '' && d.querySelectorAll('a, input, nav, section').length === 0; })()`);
-check("painel direito em branco no grafo", await emBranco());
+check("painel direito do grafo: busca e ilhas", (await ev(`document.querySelector('#direita .barra-titulo').textContent`)) === "Grafo"
+  && (await ev(`!!document.getElementById('busca-grafo')`)) && (await ev(`document.querySelectorAll('#direita .ilha-item').length`)) > 0);
+await ev(`(() => { const i = document.getElementById('busca-grafo'); i.value = '#mat'; i.dispatchEvent(new Event('input')); })()`); await sleep(1200);
+check("busca do painel destaca (vai para a URL)", (await ev(`location.search`)) === "?q=%23mat" && (await ev(`document.querySelector('.painel-busca-resumo .contagem')?.textContent`)) === "4"); // Cálculo entra por #mat/calculo
+await ev(`(() => { const i = document.getElementById('busca-grafo'); i.value = ''; i.dispatchEvent(new Event('input')); })()`); await sleep(800);
+await ev(`document.querySelector('#direita .ilha-item').click()`); await sleep(300);
+check("clicar numa ilha marca a ilha", await ev(`document.querySelector('#direita .ilha-item').classList.contains('ativo')`));
 check("grafo começa na visão por notas", (await ev(`document.getElementById('grafo').dataset.visao`)) === "notas");
 await ev(`document.querySelector('.centro-grafo .alternador a:last-child').click()`); await sleep(1200);
 check("alternador troca para a visão por categorias", (await ev(`location.search`)) === "?visao=categorias"
