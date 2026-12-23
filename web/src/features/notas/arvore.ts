@@ -1,4 +1,4 @@
-// Árvore da navegação: os títulos #, ## e ### da nota, aninhados pelo nível.
+// Árvore da navegação: os títulos da nota (# a ######), aninhados pelo nível.
 
 export interface Topico {
   id: string;
@@ -9,9 +9,9 @@ export interface No extends Topico {
   filhos: No[];
 }
 
-export const NIVEL_MAXIMO = 3;
+export const NIVEL_MAXIMO = 6; // todos os níveis do markdown
 
-/** Aninha os títulos pelo nível (um ### logo depois de um # fica sob o #); ignora #### e abaixo. */
+/** Aninha os títulos pelo nível (um ### logo depois de um # fica sob o #). */
 export function arvore(topicos: Topico[]): No[] {
   const raiz: No[] = [];
   const pilha: No[] = [];
@@ -41,7 +41,7 @@ function limpar(t: string): string {
 }
 
 /**
- * Títulos #, ## e ### do markdown (também os sublinhados com === / ---), fora de blocos de código
+ * Títulos # a ###### do markdown (também os sublinhados com === / ---), fora de blocos de código
  * e de fórmulas $$. Os ids são só a ordem ("e0", "e1"…): valem enquanto o texto não muda.
  */
 export function titulosDoTexto(doc: string): TituloDoTexto[] {

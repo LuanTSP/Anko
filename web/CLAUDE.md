@@ -4,7 +4,7 @@ React 19 + TypeScript + Vite: o único cliente do Anko (o htmx saiu na fase 4 de
 `docs/arquitetura.md`). Fala com o servidor **só pela API JSON** (`/api/*`), mais `/arquivo/*`
 para anexos e o SSE `/api/eventos`. Página única no estilo VS Code: barra de atividades (Notas,
 Grafo, Cards) · explorador (esquerda) · barra de abas + **centro** · painel **direita**: na nota, a
-**Navegação** (títulos #, ##, ### em árvore; o atual na cor de destaque); nas outras telas fica em
+**Navegação** (títulos # a ###### em árvore; o atual na cor de destaque); nas outras telas fica em
 branco por decisão do usuário (nada novo ali sem ele pedir).
 
 ## Comandos (dentro de `web/`)
@@ -100,7 +100,7 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
 - `comandos.ts`: formatação como **funções puras** (texto + seleção → texto + seleção, com testes);
   `menu.ts` monta o menu de botão direito / botão "Aa" e os atalhos Ctrl+B/I/K, aplicando só o trecho
   que mudou. Comando novo: função em `comandos.ts` + teste + item em `itensDoMenu`.
-- Navegação (`features/notas/Navegacao.tsx`, `arvore.ts` testado): só #, ## e ###; o atual é o último título
+- Navegação (`features/notas/Navegacao.tsx`, `arvore.ts` testado): todos os níveis (# a ######); o atual é o último título
   que passou do topo do centro (no fim da rolagem, o último visível); títulos recolhidos não contam.
   Na edição, o editor (`editor/navegacao.ts`) tira os títulos do texto ao vivo (`titulosDoTexto`) e os
   publica em `notas/navegacaoEdicao.ts` (zustand, sem CodeMirror); ali os itens são botões (sem `href`,

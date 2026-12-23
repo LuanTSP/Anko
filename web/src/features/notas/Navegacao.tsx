@@ -1,4 +1,4 @@
-// Painel direito da nota: navegação pelos títulos #, ## e ### em árvore; o título em que a
+// Painel direito da nota: navegação pelos títulos (# a ######) em árvore; o título em que a
 // leitura está fica na cor de destaque (acompanha a rolagem do centro). No modo de edição, os
 // títulos, o atual e o "ir até" vêm do editor (navegacaoEdicao.ts), ao vivo enquanto se digita.
 import "./navegacao.css";

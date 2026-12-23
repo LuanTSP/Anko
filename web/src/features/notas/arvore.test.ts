@@ -12,18 +12,20 @@ describe("arvore", () => {
     expect(forma(arvore([t(1, "a"), t(3, "b")]))).toEqual([["a", ["b"]]]);
     expect(forma(arvore([t(2, "a"), t(3, "b"), t(2, "c")]))).toEqual([["a", ["b"]], "c"]);
   });
-  it("ignora #### e abaixo", () => {
-    expect(forma(arvore([t(2, "a"), t(4, "x"), t(3, "b")]))).toEqual([["a", ["b"]]]);
+  it("vai até ######; ####### não é título", () => {
+    expect(forma(arvore([t(2, "a"), t(4, "b"), t(6, "c"), t(3, "d")]))).toEqual([["a", [["b", ["c"]], "d"]]]);
   });
 });
 
 describe("titulosDoTexto", () => {
   const forma = (doc: string) => titulosDoTexto(doc).map((t) => [t.nivel, t.texto, t.linha]);
-  it("#, ## e ### com a linha; ignora #### e #tag", () => {
-    expect(forma("# Um\ntexto #tag\n## Dois ##\n#### Quatro\n### **Três** e [[Nota|link]]")).toEqual([
+  it("de # a ###### com a linha; ignora ####### e #tag", () => {
+    expect(forma("# Um\ntexto #tag\n## Dois ##\n#### Quatro\n### **Três** e [[Nota|link]]\n###### Seis\n####### Sete")).toEqual([
       [1, "Um", 1],
       [2, "Dois", 3],
+      [4, "Quatro", 4],
       [3, "Três e link", 5],
+      [6, "Seis", 6],
     ]);
   });
   it("fora de código e de fórmula", () => {
