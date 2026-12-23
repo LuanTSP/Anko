@@ -1,14 +1,13 @@
 // Grafo interativo (force-graph): notas ligadas por [[links]], sem direção; cor = ilha.
-// Clicar num nó abre a nota em outra aba (o grafo fica na aba dele). Filtros no painel direito.
-import "./grafo.css";
+// Clicar num nó abre a nota em outra aba (o grafo fica na aba dele). A busca vem da URL (?q=).
 import ForceGraph from "force-graph";
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { CentroTopo, Trilha, useTitulo } from "../../app/layout/partes";
 import { abrirEmAba, urlNota } from "../../app/navegacao";
-import { MAX_CORES, corIlha, corOutras, useTema } from "./cores";
+import { corIlha, useTema } from "./cores";
 import { useGrafo } from "./consultas";
-import { partesDaBusca, useGrafoEstado, type Ilha } from "./estado";
+import { partesDaBusca } from "./estado";
 
 interface No {
   id: string;
@@ -24,33 +23,12 @@ type Ligacao = { source: string; target: string };
 
 const css = (nome: string, padrao: string) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim() || padrao;
 
-function legenda(nos: No[], tema: ReturnType<typeof useTema>): Ilha[] {
-  const grupos = new Map<number, { total: number; exemplo: No }>();
-  for (const n of nos) {
-    const g = grupos.get(n.grupo) ?? { total: 0, exemplo: n };
-    g.total += 1;
-    if (n.grau > g.exemplo.grau) g.exemplo = n;
-    grupos.set(n.grupo, g);
-  }
-  const ordenados = [...grupos.entries()].sort((a, b) => a[0] - b[0]);
-  const ilhas: Ilha[] = ordenados
-    .filter(([g]) => g < MAX_CORES)
-    .map(([g, v]) => ({ grupo: g, rotulo: v.exemplo.rotulo, sub: v.total + (v.total === 1 ? " nota" : " notas"), cor: corIlha(g, tema) }));
-  const outras = ordenados.filter(([g]) => g >= MAX_CORES);
-  if (outras.length) {
-    const total = outras.reduce((s, [, v]) => s + v.total, 0);
-    ilhas.push({ grupo: "outras", rotulo: "Outras ilhas", sub: `${outras.length} ilhas · ${total} notas`, cor: corOutras(tema) });
-  }
-  return ilhas;
-}
-
 export function GrafoPagina() {
   useTitulo("Grafo");
   const [params] = useSearchParams();
   const busca = params.get("q") ?? "";
   const { filtro, texto } = partesDaBusca(busca);
-  const isoladas = useGrafoEstado((s) => s.isoladas);
-  const { data } = useGrafo(filtro, isoladas);
+  const { data } = useGrafo(filtro, true);
   const tema = useTema();
   const el = useRef<HTMLDivElement>(null);
   const grafo = useRef<ForceGraph<No, Ligacao> | null>(null);
@@ -101,15 +79,11 @@ export function GrafoPagina() {
       if (div.clientWidth) g.width(div.clientWidth).height(div.clientHeight);
     });
     obs.observe(div);
-    useGrafoEstado.getState().definir({
-      focar: (grupo) => g.zoomToFit(500, 60, (n) => (grupo === "outras" ? n.grupo >= MAX_CORES : n.grupo === grupo)),
-    });
     return () => {
       obs.disconnect();
       g.pauseAnimation();
       g._destructor();
       grafo.current = null;
-      useGrafoEstado.getState().definir({ focar: () => {}, ilhas: [], info: "" });
     };
   }, []);
 
@@ -131,16 +105,11 @@ export function GrafoPagina() {
     const ligacoes: Ligacao[] = data.arestas.map((a) => ({ source: a.origem, target: a.destino }));
     ajustar.current = true;
     g.graphData({ nodes: nos, links: ligacoes });
-    const ilhas = new Set(nos.map((n) => n.grupo)).size;
-    useGrafoEstado.getState().definir({
-      info: `${nos.length} notas · ${ligacoes.length} links · ${ilhas} ilhas`,
-      ilhas: legenda(nos, tema),
-    });
     const t = window.setTimeout(() => {
       if (ajustar.current && !destaque.current.size) g.zoomToFit(400, 60);
     }, 1200);
     return () => window.clearTimeout(t);
-  }, [data, tema]);
+  }, [data]);
 
   // texto da busca destaca (e centraliza no primeiro)
   useEffect(() => {

@@ -1,17 +1,15 @@
-// Telas do app: cada URL tem um conteúdo no centro e um no painel direito.
+// Telas do app: cada URL tem um conteúdo no centro e um no painel direito (hoje só a nota: Navegação).
 // Tela nova = uma linha em cada tabela (e o modo dela em abas/modelo.ts, se for outro).
 import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { destinoDoLogin } from "../features/auth/destino";
 import { ListaCards } from "../features/cards/ListaCards";
-import { PainelCards } from "../features/cards/PainelCards";
 import { Revisar } from "../features/cards/Revisar";
 import { GrafoPagina } from "../features/grafo/GrafoPagina";
-import { PainelGrafo } from "../features/grafo/PainelGrafo";
 import { Inicio } from "../features/inicio/Inicio";
 import { NotaPagina } from "../features/notas/NotaPagina";
 import { NovaNota } from "../features/notas/NovaNota";
-import { PainelVazio, Topicos } from "../features/notas/Topicos";
+import { Navegacao, PainelEmBranco } from "../features/notas/Navegacao";
 import { TagsPagina } from "../features/tags/TagsPagina";
 
 export function Centro() {
@@ -40,10 +38,8 @@ function DepoisDoLogin() {
 export function Direita() {
   return (
     <Routes>
-      <Route path="/nota/:slug" element={<Topicos />} />
-      <Route path="/grafo" element={<PainelGrafo />} />
-      <Route path="/cards/*" element={<PainelCards />} />
-      <Route path="*" element={<PainelVazio />} />
+      <Route path="/nota/:slug" element={<Navegacao />} />
+      <Route path="*" element={<PainelEmBranco />} />
     </Routes>
   );
 }

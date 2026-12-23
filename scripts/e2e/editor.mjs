@@ -173,12 +173,28 @@ writeFileSync(`${VAULT}/notas/Tipografia.md`, [
   "## Tabela", "", "| Nome | Valor |", "| ---- | ----: |", "| a | 1 |", "| b | 22 |", "| c | 333 |", "",
   "> Uma citação com **ênfase**.", "", "```", "bloco de código", "```", "", "$$", "\\int_0^1 x\\,dx = \\tfrac12", "$$", "",
   "---", "", "Com nota de rodapé.[^1]", "", "[^1]: A nota.", "",
+  ...Array.from({ length: 30 }, (_, i) => `Parágrafo de enchimento ${i + 1}.\n`), // dá rolagem depois da Tabela
 ].join("\n"));
 await sleep(1500); // o vigia do vault indexa
 await ir("/nota/Tipografia", 1500);
 check("títulos ganham seta", (await ev(`document.querySelectorAll('.markdown > :is(h1,h2,h3) > .dobra').length`)) === 4);
 check("item com sublista ganha seta", (await ev(`document.querySelectorAll('.markdown li > .dobra').length`)) === 1);
 await foto("leitura-tipografia");
+// painel direito: Navegação em árvore (#, ##, ###), o atual na cor de destaque
+check("painel se chama Navegação", (await ev(`document.querySelector('#direita .barra-titulo').textContent`)) === "Navegação");
+check("árvore: ### dentro do ##, ## dentro do #", await ev(`(() => {
+  const a = (t) => [...document.querySelectorAll('#direita .navegacao a')].find((x) => x.textContent === t);
+  return a('Detalhe').closest('ul').closest('li').querySelector(':scope > a') === a('Listas')
+    && a('Listas').closest('ul').closest('li').querySelector(':scope > a') === a('Tipografia'); })()`));
+const atualNav = () => ev(`document.querySelector('#direita .navegacao a.ativo')?.textContent ?? null`);
+check("no topo, o atual é o primeiro título", (await atualNav()) === "Tipografia");
+await ev(`(() => { const c = document.getElementById('centro'); c.scrollTop = document.getElementById('detalhe').getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 10; })()`); await sleep(400);
+check("rolar até o Detalhe (###) muda o atual", (await atualNav()) === "Detalhe", await atualNav());
+await ev(`document.getElementById('centro').scrollTop = 1e6`); await sleep(400);
+check("no fim da nota, o atual é o último título", (await atualNav()) === "Tabela", await atualNav());
+check("o atual está na cor de destaque", await ev(`(() => { const a = document.querySelector('#direita .navegacao a.ativo'); const t = document.createElement('span'); t.style.color = 'var(--accent)'; document.body.append(t); const c = getComputedStyle(t).color; t.remove(); return getComputedStyle(a).color === c; })()`));
+await foto("navegacao");
+await ev(`document.getElementById('centro').scrollTop = 0`); await sleep(300);
 await ev(`document.querySelector('#listas > .dobra').click()`); await sleep(150);
 const visivel = (sel) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && e.offsetParent !== null; })()`);
 check("recolher ## Listas esconde a seção (e o ### dentro)", !(await visivel(".markdown ul")) && !(await visivel("#detalhe")) && (await visivel("#tabela")));
@@ -191,6 +207,25 @@ await ev(`[...document.querySelectorAll('#direita a')].find(a => a.textContent.t
 check("tópico de uma seção recolhida abre a seção", await visivel("#detalhe"));
 await ev(`document.querySelector('.markdown li.dobravel > .dobra').click()`); await sleep(150);
 check("recolher item esconde a sublista", !(await ev(`[...document.querySelectorAll('.markdown li li')].some(li => li.offsetParent)`)));
+// --- Navegação também no modo de edição (títulos do texto, ao vivo)
+await ev(`sessionStorage.clear()`);
+await ir("/nota/Tipografia?modo=editar", 2000);
+const navTextos = () => ev(`[...document.querySelectorAll('#direita .navegacao a')].map(a => a.textContent)`);
+check("edição: a mesma árvore no painel", JSON.stringify(await navTextos()) === JSON.stringify(["Tipografia", "Listas", "Detalhe", "Tabela"]), JSON.stringify(await navTextos()));
+check("edição: no topo, o atual é o primeiro", (await atualNav()) === "Tipografia");
+await irParaFim();
+await digitar("\n\n## Seção nova");
+await sleep(400);
+check("edição: título digitado aparece na hora", (await navTextos()).includes("Seção nova"), JSON.stringify(await navTextos()));
+await ev(`[...document.querySelectorAll('#direita .navegacao a')].find(a => a.textContent === 'Detalhe').click()`); await sleep(500);
+check("edição: clicar leva o cursor para o título", await ev(`(() => { const s = getSelection(); const l = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement).closest('.cm-line'); return !!l && l.textContent === '### Detalhe'; })()`));
+check("edição: e rola até ele, perto do topo", await ev(`(() => { const l = [...document.querySelectorAll('.cm-line')].find(x => x.textContent === '### Detalhe'); const d = l.getBoundingClientRect().top - document.getElementById('centro').getBoundingClientRect().top; return d > 20 && d < 80; })()`));
+check("edição: o atual passa a ser o título clicado", (await atualNav()) === "Detalhe", await atualNav());
+await foto("navegacao-edicao");
+await ev(`document.getElementById('centro').scrollTop = 0`); await sleep(400);
+check("edição: rolar ao topo volta o atual", (await atualNav()) === "Tipografia", await atualNav());
+await tecla("e", CTRL, "KeyE"); await sleep(1200);
+check("de volta à leitura, o painel segue funcionando", (await navTextos()).includes("Seção nova") && (await atualNav()) === "Tipografia", JSON.stringify(await navTextos()));
 await ev(`sessionStorage.clear()`);
 rmSync(`${VAULT}/notas/Tipografia.md`);
 
