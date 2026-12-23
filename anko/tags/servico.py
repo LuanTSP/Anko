@@ -1,7 +1,6 @@
 """Operações em massa com tags: renomear e apagar em todas as notas.
 
-- Renomear ``a`` para ``b`` também renomeia as filhas (``a/x`` -> ``b/x``).
-- Apagar remove só a tag exata.
+- Tags não têm hierarquia: ``mat/calculo`` é uma tag própria; renomear e apagar mexem só na tag exata.
 Altera o frontmatter (``tags``/``tag``) e as ``#tags`` inline, preservando o resto.
 """
 
@@ -56,8 +55,8 @@ def _apply(index: Index, paths: list[str], fm_fn: ItemFn, match, replace) -> lis
     return changed
 
 
-def affected(index: Index, tag: str, include_children: bool) -> list[str]:
-    return index.paths_with_tag(normalize_tag(tag), include_children=include_children)
+def affected(index: Index, tag: str) -> list[str]:
+    return index.paths_with_tag(normalize_tag(tag))
 
 
 def rename_tag(index: Index, old: str, new: str) -> list[str]:
@@ -70,15 +69,12 @@ def rename_tag(index: Index, old: str, new: str) -> list[str]:
         raise TagError("O nome novo é igual ao atual.")
 
     def match(t: str) -> bool:
-        return t == old or t.startswith(old + "/")
-
-    def rename_one(t: str) -> str:
-        return new + normalize_tag(t)[len(old) :]
+        return t == old
 
     def fm_fn(item: str) -> str:
-        return rename_one(item) if match(normalize_tag(item)) else item
+        return new if match(normalize_tag(item)) else item
 
-    return _apply(index, affected(index, old, True), fm_fn, match, rename_one)
+    return _apply(index, affected(index, old), fm_fn, match, lambda t: new)
 
 
 def delete_tag(index: Index, tag: str) -> list[str]:
@@ -92,4 +88,4 @@ def delete_tag(index: Index, tag: str) -> list[str]:
     def fm_fn(item: str) -> str | None:
         return None if normalize_tag(item) == tag else item
 
-    return _apply(index, affected(index, tag, False), fm_fn, match, lambda t: None)
+    return _apply(index, affected(index, tag), fm_fn, match, lambda t: None)

@@ -6,23 +6,22 @@ from anko.core.vault import VaultError
 from anko.tags.servico import TagError, delete_tag, rename_tag
 
 
-def test_rename_tag_frontmatter_inline_and_children(index, vault):
+def test_rename_tag_frontmatter_inline_sem_filhas(index, vault):
     changed = rename_tag(index, "mat", "matematica")
+    # tags não têm hierarquia: mat/calculo (Cálculo) é outra tag e fica como está
     assert sorted(changed) == sorted(
-        [
-            "notas/Matemática.md",
-            "notas/Cálculo.md",
-            "notas/Transformada de Fourier.md",
-            "notas/Álgebra Linear.md",
-        ]
+        ["notas/Matemática.md", "notas/Transformada de Fourier.md", "notas/Álgebra Linear.md"]
     )
     tags = dict(index.tag_counts())
-    assert "mat" not in tags and "mat/calculo" not in tags
-    assert tags["matematica"] == 3 and tags["matematica/calculo"] == 1
+    assert "mat" not in tags and tags["matematica"] == 3 and tags["mat/calculo"] == 1
 
     calc = vault.read_text("notas/Cálculo.md")
-    assert "  - matematica/calculo\n" in calc
+    assert "  - mat/calculo\n" in calc
     assert "estudo # comentário preservado" in calc  # comentários YAML preservados
+
+    rename_tag(index, "mat/calculo", "calculo")  # e ela se renomeia sozinha
+    calc = vault.read_text("notas/Cálculo.md")
+    assert "  - calculo\n" in calc and "estudo # comentário preservado" in calc
     assert "O que é uma derivada? :: Taxa de variação instantânea." in calc
 
     assert "tags: sinais, matematica\n" in vault.read_text("notas/Transformada de Fourier.md")

@@ -22,8 +22,10 @@ def test_tag_filter(index, vault):
     store = ReviewStore(vault, "servidor")
     q = build_queue(index, store, 20, tags=["sinais"], now=T0)
     assert [c.id for c in q.cards] == [FT]
-    q = build_queue(index, store, 20, tags=["mat"], now=T0)  # inclui mat/calculo
-    assert q.total_cards == 3
+    q = build_queue(index, store, 20, tags=["mat"], now=T0)  # só a tag exata: mat/calculo (Cálculo) fica de fora
+    assert [c.id for c in q.cards] == [FT]
+    q = build_queue(index, store, 20, tags=["mat/calculo"], now=T0)
+    assert q.total_cards == 2
 
 
 def test_review_schedules_and_logs_per_device(index, vault):

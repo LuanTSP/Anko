@@ -228,14 +228,9 @@ class Index:
             for r in self._rows("SELECT tag, COUNT(DISTINCT path) AS n FROM tags GROUP BY tag ORDER BY tag")
         ]
 
-    def paths_with_tag(self, tag: str, include_children: bool = False) -> list[str]:
-        if include_children:
-            rows = self._rows(
-                "SELECT DISTINCT path FROM tags WHERE tag = ? OR tag LIKE ? ESCAPE '\\' ORDER BY path",
-                (tag, _like_prefix(tag) + "/%"),
-            )
-        else:
-            rows = self._rows("SELECT DISTINCT path FROM tags WHERE tag = ? ORDER BY path", (tag,))
+    def paths_with_tag(self, tag: str) -> list[str]:
+        """Notas com exatamente esta tag (tags não têm hierarquia: ``mat/calculo`` não é filha de ``mat``)."""
+        rows = self._rows("SELECT DISTINCT path FROM tags WHERE tag = ? ORDER BY path", (tag,))
         return [r["path"] for r in rows]
 
     def cards(self) -> list[sqlite3.Row]:
@@ -261,7 +256,3 @@ class Index:
         return [
             (r["path"], html.escape(r["snip"] or "").replace("\x02", "<mark>").replace("\x03", "</mark>")) for r in rows
         ]
-
-
-def _like_prefix(value: str) -> str:
-    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
