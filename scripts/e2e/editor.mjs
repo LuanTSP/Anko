@@ -173,12 +173,28 @@ writeFileSync(`${VAULT}/notas/Tipografia.md`, [
   "## Tabela", "", "| Nome | Valor |", "| ---- | ----: |", "| a | 1 |", "| b | 22 |", "| c | 333 |", "",
   "> Uma citação com **ênfase**.", "", "```", "bloco de código", "```", "", "$$", "\\int_0^1 x\\,dx = \\tfrac12", "$$", "",
   "---", "", "Com nota de rodapé.[^1]", "", "[^1]: A nota.", "",
+  ...Array.from({ length: 30 }, (_, i) => `Parágrafo de enchimento ${i + 1}.\n`), // dá rolagem depois da Tabela
 ].join("\n"));
 await sleep(1500); // o vigia do vault indexa
 await ir("/nota/Tipografia", 1500);
 check("títulos ganham seta", (await ev(`document.querySelectorAll('.markdown > :is(h1,h2,h3) > .dobra').length`)) === 4);
 check("item com sublista ganha seta", (await ev(`document.querySelectorAll('.markdown li > .dobra').length`)) === 1);
 await foto("leitura-tipografia");
+// painel direito: Navegação em árvore (#, ##, ###), o atual na cor de destaque
+check("painel se chama Navegação", (await ev(`document.querySelector('#direita .barra-titulo').textContent`)) === "Navegação");
+check("árvore: ### dentro do ##, ## dentro do #", await ev(`(() => {
+  const a = (t) => [...document.querySelectorAll('#direita .navegacao a')].find((x) => x.textContent === t);
+  return a('Detalhe').closest('ul').closest('li').querySelector(':scope > a') === a('Listas')
+    && a('Listas').closest('ul').closest('li').querySelector(':scope > a') === a('Tipografia'); })()`));
+const atualNav = () => ev(`document.querySelector('#direita .navegacao a.ativo')?.textContent ?? null`);
+check("no topo, o atual é o primeiro título", (await atualNav()) === "Tipografia");
+await ev(`(() => { const c = document.getElementById('centro'); c.scrollTop = document.getElementById('detalhe').getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 10; })()`); await sleep(400);
+check("rolar até o Detalhe (###) muda o atual", (await atualNav()) === "Detalhe", await atualNav());
+await ev(`document.getElementById('centro').scrollTop = 1e6`); await sleep(400);
+check("no fim da nota, o atual é o último título", (await atualNav()) === "Tabela", await atualNav());
+check("o atual está na cor de destaque", await ev(`(() => { const a = document.querySelector('#direita .navegacao a.ativo'); const t = document.createElement('span'); t.style.color = 'var(--accent)'; document.body.append(t); const c = getComputedStyle(t).color; t.remove(); return getComputedStyle(a).color === c; })()`));
+await foto("navegacao");
+await ev(`document.getElementById('centro').scrollTop = 0`); await sleep(300);
 await ev(`document.querySelector('#listas > .dobra').click()`); await sleep(150);
 const visivel = (sel) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && e.offsetParent !== null; })()`);
 check("recolher ## Listas esconde a seção (e o ### dentro)", !(await visivel(".markdown ul")) && !(await visivel("#detalhe")) && (await visivel("#tabela")));

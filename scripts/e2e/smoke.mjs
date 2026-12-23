@@ -17,22 +17,23 @@ s = await abas(); check("explorador reaproveita a aba Início", s.t.join("|") ==
 await explorar("Matemática"); await sleep(1000);
 await explorar("Cálculo"); await sleep(1000);
 s = await abas(); check("explorador abre outra aba e foca a já aberta", s.t.join("|") === "Cálculo|Matemática" && s.ativa === "Cálculo", JSON.stringify(s));
-check("tópicos no painel direito", (await ev(`document.querySelectorAll('#direita .topicos a').length`)) > 0);
+check("Navegação no painel direito", (await ev(`document.querySelector('#direita .barra-titulo').textContent`)) === "Navegação" && (await ev(`document.querySelectorAll('#direita .navegacao a').length`)) > 0);
 
 // grafo
 await atividade("grafo"); await sleep(1800);
 s = await abas(); check("grafo abre na aba dele", s.ativa === "Grafo" && s.atividade === "grafo" && (await ev(`!!document.querySelector('#grafo canvas')`)), JSON.stringify(s));
+const emBranco = () => ev(`(() => { const d = document.getElementById('direita'); return d.querySelector('.barra-titulo').textContent === '' && d.querySelectorAll('a, input, nav, section').length === 0; })()`);
+check("painel direito em branco no grafo", await emBranco());
 
 // cards: revisão
 await atividade("cards"); await sleep(1200);
 s = await abas(); check("Cards abre na aba dele", s.ativa === "Cards" && s.modo === "cards", JSON.stringify(s));
 const id1 = await ev(`document.querySelector('#carta input[name=card_id]')?.value`);
-const feitas = () => ev(`[...document.querySelectorAll('#cards-resumo dd')][2].textContent`).then(Number);
-const f0 = await feitas();
+check("painel direito em branco nos cards", await emBranco());
 await ev(`document.querySelector('[data-mostrar]').click()`); await sleep(200);
 await ev(`document.querySelector('form.respostas button[data-tecla="3"]').click()`); await sleep(1000);
 const id2 = await ev(`document.querySelector('#carta input[name=card_id]')?.value`);
-check("responder traz outro card e atualiza o resumo", id1 && id1 !== id2 && (await feitas()) === f0 + 1, `${id1} -> ${id2}`);
+check("responder traz outro card", id1 && id1 !== id2, `${id1} -> ${id2}`);
 await foto("smoke-cards");
 
 // cards: todos e busca; a nota não tem rodapé

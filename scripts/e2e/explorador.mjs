@@ -117,5 +117,5 @@ check("aba da nota apagada fechou", !a.t.includes("Cálculo I"), JSON.stringify(
 
 // grafo com a mesma sintaxe
 await ir("/grafo?q=%23mat", 3000);
-check("grafo filtra por #mat", await ev(`document.getElementById('grafo-info').textContent.startsWith('0 notas') || document.getElementById('grafo-busca').value === '#mat'`));
+check("grafo abre com a busca da URL", (await ev(`location.search`)) === "?q=%23mat" && (await ev(`!!document.querySelector('#grafo canvas')`)));
 fim();

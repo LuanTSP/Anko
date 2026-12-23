@@ -3,8 +3,9 @@
 React 19 + TypeScript + Vite: o único cliente do Anko (o htmx saiu na fase 4 de
 `docs/arquitetura.md`). Fala com o servidor **só pela API JSON** (`/api/*`), mais `/arquivo/*`
 para anexos e o SSE `/api/eventos`. Página única no estilo VS Code: barra de atividades (Notas,
-Grafo, Cards) · explorador (esquerda) · barra de abas + **centro** · painel **direita** (tópicos
-da nota, filtros do grafo ou painel dos cards).
+Grafo, Cards) · explorador (esquerda) · barra de abas + **centro** · painel **direita**: na nota, a
+**Navegação** (títulos #, ##, ### em árvore; o atual na cor de destaque); nas outras telas fica em
+branco por decisão do usuário (nada novo ali sem ele pedir).
 
 ## Comandos (dentro de `web/`)
 ```bash
@@ -31,7 +32,7 @@ npm run typecheck | lint | test -- --run   # o scripts/check.sh roda os três e 
 - `ui/` – `Icone` (sprite copiado do `_icones.html`), `abrirDialogo`/`avisar`, `abrirMenu` (com submenus),
   `useRolagem` (barras flutuantes), `Markdown` (HTML do servidor + KaTeX), `useCampo`/`useAtrasado`.
 - `features/<feature>/` – `consultas.ts` (useQuery/useMutation), componentes e o CSS da tela:
-  explorador, notas (leitura, tópicos, nova), inicio, grafo, cards, tags, auth.
+  explorador, notas (leitura, navegação, nova), inicio, grafo, cards, tags, auth.
 - `estilos/` – `tokens.css` (o `:root` do app antigo), `base.css`, `paginas.css`, `fontes/`.
 
 ## Receita: tela nova
@@ -95,6 +96,8 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
 - `comandos.ts`: formatação como **funções puras** (texto + seleção → texto + seleção, com testes);
   `menu.ts` monta o menu de botão direito / botão "Aa" e os atalhos Ctrl+B/I/K, aplicando só o trecho
   que mudou. Comando novo: função em `comandos.ts` + teste + item em `itensDoMenu`.
+- Navegação (`features/notas/Navegacao.tsx`, `arvore.ts` testado): só #, ## e ###; o atual é o último título
+  que passou do topo do centro (no fim da rolagem, o último visível); títulos recolhidos não contam.
 - Leitura: `ui/dobras.ts` recolhe seções (títulos) e sublistas sobre o HTML do servidor; estado em
   `sessionStorage` `anko:dobras:<slug>`. O Shell manda `anko:revelar` antes de rolar até uma âncora.
 - `scripts/e2e/editor.mjs` ALTERA o vault (Receitas, anexos colados): depois rode `scripts/dev.sh --limpar`.
@@ -104,7 +107,7 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   fechadas e lembram o estado na sessão do navegador (`sessionStorage` `anko:pastas-abertas`).
 - Toda caixa de busca usa a mesma sintaxe: `#tag` e `@categoria` filtram (com filhas) e o
   resto é texto (`ler_consulta` no servidor). Explorador (filtra no cliente, `filtrarExplorador`)
-  e grafo: tudo precisa casar. Painel dos cards: qualquer tag marcada e qualquer categoria marcada.
+  e grafo (pela URL `?q=`): tudo precisa casar. Cards: os filtros vêm da URL (`?tag=`, `?cat=`, `?nota=`, `?q=`).
 - `#` e `@` são aproximados por segmento (`parecido` em `anko/categorias/servico.py`): `@caclulo`,
   `@calc` e `#calculi` funcionam.
 - Notas têm nome único no vault (os links são pelo nome): a nova nota recusa repetidos.

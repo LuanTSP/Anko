@@ -1,28 +1,4 @@
-// Estado do grafo dividido entre o centro (canvas) e o painel direito (filtros e ilhas).
-import { create } from "zustand";
-
-export interface Ilha {
-  grupo: number | "outras";
-  rotulo: string;
-  sub: string;
-  cor: string;
-}
-
-interface EstadoGrafo {
-  isoladas: boolean;
-  info: string;
-  ilhas: Ilha[];
-  focar: (grupo: Ilha["grupo"]) => void;
-  definir: (p: Partial<Omit<EstadoGrafo, "definir">>) => void;
-}
-
-export const useGrafoEstado = create<EstadoGrafo>((set) => ({
-  isoladas: true,
-  info: "",
-  ilhas: [],
-  focar: () => {},
-  definir: (p) => set(p),
-}));
+// Busca do grafo (vem da URL ?q=).
 
 /** A busca usa a sintaxe do app: #tag e @categoria vão ao servidor (filtram); o texto destaca. */
 export function partesDaBusca(busca: string): { filtro: string; texto: string } {

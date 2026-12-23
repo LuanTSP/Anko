@@ -21,14 +21,6 @@ export function useListaCards(f: FiltrosCards) {
   });
 }
 
-export function usePrevisao(f: FiltrosCards) {
-  return useQuery({
-    queryKey: ["cards", "previsao", comuns(f)],
-    queryFn: () => dados(api.GET("/api/cards/previsao", { params: { query: consulta(f) } })),
-    placeholderData: keepPreviousData,
-  });
-}
-
 export function useResponder() {
   const qc = useQueryClient();
   return useMutation({

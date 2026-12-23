@@ -73,24 +73,3 @@
 .card-verso > :first-child { margin-top: 0; }
 .card-verso > :last-child { margin-bottom: 0; }
 
-.metricas-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); margin: 0; }
-.metricas-cards div { background: var(--card-bg); border-radius: var(--r); box-shadow: var(--sombra-card); padding: var(--s1) var(--s2); }
-.metricas-cards dt { font-size: 75%; opacity: var(--dim-opacity); }
-.metricas-cards dd { margin: 0; font-size: 136%; font-weight: 800; font-variant-numeric: tabular-nums; }
-.previsao {
-  list-style: none; margin: 0; padding: 0; font-size: 90%;
-  background: var(--card-bg); border-radius: var(--r); box-shadow: var(--sombra-card); overflow: hidden;
-}
-.previsao li { display: flex; justify-content: space-between; padding: var(--s1) var(--s2); font-variant-numeric: tabular-nums; }
-.previsao li + li { border-top: 1px solid var(--card-shade); }
-.previsao li.atencao-1 { color: var(--accent); font-weight: 700; }
-.lista-tags { list-style: none; margin: 0 0 var(--s1); padding: 0; font-size: 90%; display: grid; gap: 1px; }
-.lista-tags label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; cursor: pointer; }
-.lista-tags span { overflow-wrap: anywhere; }
-.lista-tags small { opacity: var(--dim-opacity); font-variant-numeric: tabular-nums; }
-.lista-categorias li { padding-left: calc(var(--nivel, 0) * 16px); }
-.lista-categorias label { grid-template-columns: auto auto minmax(0, 1fr); }
-.lista-categorias .icone { opacity: 0.7; }
-.lista-categorias span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.filtro-nota { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); margin: 0; padding-left: var(--s2); font-size: 90%; }
-.filtros-cards > a.pequeno { margin-left: var(--s2); }
