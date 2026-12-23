@@ -75,6 +75,11 @@ input, select, textarea, button { font: inherit; color: inherit; }
 /* botão "ligado" (ex.: painel aberto): só o fundo neutro, sem cor de destaque nem contorno */
 .icone-botao[aria-pressed="true"] { background: var(--cinza-2); }
 .icone-botao[aria-pressed="true"]:hover { background: var(--cinza-3); }
+/* título miúdo de seção (painel do grafo, rodapé da nota): maiúsculas, apagado */
+.painel-secao {
+  display: flex; align-items: center; gap: var(--s1); margin: var(--s2) 0 var(--s1); padding: 0 var(--s3);
+  font-size: 80%; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; opacity: var(--dim-opacity);
+}
 /* contagem miúda ao lado de um rótulo (Todos os cards 3, ilhas); .atencao-4 = a revisar / em destaque */
 .contagem {
   display: inline-block; min-width: 20px; padding: 0 var(--s1); border-radius: var(--r-mini); text-align: center;
