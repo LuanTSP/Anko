@@ -49,6 +49,8 @@ class CardItem(BaseModel):
     id: str
     path: str
     titulo: str
+    frente: str  # texto cru (a seção de flashcards da nota casa pelo texto)
+    verso: str
     frente_html: str
     verso_html: str
     linha: int

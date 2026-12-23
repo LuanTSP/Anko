@@ -87,6 +87,22 @@ input, select, textarea, button { font: inherit; color: inherit; }
   background: var(--cinza-2);
 }
 .contagem.atencao-4 { color: var(--accent-fg); }
+/* estado de um card (revisão e seção Flashcards da nota) e intensidades de atenção */
+.estado {
+  display: inline-block; padding: 0 var(--s1); border-radius: var(--r-mini); white-space: nowrap;
+  font-size: 75%; font-weight: 700; line-height: 18px;
+}
+/* intensidade = urgência: em dia (cinza) < novo < aprendendo < pendente */
+.estado-revisao { background: var(--cinza-2); }
+.estado-novo { color: var(--accent); background: var(--atencao-1); }
+.estado-aprendendo { color: var(--accent); background: var(--atencao-2); }
+.estado-pendente { color: var(--accent-fg); background: var(--atencao-4); }
+.atencao { color: var(--accent); font-weight: 600; }
+.atencao-1 { background: var(--atencao-1); }
+.atencao-2 { background: var(--atencao-2); }
+.atencao-3 { background: var(--atencao-3); }
+.atencao-4 { background: var(--atencao-4); color: var(--accent-fg); }
+
 /* alternador de modos (Ler | Editar, Revisar | Todos): contorno em volta, o escolhido "ligado" */
 .alternador {
   display: inline-flex; flex-shrink: 0; gap: 2px; padding: 2px; border-radius: var(--r);

@@ -1,4 +1,4 @@
-from anko.core.parser import card_id, mask_code, parse_note, split_frontmatter
+from anko.core.parser import card_id, mask_code, parse_note, split_frontmatter, strip_cards
 
 
 def test_frontmatter_and_title():
@@ -43,7 +43,7 @@ def test_single_line_cards():
     text = "- Pergunta 1? :: Resposta 1\ncampo:: valor dataview\nsem::espaço\n`a :: b`\n"
     cards = parse_note(text, "x").cards
     assert [(c.front, c.back) for c in cards] == [("Pergunta 1?", "Resposta 1")]
-    assert cards[0].line == 1
+    assert cards[0].line == 1 and cards[0].end == 1
 
 
 def test_multiline_card_and_line_numbers():
@@ -52,7 +52,7 @@ def test_multiline_card_and_line_numbers():
     assert len(cards) == 1
     assert cards[0].front == "Frente linha 1\nlinha 2"
     assert cards[0].back == "Verso\n![[img.png]]"
-    assert cards[0].line == 6
+    assert cards[0].line == 6 and cards[0].end == 10
 
 
 def test_cards_in_code_blocks_are_ignored():
@@ -68,3 +68,9 @@ def test_card_id_ignores_whitespace_and_case():
 def test_mask_code_keeps_length():
     text = "a `b` c\n```\ncode\n```\nd\n"
     assert len(mask_code(text)) == len(text)
+
+
+def test_strip_cards_tira_so_os_cards():
+    body = "# T\n\nIntro\n\n- P? :: R\n\nFrente\n?\nVerso\n\n```\na :: b\n```\nfim\n"
+    assert strip_cards(body) == "# T\n\nIntro\n\n\n\n```\na :: b\n```\nfim\n"
+    assert strip_cards("sem cards\n") == "sem cards\n"

@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { destinoDoLogin } from "../features/auth/destino";
-import { ListaCards } from "../features/cards/ListaCards";
 import { Revisar } from "../features/cards/Revisar";
 import { GrafoPagina } from "../features/grafo/GrafoPagina";
 import { PainelGrafo } from "../features/grafo/PainelGrafo";
@@ -21,7 +20,7 @@ export function Centro() {
       <Route path="/nova" element={<NovaNota />} />
       <Route path="/grafo" element={<GrafoPagina />} />
       <Route path="/cards" element={<Revisar />} />
-      <Route path="/cards/todos" element={<ListaCards />} />
+      <Route path="/cards/todos" element={<Navigate to="/cards" replace />} />
       <Route path="/tags" element={<TagsPagina />} />
       <Route path="/revisar" element={<Navigate to="/cards" replace />} />
       <Route path="/login" element={<DepoisDoLogin />} />

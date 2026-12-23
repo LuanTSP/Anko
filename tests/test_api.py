@@ -57,6 +57,8 @@ def test_notas_listar_abrir(api):
     alvos = {link["alvo"]: link["nota"] for link in d["links"]}
     assert alvos["Limites"] is None  # quebrado
     assert alvos["Transformada de Fourier"]["slug"] == "Transformada de Fourier"
+    # os flashcards ficam fora da leitura (a nota mostra a contagem e a seção própria)
+    assert d["cards"] == 2 and "::" not in d["html"] and "derivada" not in d["html"] and "Teorema" not in d["html"]
     assert api.get("/api/notas/Nada").status_code == 404
 
 
@@ -224,7 +226,9 @@ def test_cards_lista_e_previsao(api):
     assert r["cards"][0]["estado"] == "novo"
     assert len(api.get("/api/cards", params={"q": "#sinais"}).json()["cards"]) == 1
     assert api.get("/api/cards", params={"q": "#zzzz"}).json()["cards"] == []  # sem parecido não vira "tudo"
-    assert len(api.get("/api/cards", params={"nota": "Cálculo"}).json()["cards"]) == 2
+    da_nota = api.get("/api/cards", params={"nota": "Cálculo"}).json()["cards"]
+    assert [c["frente"] for c in da_nota] == ["O que é uma derivada?", "Teorema fundamental do cálculo"]
+    assert da_nota[0]["verso"] == "Taxa de variação instantânea."
     assert api.get("/api/cards", params={"estado": "xyz"}).status_code == 400
     prev = api.get("/api/cards/previsao").json()
     assert prev and {"rotulo", "n"} == set(prev[0])

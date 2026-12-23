@@ -133,6 +133,10 @@
             "title": "Estado",
             "type": "string"
           },
+          "frente": {
+            "title": "Frente",
+            "type": "string"
+          },
           "frente_html": {
             "title": "Frente Html",
             "type": "string"
@@ -181,6 +185,10 @@
             ],
             "title": "Vence"
           },
+          "verso": {
+            "title": "Verso",
+            "type": "string"
+          },
           "verso_html": {
             "title": "Verso Html",
             "type": "string"
@@ -190,6 +198,8 @@
           "id",
           "path",
           "titulo",
+          "frente",
+          "verso",
           "frente_html",
           "verso_html",
           "linha",
@@ -774,6 +784,10 @@
             "title": "Backlinks",
             "type": "array"
           },
+          "cards": {
+            "title": "Cards",
+            "type": "integer"
+          },
           "categoria": {
             "anyOf": [
               {
@@ -877,6 +891,7 @@
           "topicos",
           "links",
           "backlinks",
+          "cards",
           "tags_yaml",
           "versao"
         ],

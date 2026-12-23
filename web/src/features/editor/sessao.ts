@@ -36,6 +36,8 @@ export interface Edicao {
   /** O texto atual da sessão (o editor nasce com ele ao voltar para a edição). */
   corpoAtual: () => string;
   definirCorpo: (corpo: string) => void;
+  /** Troca o texto por fora do editor (seção Flashcards): o editor recebe o novo e grava já. */
+  trocarCorpo: (corpo: string) => void;
   definirTags: (tags: string[]) => void;
   salvarAgora: () => void;
 }
@@ -145,6 +147,15 @@ export function useEdicao(slug: string): Edicao {
     [agendar],
   );
 
+  const trocarCorpo = useCallback(
+    (corpo: string) => {
+      e.current.corpo = corpo;
+      setExterno((x) => ({ corpo, n: x.n + 1 }));
+      void salvar();
+    },
+    [salvar],
+  );
+
   const definirTags = useCallback(
     (novas: string[]) => {
       e.current.tags = novas;
@@ -169,5 +180,5 @@ export function useEdicao(slug: string): Edicao {
   }, [slug, salvar]);
 
   const corpoAtual = useCallback(() => e.current.corpo, []);
-  return { fonte, status, tags, externo, corpoAtual, definirCorpo, definirTags, salvarAgora: () => void salvar() };
+  return { fonte, status, tags, externo, corpoAtual, definirCorpo, trocarCorpo, definirTags, salvarAgora: () => void salvar() };
 }

@@ -30,5 +30,5 @@ export function useFiltrosCards(): FiltrosCards {
   return lerFiltros(p);
 }
 
-/** Só os filtros que valem para as duas visões (Revisar e Todos). */
+/** Os filtros da fila (o q e o estado eram da lista, que saiu). */
 export const comuns = (f: FiltrosCards) => ({ tag: f.tag, cat: f.cat, nota: f.nota });

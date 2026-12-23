@@ -8,7 +8,10 @@ import { navegar } from "../../app/navegacao";
 import { Icone } from "../../ui/Icone";
 import { Markdown } from "../../ui/Markdown";
 import { useEdicao, type Status } from "../editor/sessao";
+import { useCardsDaNota } from "../cards/consultas";
+import { acharCards } from "../cards/texto";
 import { CabecalhoNota } from "./CabecalhoNota";
+import { FlashcardsNota } from "./FlashcardsNota";
 import { RodapeNota } from "./RodapeNota";
 import { useNota } from "./consultas";
 
@@ -60,6 +63,7 @@ function Nota({ slug }: { slug: string }) {
   const editando = busca.get("modo") === "editar";
   const edicao = useEdicao(slug);
   const menuEditor = useRef<((x: number, y: number) => void) | null>(null);
+  const doServidor = useCardsDaNota(nota?.path ?? "").data?.cards;
   const criada = (useLocation().state as { criada?: string } | null)?.criada;
   useTitulo(nota?.titulo ?? (error ? undefined : slug));
 
@@ -82,6 +86,10 @@ function Nota({ slug }: { slug: string }) {
   if (error instanceof ErroApi && error.status === 404) return <NaoEncontrada slug={slug} />;
   if (!nota) return <div className="centro-conteudo" data-modo="nota" />;
 
+  // os cards vêm do texto da sessão (na edição, acompanham a digitação a cada gravação)
+  const cards = edicao.externo.n > 0 ? acharCards(edicao.corpoAtual()) : null;
+  const servidor = doServidor ?? [];
+  const pendentes = servidor.filter((c) => c.pendente).length;
   const partes = nota.path.split("/");
   if (partes[0] === "notas") partes.shift();
   const acoes = (
@@ -127,6 +135,8 @@ function Nota({ slug }: { slug: string }) {
           modificada={nota.modificada}
           links={nota.links.length}
           backlinks={nota.backlinks.length}
+          cards={cards?.length ?? nota.cards}
+          pendentes={pendentes}
           tagsYaml={edicao.tags}
           tagsTexto={nota.tags}
           aoMudarTags={edicao.definirTags}
@@ -143,6 +153,7 @@ function Nota({ slug }: { slug: string }) {
             <Markdown html={nota.html} dobras={nota.slug} />
           </div>
         )}
+        <FlashcardsNota slug={nota.slug} cards={cards} doServidor={servidor} edicao={edicao} />
         <RodapeNota links={nota.links} backlinks={nota.backlinks} />
       </article>
     </div>

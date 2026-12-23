@@ -12,11 +12,12 @@ export function useFila(f: FiltrosCards) {
   });
 }
 
-export function useListaCards(f: FiltrosCards) {
+/** Os cards de uma nota com o estado (seção Flashcards da nota). */
+export function useCardsDaNota(path: string) {
   return useQuery({
-    queryKey: ["cards", "lista", f],
-    queryFn: () =>
-      dados(api.GET("/api/cards", { params: { query: { ...consulta(f), q: f.q || undefined, estado: f.estado || undefined } } })),
+    queryKey: ["cards", "nota", path],
+    queryFn: () => dados(api.GET("/api/cards", { params: { query: { nota: path } } })),
+    enabled: path !== "",
     placeholderData: keepPreviousData,
   });
 }

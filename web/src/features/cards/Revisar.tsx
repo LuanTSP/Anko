@@ -8,12 +8,12 @@ import { Markdown } from "../../ui/Markdown";
 import { avisar } from "../../ui/dialogo";
 import { useFila, useResponder } from "./consultas";
 import { useFiltrosCards } from "./filtros";
-import { NavCards, ROTULOS, TrilhaCards } from "./partes";
+import { FiltroNota, ROTULOS, TrilhaCards } from "./partes";
 import type { Esquemas } from "../../api/cliente";
 
 const MENSAGEM_VAZIA = (
   <p className="sutil">
-    Numa nota, escreva <code>pergunta :: resposta</code>, ou a pergunta, uma linha com <code>?</code> e a resposta.
+    Abra uma nota e use <strong>Novo flashcard</strong>, na seção Flashcards dela.
   </p>
 );
 
@@ -92,7 +92,7 @@ export function Revisar() {
   const r = data?.resumo;
   return (
     <div className="centro-conteudo" data-modo="cards" data-visao="revisar">
-      <CentroTopo trilha={<TrilhaCards visao="revisar" f={f} />} acoes={<NavCards visao="revisar" f={f} />} />
+      <CentroTopo trilha={<TrilhaCards f={f} />} acoes={<FiltroNota f={f} />} />
       <div className="centro-pagina tela-revisao">
         {r && (
           <section id="carta" className="carta-area">
@@ -133,4 +133,3 @@ export function Revisar() {
   );
 }
 
-export { MENSAGEM_VAZIA };

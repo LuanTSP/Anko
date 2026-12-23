@@ -62,6 +62,8 @@ def listar(st: Estado, tag: Lista = [], cat: Lista = [], nota: str = "", q: str 
             id=x.id,
             path=x.path,
             titulo=x.title,
+            frente=x.front,
+            verso=x.back,
             frente_html=st.renderer.render(x.front, resolve),
             verso_html=st.renderer.render(x.back, resolve),
             linha=x.line,

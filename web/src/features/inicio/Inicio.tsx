@@ -66,14 +66,12 @@ export function Inicio() {
               </p>
             ) : (
               <p className="sutil">
-                Nenhum flashcard ainda. Escreva <code>pergunta :: resposta</code> numa nota.
+                Nenhum flashcard ainda. Abra uma nota e use <strong>Novo flashcard</strong>.
               </p>
             )}
             <p className="sutil">
               {f.revisados_hoje} revisões hoje ·{" "}
-              <a data-abrir-atividade="cards" href="/cards/todos">
-                {f.total} cartões no total
-              </a>
+              {f.total} cartões no total
             </p>
           </section>
 

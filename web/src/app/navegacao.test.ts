@@ -51,9 +51,9 @@ describe("navegação com abas", () => {
   it("link de atividade troca a URL da aba dela", () => {
     abrirAtividade("cards");
     abrirEmAba("/nota/A", "A");
-    abrirNaAtividade("/cards/todos", "cards");
-    expect(ativa()).toBe("/cards/todos");
-    expect(titulos().filter((u) => u.startsWith("/cards"))).toEqual(["/cards/todos"]);
+    abrirNaAtividade("/cards?nota=A", "cards");
+    expect(ativa()).toBe("/cards?nota=A");
+    expect(titulos().filter((u) => u.startsWith("/cards"))).toEqual(["/cards?nota=A"]);
   });
 
   it("fechar a última aba volta ao Início; renomear e apagar acompanham", () => {

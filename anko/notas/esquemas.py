@@ -25,6 +25,7 @@ class NotaDetalhe(NotaResumo):
     topicos: list[Topico]
     links: list[LinkSaida]  # rodapé: para onde a nota liga
     backlinks: list[NotaRef]  # rodapé: quem liga para ela
+    cards: int  # flashcards escritos na nota (ficam fora do html)
     tags_yaml: list[str]  # tags do frontmatter (editáveis); as #tags do texto ficam no corpo
     versao: str  # hash do texto lido
 
