@@ -117,7 +117,11 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   `externo.n` muda, sem entrar no desfazer.
 - `markdown.ts` (sintaxe: `[[wikilink]]`, `$…$`/`$$…$$`, `#tag`), `tema.ts` (classes de destaque e frases
   pt-BR), `completar.ts` (`[[` notas, `![[` imagens, `#` tags), `imagens.ts` (colar/arrastar envia para
-  `/api/anexos`), `EtiquetasTags.tsx` (nos dois modos; as #tags do texto só aparecem).
+  `/api/anexos`), `EtiquetasTags.tsx` (campo de tags: digitar acrescenta com Enter/Tab/vírgula/espaço, sugestões
+  aproximadas ↑↓, Backspace vazio tira a última, sair do campo não cria tag; as #tags do texto só aparecem).
+- Cabeçalho da nota (`notas/CabecalhoNota.tsx`, nos dois modos): cartão à parte acima do texto com o título e as
+  propriedades (Tags, Criada, Modificada, Ligações). Na leitura, o `# título` do começo do texto fica escondido
+  (`.nota-corpo.com-titulo`), mas continua na Navegação; na edição ele aparece, porque é texto.
 - `comandos.ts`: formatação como **funções puras** (texto + seleção → texto + seleção, com testes);
   `menu.ts` monta o menu de botão direito / botão "Aa" e os atalhos Ctrl+B/I/K, aplicando só o trecho
   que mudou. Comando novo: função em `comandos.ts` + teste + item em `itensDoMenu`.

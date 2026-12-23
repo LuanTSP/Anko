@@ -2,14 +2,51 @@
 .estado-gravacao { font-size: 12px; opacity: 0.7; white-space: nowrap; }
 .estado-gravacao.erro, .estado-gravacao.conflito { color: var(--accent); opacity: 1; }
 
-/* etiquetas de tags (nos dois modos) */
-.etiquetas-tags { display: contents; }
-.tag-yaml { padding-right: 0; gap: 0; }
+/* cabeçalho da nota: seção à parte (cartão com contorno) com título e propriedades */
+.nota-cabecalho {
+  margin-bottom: var(--s5); padding: var(--s4) var(--s4) var(--s3); border-radius: var(--r-painel);
+  background: var(--card-bg); box-shadow: 0 0 0 1px var(--borda-painel);
+}
+.nota-titulo { margin: 0 0 var(--s3); font-size: 1.9em; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.nota-props { display: grid; grid-template-columns: max-content 1fr; gap: 2px var(--s4); margin: 0; font-size: 93%; }
+.nota-prop { display: contents; }
+.nota-prop dt { display: flex; align-items: center; gap: var(--s1); min-height: var(--h-botao); opacity: var(--dim-opacity); }
+.nota-prop dt .icone { width: 14px; height: 14px; }
+.nota-prop dd { display: flex; align-items: center; min-height: var(--h-botao); margin: 0; min-width: 0; }
+.nota-corpo.com-titulo .markdown > h1:first-child { visibility: hidden; height: 0; margin: 0; padding: 0; overflow: hidden; } /* já está no cabeçalho */
+
+/* campo de tags: etiquetas + entrada sem moldura; a moldura aparece no hover/foco */
+.campo-tags {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; min-height: var(--h-botao);
+  margin-left: calc(-1 * var(--s1)); padding: 3px var(--s1); border-radius: var(--r); cursor: text;
+  transition: background var(--transicao), box-shadow var(--transicao);
+}
+.campo-tags:hover { background: var(--cinza-1); }
+.campo-tags.foco { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-bg) 60%, transparent); }
+.tag-yaml { padding-right: 2px; gap: 0; }
 .tag-yaml .tag-nome { color: inherit; text-decoration: none; }
-.tag-remover { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 2px; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; opacity: 0.55; cursor: pointer; }
-.tag-remover:hover { opacity: 1; background: var(--cinza-3); }
+.tag-remover {
+  display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 1px; padding: 0; border: 0;
+  border-radius: 4px; background: none; color: inherit; opacity: 0; cursor: pointer; transition: opacity var(--transicao);
+}
+.tag-yaml:hover .tag-remover, .tag-remover:focus-visible { opacity: 0.6; }
+.tag-remover:hover { opacity: 1 !important; background: var(--cinza-3); }
+@media (hover: none) { .tag-remover { opacity: 0.6; } }
 .tag-remover .icone { width: 10px; height: 10px; }
-.tag-texto { opacity: 0.6; font-weight: 500; }
-.tag-mais { border: 0; cursor: pointer; padding: 0 4px; }
-.tag-mais .icone { width: 11px; height: 11px; }
-.tag-nova { width: 10em; height: 22px; min-height: 22px; padding: 0 var(--s1); font-size: 82%; border-radius: var(--r-mini); }
+.tag-texto { font-weight: 500; background: transparent; box-shadow: inset 0 0 0 1px var(--borda-painel); opacity: 0.75; }
+.tag-entrada { position: relative; flex: 1; min-width: 8em; }
+.campo-tags input.tag-nova, .campo-tags input.tag-nova:focus {   /* sem moldura própria: a moldura é a do campo */
+  width: 100%; height: 22px; min-height: 22px; padding: 0 2px; border: 0; background: transparent; box-shadow: none;
+  font-size: 90%; outline: none;
+}
+.tag-nova::placeholder { opacity: 0.55; }
+.tag-sugestoes {
+  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 14em; max-width: 22em; margin: 0; padding: 4px;
+  list-style: none; border-radius: var(--r); background: var(--popover-bg, var(--card-bg)); box-shadow: var(--sombra-menu, var(--sombra-card)), 0 0 0 1px var(--borda-painel);
+}
+.tag-sugestoes button {
+  display: flex; align-items: center; gap: var(--s1); width: 100%; min-height: 26px; padding: 0 var(--s2); border: 0;
+  border-radius: var(--r-mini); background: transparent; text-align: left; cursor: pointer; font-size: 90%;
+}
+.tag-sugestoes button .icone { width: 12px; height: 12px; opacity: 0.6; }
+.tag-sugestoes [aria-selected="true"] button { color: var(--accent); background: var(--atencao-1); }

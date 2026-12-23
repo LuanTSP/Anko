@@ -100,12 +100,12 @@ check("colar imagem insere o anexo", !!colada, doc.slice(-60));
 check("o anexo existe no servidor", colada ? (await ev(`fetch('/arquivo/${colada?.[1]}').then(r => r.status)`)) === 200 : false);
 await tecla("s", CTRL, "KeyS"); await sleep(800);
 
-// --- tags: + acrescenta, × remove (gravam no YAML)
-await ev(`document.querySelector('.tag-mais').click()`); await sleep(200);
+// --- tags: digitar no campo do cabeçalho acrescenta, × remove (gravam no YAML)
+check("cabeçalho da nota com título e propriedades", await ev(`!!document.querySelector('.nota-cabecalho .nota-titulo') && document.querySelectorAll('.nota-cabecalho .nota-prop').length >= 3`));
 await ev(`document.querySelector('.tag-nova').focus()`);
 await digitar("Editada");
 await tecla("Enter"); await sleep(1200);
-check("+ acrescenta a tag no cabeçalho", (await fonte("Receitas")).tags_yaml.includes("editada") && /^---\ntags:\n- editada\n---\n/.test(arquivo("Receitas")), arquivo("Receitas").slice(0, 40));
+check("digitar no campo acrescenta a tag no cabeçalho", (await fonte("Receitas")).tags_yaml.includes("editada") && /^---\ntags:\n- editada\n---\n/.test(arquivo("Receitas")), arquivo("Receitas").slice(0, 40));
 await tecla("e", CTRL, "KeyE"); await sleep(1200);
 check("etiqueta aparece no modo leitura", await ev(`!!document.querySelector('.tag-yaml [data-tag=editada]')`));
 await ev(`document.querySelector('.tag-yaml [data-tag=editada]').parentElement.querySelector('.tag-remover').click()`); await sleep(1200);
