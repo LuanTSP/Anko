@@ -72,6 +72,18 @@ for (let i = 1; i <= 8; i++) { await mouse("mouseMoved", div.x - (div.x - 60) * 
 await mouse("mouseReleased", 60, div.y); await sleep(300);
 check("arrastar a divisória até a borda fecha o explorador", await ev(`document.body.classList.contains('sem-esq') && document.getElementById('explorador').offsetWidth === 0`));
 await ev(`document.querySelector('.divisoria[data-lado=esq]').dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))`); await sleep(200);
+// a barra flutuante só aparece ao rolar (o mouse perto da borda não a mostra)
+await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 360, deviceScaleFactor: 1, mobile: false }); await sleep(400);
+const borda = await ev(`(() => { const r = document.getElementById('centro').getBoundingClientRect(); return JSON.stringify({x: r.right - 6, y: r.top + r.height / 2}); })()`).then(JSON.parse);
+const polegarVisivel = () => ev(`[...document.querySelectorAll('.rolagem-polegar.rolagem-y')].some(t => t.classList.contains('visivel'))`);
+await mouse("mouseMoved", borda.x - 40, borda.y); await mouse("mouseMoved", borda.x, borda.y); await sleep(300);
+check("mouse perto da borda não mostra a barra de rolagem", !(await polegarVisivel()));
+await ev(`document.getElementById('centro').scrollBy(0, 80)`); await sleep(150);
+check("rolar mostra a barra de rolagem", await polegarVisivel());
+await mouse("mouseMoved", borda.x - 300, borda.y); await sleep(1300);
+check("a barra some depois de parar de rolar", !(await polegarVisivel()));
+await ev(`document.getElementById('centro').scrollTo(0, 0)`);
+await send("Emulation.clearDeviceMetricsOverride"); await sleep(300);
 
 // persistência
 await send("Page.reload"); await sleep(1500);

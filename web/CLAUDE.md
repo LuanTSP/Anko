@@ -92,7 +92,8 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   nota `nota`, pasta `pasta`/`pasta-aberta`, cards `cards` (flashcard frente/verso, não confundir com `copiar`).
   Ícone novo: desenhe no mesmo traço e confira ampliado ao lado dos outros antes de usar.
 - Fonte: Inter variável embutida (`estilos/fontes`, licença OFL ao lado).
-- Barras de rolagem: flutuantes (`useRolagem`; as nativas ficam ocultas por CSS). No explorador
+- Barras de rolagem: flutuantes (`useRolagem`; as nativas ficam ocultas por CSS). Aparecem **só ao rolar**
+  (passar o mouse na borda não mostra, a pedido do usuário); visíveis, podem ser arrastadas. No explorador
   quem rola é a árvore (cabeçalho e filtro ficam fora), com o polegar laranja (`.rolagem-destaque`).
 - Grafo (`features/grafo/`, regras puras em `modelo.ts`): visões Notas | Categorias | Tags no `.alternador`
   do topo (`?visao=`, padrão notas). Linguagem comum: **ponto cheio = nota, anel = categoria ou tag**
