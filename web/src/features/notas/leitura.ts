@@ -105,8 +105,8 @@ export function compararCelulas(a: string, b: string): number {
 function numero(s: string): number | null {
   const t = s.replace(/[R$%\s]/g, "");
   if (!/^[-+]?[\d.,]+$/.test(t) || !/\d/.test(t)) return null;
-  // vírgula decimal (pt-BR) se houver vírgula depois do último ponto
-  const br = t.lastIndexOf(",") > t.lastIndexOf(".");
+  // pt-BR: vírgula decimal se houver vírgula depois do último ponto; "1.200" (grupos de 3) é milhar
+  const br = t.lastIndexOf(",") > t.lastIndexOf(".") || /^[-+]?\d{1,3}(\.\d{3})+$/.test(t);
   const n = Number(br ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, ""));
   return Number.isFinite(n) ? n : null;
 }

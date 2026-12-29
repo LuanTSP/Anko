@@ -48,6 +48,7 @@ describe("compararCelulas", () => {
   const ordenar = (xs: string[]) => [...xs].sort(compararCelulas);
   it("números como números, inclusive com vírgula decimal", () => {
     expect(ordenar(["10", "9", "1.234,5", "2,5", "-1"])).toEqual(["-1", "2,5", "9", "10", "1.234,5"]);
+    expect(ordenar(["1.200", "10", "1.5"])).toEqual(["1.5", "10", "1.200"]); // 1.200 = mil e duzentos
   });
   it("texto pelo português (acentos), vazios no fim", () => {
     expect(ordenar(["Ébano", "", "abacate", "Zebra", "água"])).toEqual(["abacate", "água", "Ébano", "Zebra", ""]);

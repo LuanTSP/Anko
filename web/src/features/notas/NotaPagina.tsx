@@ -73,8 +73,8 @@ function Nota({ slug }: { slug: string }) {
   const sessao = useRef(edicao);
   sessao.current = edicao;
   const ligar = useCallback(
-    (raiz: HTMLElement) => ligarLeitura(raiz, { corpo: () => sessao.current.corpoAtual(), trocar: (c) => sessao.current.trocarCorpo(c) }),
-    [],
+    (raiz: HTMLElement) => ligarLeitura(raiz, { slug, corpo: () => sessao.current.corpoAtual(), trocar: (c) => sessao.current.trocarCorpo(c) }),
+    [slug],
   );
 
   const alternar = useCallback(() => {

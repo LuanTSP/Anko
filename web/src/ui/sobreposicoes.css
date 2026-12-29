@@ -40,3 +40,25 @@
   font-weight: 600; transition: opacity 0.18s ease, translate 0.18s ease;
 }
 .recado.visivel { opacity: 1; translate: -50% 0; }
+
+/* imagem ampliada (leitura): ocupa a tela sobre o véu; clicar ou Esc fecha */
+.imagem-ampliada {
+  max-width: none; max-height: none; width: 100vw; height: 100vh; margin: 0; padding: var(--s5); border: 0;
+  background: transparent; display: grid; place-items: center; cursor: zoom-out;
+}
+.imagem-ampliada::backdrop { background: rgb(0 0 0 / 75%); }
+.imagem-ampliada img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r); background: var(--view-bg); }
+
+/* prévia de [[link]] / nota de rodapé (leitura) */
+.previa {
+  position: fixed; z-index: 65; width: min(380px, calc(100vw - 16px)); max-height: 260px; overflow: hidden;
+  padding: var(--s3) var(--s4); background: var(--popover-bg); border-radius: var(--r-painel); box-shadow: var(--sombra-popover);
+  font-size: 13px;
+}
+.previa-titulo { font-weight: 800; font-size: 15px; margin-bottom: var(--s1); }
+.previa-corpo > :first-child { margin-top: 0; }
+.previa-corpo :is(h1, h2, h3, h4, h5, h6) { font-size: 110%; margin: 0.6em 0 0.3em; }
+.previa::after { /* o texto que passa some num degradê */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 32px; pointer-events: none;
+  background: linear-gradient(transparent, var(--popover-bg)); border-radius: 0 0 var(--r-painel) var(--r-painel);
+}
