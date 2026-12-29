@@ -32,3 +32,11 @@
 .dialogo-botoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s2); margin-top: var(--s1); }
 .botao.destrutivo:not(.perigo) { background: var(--destructive); color: var(--destructive-fg); }
 .botao.destrutivo:not(.perigo):hover { background: color-mix(in srgb, var(--destructive), black 12%); }
+
+/* recado breve (ui/recado.ts) */
+.recado {
+  position: fixed; z-index: 70; left: 50%; bottom: var(--s5); translate: -50% 8px; opacity: 0; pointer-events: none;
+  padding: var(--s2) var(--s4); border-radius: 999px; background: var(--popover-bg); box-shadow: var(--sombra-popover);
+  font-weight: 600; transition: opacity 0.18s ease, translate 0.18s ease;
+}
+.recado.visivel { opacity: 1; translate: -50% 0; }

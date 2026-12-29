@@ -143,6 +143,36 @@ def _heading_ids(state) -> None:
         state.env["outline"] = outline
 
 
+# blocos que ganham data-linha (a linha de origem no corpo): a leitura edita o texto por ela
+_BLOCOS_COM_LINHA = {
+    "paragraph_open",
+    "heading_open",
+    "list_item_open",
+    "blockquote_open",
+    "table_open",
+    "tr_open",
+    "fence",
+    "code_block",
+    "math_block",
+    "math_block_eqno",
+    "hr",
+}
+
+
+def _source_lines(state) -> None:
+    """Regra de core: ``data-linha`` (0-based, no corpo original) nos blocos, só em ``render_note``.
+
+    ``env['line_map']`` traduz a linha do texto renderizado para a do corpo (os cards saem antes)."""
+    env = state.env if isinstance(state.env, dict) else {}
+    line_map: list[int] | None = env.get("line_map")
+    if line_map is None:
+        return
+    for tok in state.tokens:
+        if tok.type in _BLOCOS_COM_LINHA and tok.map:
+            n = tok.map[0]
+            tok.attrSet("data-linha", str(line_map[n] if n < len(line_map) else n))
+
+
 def _render_hashtag(self, tokens, idx, options, env) -> str:
     tag = tokens[idx].meta["tag"]
     return (
@@ -161,12 +191,13 @@ class Renderer:
         md.enable(["table", "strikethrough"])
         md.use(dollarmath_plugin, allow_space=True, double_inline=True)
         md.use(footnote_plugin)
-        md.use(tasklists_plugin)
+        md.use(tasklists_plugin, enabled=True)  # a leitura marca e desmarca (grava no .md)
         md.inline.ruler.before("link", "wikilink", _wikilink_rule)
         md.inline.ruler.before("link", "hashtag", _hashtag_rule)
         md.add_render_rule("wikilink", _render_wikilink)
         md.add_render_rule("hashtag", _render_hashtag)
         md.core.ruler.push("heading_ids", _heading_ids)
+        md.core.ruler.push("source_lines", _source_lines)
 
         default_image = md.renderer.rules["image"]
         default_link_open = md.renderer.rules.get("link_open")
@@ -206,8 +237,15 @@ class Renderer:
     def render(self, text: str, resolve: Resolver | None = None) -> str:
         return self.md.render(text, {"resolve": resolve})
 
-    def render_note(self, text: str, resolve: Resolver | None = None) -> tuple[str, Outline]:
-        """Renderiza uma nota e devolve também os tópicos (cabeçalhos com âncoras)."""
-        env: dict = {"resolve": resolve}
+    def render_note(
+        self, text: str, resolve: Resolver | None = None, line_map: list[int] | None = None
+    ) -> tuple[str, Outline]:
+        """Renderiza uma nota e devolve também os tópicos (cabeçalhos com âncoras).
+
+        Os blocos ganham ``data-linha``: a linha no texto ou, com ``line_map``, a linha original."""
+        env: dict = {
+            "resolve": resolve,
+            "line_map": line_map if line_map is not None else list(range(text.count("\n") + 1)),
+        }
         out = self.md.render(text, env)
         return out, env.get("outline", [])

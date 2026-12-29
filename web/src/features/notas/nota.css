@@ -148,3 +148,6 @@ a.ligacao:hover { background: var(--cinza-1); text-decoration: none; }
 .flashcard-form-acoes { display: flex; align-items: center; gap: var(--s1); }
 .flashcard-form-acoes > .sutil { margin-right: auto; }
 .nota-pendentes { margin-left: var(--s2); }
+.nota-tarefas { display: inline-flex; align-items: center; gap: var(--s2); }
+.nota-tarefas-barra { display: inline-block; width: 80px; height: 4px; border-radius: 2px; background: var(--cinza-2); overflow: hidden; }
+.nota-tarefas-barra > span { display: block; height: 100%; background: var(--accent-bg); transition: width 0.2s var(--curva); }

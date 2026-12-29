@@ -12,6 +12,8 @@ import { useCardsDaNota } from "../cards/consultas";
 import { acharCards } from "../cards/texto";
 import { CabecalhoNota } from "./CabecalhoNota";
 import { FlashcardsNota } from "./FlashcardsNota";
+import { contarTarefas } from "./leitura";
+import { ligarLeitura } from "./leituraDom";
 import { RodapeNota } from "./RodapeNota";
 import { useNota } from "./consultas";
 
@@ -67,6 +69,14 @@ function Nota({ slug }: { slug: string }) {
   const criada = (useLocation().state as { criada?: string } | null)?.criada;
   useTitulo(nota?.titulo ?? (error ? undefined : slug));
 
+  // leitura interativa: estável (a sessão muda a cada render; o ligar lê sempre a atual)
+  const sessao = useRef(edicao);
+  sessao.current = edicao;
+  const ligar = useCallback(
+    (raiz: HTMLElement) => ligarLeitura(raiz, { corpo: () => sessao.current.corpoAtual(), trocar: (c) => sessao.current.trocarCorpo(c) }),
+    [],
+  );
+
   const alternar = useCallback(() => {
     if (editando) edicao.salvarAgora();
     navegar(urlNoModo(!editando), { replace: true });
@@ -88,6 +98,7 @@ function Nota({ slug }: { slug: string }) {
 
   // os cards vêm do texto da sessão (na edição, acompanham a digitação a cada gravação)
   const cards = edicao.externo.n > 0 ? acharCards(edicao.corpoAtual()) : null;
+  const tarefas = edicao.externo.n > 0 ? contarTarefas(edicao.corpoAtual()) : null;
   const servidor = doServidor ?? [];
   const pendentes = servidor.filter((c) => c.pendente).length;
   const partes = nota.path.split("/");
@@ -137,6 +148,7 @@ function Nota({ slug }: { slug: string }) {
           backlinks={nota.backlinks.length}
           cards={cards?.length ?? nota.cards}
           pendentes={pendentes}
+          tarefas={tarefas}
           tagsYaml={edicao.tags}
           tagsTexto={nota.tags}
           aoMudarTags={edicao.definirTags}
@@ -150,7 +162,7 @@ function Nota({ slug }: { slug: string }) {
         ) : (
           // o título já está no cabeçalho: o "# título" do começo do texto fica escondido (continua na Navegação)
           <div className={"nota-corpo" + (nota.tem_titulo ? " com-titulo" : "")}>
-            <Markdown html={nota.html} dobras={nota.slug} />
+            <Markdown html={nota.html} dobras={nota.slug} ligar={ligar} />
           </div>
         )}
         <FlashcardsNota slug={nota.slug} cards={cards} doServidor={servidor} edicao={edicao} />

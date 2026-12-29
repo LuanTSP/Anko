@@ -62,6 +62,19 @@ def test_notas_listar_abrir(api):
     assert api.get("/api/notas/Nada").status_code == 404
 
 
+def test_data_linha_aponta_para_o_corpo_do_editor(api):
+    """A leitura edita o texto pela linha: data-linha conta no corpo sem frontmatter e com os cards."""
+    import re
+
+    html = api.get("/api/notas/Cálculo").json()["html"]
+    corpo = api.get("/api/notas/Cálculo/fonte").json()["corpo"].split("\n")
+    marcas = re.findall(r'<(h1|p) [^>]*data-linha="(\d+)"[^>]*>([^<]{3,})', html)
+    assert marcas
+    for tag, n, texto in marcas:
+        linha = corpo[int(n)]
+        assert texto.strip()[:3] in linha, (tag, n, linha)
+
+
 def test_notas_backlinks(api):
     d = api.get("/api/notas/Transformada de Fourier").json()
     assert "Cálculo" in {n["slug"] for n in d["backlinks"]}

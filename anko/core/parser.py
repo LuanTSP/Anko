@@ -235,12 +235,16 @@ def extract_cards(masked_body: str, original_body: str, line_offset: int) -> lis
 
 def strip_cards(body: str) -> str:
     """O corpo sem as linhas dos cartões (a leitura não mostra os flashcards)."""
-    cards = extract_cards(mask_code(body), body, 0)
-    if not cards:
-        return body
-    drop = {n for c in cards for n in range(c.line - 1, c.end)}
+    return strip_cards_map(body)[0]
+
+
+def strip_cards_map(body: str) -> tuple[str, list[int]]:
+    """Como ``strip_cards``, mais a linha original (0-based, no corpo) de cada linha que ficou."""
     lines = body.splitlines(keepends=True)
-    return "".join(ln for i, ln in enumerate(lines) if i not in drop)
+    cards = extract_cards(mask_code(body), body, 0)
+    drop = {n for c in cards for n in range(c.line - 1, c.end)}
+    kept = [i for i in range(len(lines)) if i not in drop]
+    return "".join(lines[i] for i in kept), kept
 
 
 def first_heading(body_masked: str) -> str | None:

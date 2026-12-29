@@ -26,6 +26,7 @@
 .task-list-item { list-style: none; }
 .markdown .task-list-item { margin-left: -1.3em; }
 .task-list-item input { margin: 0 var(--s1) 0 0; vertical-align: -2px; accent-color: var(--accent-bg); }
+.task-list-item input:enabled { cursor: pointer; } /* na leitura da nota marcar grava no .md */
 .task-list-item:has(> input:checked) { opacity: var(--dim-opacity); }
 
 /* tabelas: cabeçalho marcado, linhas alternadas, rolagem lateral se não couber */
