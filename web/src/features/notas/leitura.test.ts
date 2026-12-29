@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alternarTarefa, compararCelulas, contarTarefas, lerCelula, trocarCelula } from "./leitura";
+import { alternarTarefa, compararCelulas, contarTarefas, lerCelula, posicaoNoTexto, trocarCelula } from "./leitura";
 
 describe("alternarTarefa", () => {
   const corpo = "# T\n\n- [ ] um\n  * [x] dois\n1. [ ] três\n> - [X] citada\ntexto [ ] solto";
@@ -52,5 +52,23 @@ describe("compararCelulas", () => {
   });
   it("texto pelo português (acentos), vazios no fim", () => {
     expect(ordenar(["Ébano", "", "abacate", "Zebra", "água"])).toEqual(["abacate", "água", "Ébano", "Zebra", ""]);
+  });
+});
+
+describe("posicaoNoTexto", () => {
+  const corpo = "# Título\n\nUm parágrafo com\nduas linhas e café.\n\nOutro com café.";
+  it("acha a palavra no bloco, mesmo numa linha de baixo", () => {
+    const r = posicaoNoTexto(corpo, 2, "café");
+    expect(corpo.slice(r.de, r.ate)).toBe("café");
+    expect(r.de).toBe(corpo.indexOf("café"));
+  });
+  it("palavra inteira: 'com' não casa dentro de outra palavra", () => {
+    const r = posicaoNoTexto("comum e com", 0, "com");
+    expect(r.de).toBe(8);
+  });
+  it("não passa do fim do bloco; sem palavra, o começo da linha", () => {
+    expect(posicaoNoTexto(corpo, 2, "Outro")).toEqual({ de: corpo.indexOf("Um"), ate: corpo.indexOf("Um") });
+    expect(posicaoNoTexto(corpo, 0)).toEqual({ de: 0, ate: 0 });
+    expect(posicaoNoTexto(corpo, 99).de).toBe(corpo.lastIndexOf("\n") + 1);
   });
 });

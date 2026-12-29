@@ -156,6 +156,51 @@ await sobre(".nota-corpo .footnote-ref a"); await sleep(700);
 check("prévia da nota de rodapé", (await ev(`document.querySelector('.previa')?.innerText ?? ''`)).includes("O texto da nota de rodapé"));
 await longe(); await sleep(500);
 
+// --- célula de tabela: clique duplo edita no lugar
+const td = (r, c) => `document.querySelectorAll('.nota-corpo table tbody tr')[${r}].cells[${c}]`;
+const duplo = async (sel) => {
+  const p = JSON.parse(await ev(`(() => { const r = ${sel}.getBoundingClientRect(); return JSON.stringify({x: r.left + r.width / 2, y: r.top + r.height / 2}); })()`));
+  for (const clickCount of [1, 2]) {
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x: p.x, y: p.y, button: "left", buttons: 1, clickCount });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: p.x, y: p.y, button: "left", buttons: 0, clickCount });
+  }
+};
+await duplo(td(0, 1)); await sleep(200);
+check("clique duplo abre o campo da célula com o texto do arquivo", (await ev(`document.activeElement?.className`)) === "celula-campo" && (await ev(`document.activeElement.value`)) === "10");
+await send("Input.insertText", { text: "12,90" });
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+check("Enter grava só aquela célula", await esperar(() => arquivo("Leitura").includes("| banana | 12,90 |")));
+await sleep(1200);
+await duplo(td(1, 0)); await sleep(200);
+await send("Input.insertText", { text: "outra" });
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+await sleep(300);
+check("Esc desiste", (await ev(`${td(1, 0)}.textContent`)) === "abacate" && arquivo("Leitura").includes("| abacate | 2,5 |"));
+await foto("leitura-tabela");
+
+// --- título do cabeçalho: renomear
+await ev(`document.querySelector('.nota-titulo-botao').click()`); await sleep(300);
+check("clicar no título abre Renomear", (await ev(`document.querySelector('#dialogo[open] h2')?.textContent ?? ''`)) === "Renomear nota");
+await ev(`(() => { const c = document.querySelector('#dialogo[open] input'); c.focus(); c.select(); })()`);
+await send("Input.insertText", { text: "Leitura Nova" });
+await ev(`document.querySelector('#dialogo[open] form')?.requestSubmit()`);
+check("renomeia e a aba segue", await esperar(async () => decodeURIComponent(await ev(`location.pathname`)) === "/nota/Leitura Nova"));
+check("o arquivo tem o nome novo", await esperar(async () => { try { return arquivo("Leitura Nova").includes("# Leitura"); } catch { return false; } }));
+await ir("/nota/Leitura Nova", 1500);
+
+// --- clique duplo no texto: abre o editor com a palavra selecionada
+// o retângulo da palavra "louça" (um Range sobre o texto), para o clique duplo cair nela
+await duplo(`(() => { const li = [...document.querySelectorAll('.nota-corpo li.task-list-item')].find(l => l.textContent.includes('lavar')); const t = [...li.childNodes].find(n => n.nodeType === 3 && n.textContent.includes('louça')); const r = document.createRange(); const i = t.textContent.indexOf('louça'); r.setStart(t, i); r.setEnd(t, i + 5); return r; })()`);
+check("abre o editor", await esperar(async () => (await ev(`location.search`)).includes("modo=editar") && (await ev(`!!document.querySelector('.cm-editor')`))));
+await sleep(400);
+const sel = await ev(`(() => { const s = getSelection(); return s.toString(); })()`);
+const linhaCursor = await ev(`document.querySelector('.cm-activeLine')?.textContent ?? document.getSelection().anchorNode?.parentElement?.closest('.cm-line')?.textContent ?? ''`);
+check("com o cursor na linha clicada", linhaCursor.includes("lavar a louça"), linhaCursor);
+check("e a palavra clicada selecionada", sel.trim() === "louça", sel);
+await foto("leitura-duplo");
+
 fim();
 rmSync(`${VAULT}/notas/Leitura.md`, { force: true });
+rmSync(`${VAULT}/notas/Leitura Nova.md`, { force: true });
 rmSync(`${VAULT}/anexos/leitura-teste.png`, { force: true });

@@ -7,14 +7,15 @@
 // - blocos de código: botão Copiar; fórmulas: clicar copia o LaTeX; títulos: ícone copia o link da seção;
 // - imagens: clicar amplia;
 // - [[links]] e notas de rodapé: prévia ao parar o mouse em cima (só com mouse);
-// - tabelas: clicar no cabeçalho ordena (só na tela).
+// - tabelas: clicar no cabeçalho ordena (só na tela); clique duplo numa célula a edita no lugar;
+// - clique duplo no texto: abre o editor com a palavra clicada selecionada.
 import { api, dados } from "../../api/cliente";
 import { queryClient } from "../../api/consultas";
 import { urlNota } from "../../app/navegacao";
 import { copiar } from "../../ui/copiar";
 import { avisar } from "../../ui/dialogo";
 import { renderizarMatematica } from "../../ui/Markdown";
-import { alternarTarefa, compararCelulas } from "./leitura";
+import { alternarTarefa, compararCelulas, lerCelula, trocarCelula } from "./leitura";
 
 export interface ContextoLeitura {
   /** A nota (para o link das seções). */
@@ -23,6 +24,8 @@ export interface ContextoLeitura {
   corpo: () => string;
   /** Troca o texto e grava já. */
   trocar: (corpo: string) => void;
+  /** Abre o editor com o cursor na linha (e na palavra, se achar). */
+  editarEm: (linha: number, palavra?: string) => void;
 }
 
 const MUDOU = "A nota mudou desde que foi aberta. Espere um instante para ela se atualizar e tente de novo.";
@@ -173,6 +176,53 @@ function ordenarTabela(th: HTMLTableCellElement): void {
   corpo.append(...ordenadas);
 }
 
+// ---------------------------------------------------------------- célula de tabela
+/** Troca o conteúdo de uma célula por um campo; Enter (ou sair dele) grava, Esc desiste. */
+function editarCelula(td: HTMLTableCellElement, ctx: ContextoLeitura): void {
+  const linha = linhaDe(td);
+  const col = td.cellIndex;
+  const fonte = linha === null ? null : lerCelula(ctx.corpo(), linha, col);
+  if (linha === null || fonte === null) return avisar(MUDOU);
+  const original = td.innerHTML;
+  const campo = document.createElement("input");
+  campo.className = "celula-campo";
+  campo.value = fonte.replace(/\\\|/g, "|");
+  campo.setAttribute("aria-label", "Conteúdo da célula");
+  td.replaceChildren(campo);
+  td.classList.add("editando");
+  campo.focus();
+  campo.select();
+  let feito = false;
+  const terminar = (gravar: boolean) => {
+    if (feito) return;
+    feito = true;
+    td.classList.remove("editando");
+    const valor = campo.value;
+    if (!gravar || valor === fonte.replace(/\\\|/g, "|")) {
+      td.innerHTML = original;
+      return;
+    }
+    const novo = trocarCelula(ctx.corpo(), linha, col, valor);
+    if (novo === null) {
+      td.innerHTML = original;
+      return avisar(MUDOU);
+    }
+    td.textContent = valor; // até o HTML do servidor voltar (com o markdown da célula renderizado)
+    ctx.trocar(novo);
+  };
+  campo.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      terminar(true);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      terminar(false);
+    }
+  });
+  campo.addEventListener("blur", () => terminar(true));
+}
+
 // ---------------------------------------------------------------- ligar
 /** Liga a leitura interativa em `raiz` (o .markdown da nota). Devolve a função que desliga. */
 export function ligarLeitura(raiz: HTMLElement, ctx: ContextoLeitura): () => void {
@@ -261,13 +311,31 @@ export function ligarLeitura(raiz: HTMLElement, ctx: ContextoLeitura): () => voi
     else alvoPrevia = null;
   };
 
+  // clique duplo: numa célula, edita no lugar; no texto, abre o editor na palavra clicada
+  const aoClicarDuasVezes = (e: MouseEvent) => {
+    const alvo = e.target as Element;
+    if (alvo.closest("a, button, input, img, .katex, .dobra, th, .celula-campo")) return;
+    const td = alvo.closest<HTMLTableCellElement>("td");
+    if (td && raiz.contains(td)) {
+      window.getSelection()?.removeAllRanges();
+      editarCelula(td, ctx);
+      return;
+    }
+    const linha = linhaDe(alvo);
+    if (linha === null) return;
+    const palavra = window.getSelection()?.toString().trim() || undefined; // o navegador já selecionou a palavra
+    ctx.editarEm(linha, palavra && !/\s/.test(palavra) ? palavra : undefined);
+  };
+
   raiz.addEventListener("click", aoClicar);
+  raiz.addEventListener("dblclick", aoClicarDuasVezes);
   raiz.addEventListener("change", aoMudar);
   raiz.addEventListener("pointerover", aoEntrar);
   raiz.addEventListener("pointerout", aoSair);
   window.addEventListener("scroll", esconderPrevia, true);
   return () => {
     raiz.removeEventListener("click", aoClicar);
+    raiz.removeEventListener("dblclick", aoClicarDuasVezes);
     raiz.removeEventListener("change", aoMudar);
     raiz.removeEventListener("pointerover", aoEntrar);
     raiz.removeEventListener("pointerout", aoSair);

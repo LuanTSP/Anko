@@ -175,3 +175,17 @@ a.ligacao:hover { background: var(--cinza-1); text-decoration: none; }
 .nota-corpo .markdown th[aria-sort]:hover { background: var(--cinza-1); }
 .nota-corpo .markdown th[aria-sort="ascending"]::after { content: " ↑"; opacity: 0.6; }
 .nota-corpo .markdown th[aria-sort="descending"]::after { content: " ↓"; opacity: 0.6; }
+/* título do cabeçalho: clicar renomeia (o lápis aparece no hover) */
+.nota-titulo-botao {
+  display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit;
+  text-align: left; cursor: pointer; border-radius: var(--r-mini); overflow-wrap: anywhere;
+}
+.nota-titulo-botao .icone { display: inline-block; width: 16px; height: 16px; margin-left: var(--s2); vertical-align: middle; opacity: 0; transition: opacity 0.12s; }
+.nota-titulo-botao:hover .icone, .nota-titulo-botao:focus-visible .icone { opacity: 0.5; }
+.nota-titulo-botao:focus-visible { outline: 2px solid var(--accent-bg); outline-offset: 2px; }
+/* célula de tabela em edição (clique duplo) */
+.nota-corpo .markdown td.editando { padding: 2px; }
+.celula-campo {
+  width: 100%; min-width: 6em; height: calc(var(--h-botao) - 4px); padding: 0 var(--s2); font: inherit; color: inherit;
+  background: var(--view-bg); border: 1px solid var(--accent-bg); border-radius: var(--r-mini); outline: none;
+}

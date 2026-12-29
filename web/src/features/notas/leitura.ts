@@ -110,3 +110,25 @@ function numero(s: string): number | null {
   const n = Number(br ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, ""));
   return Number.isFinite(n) ? n : null;
 }
+
+/**
+ * Onde pôr o cursor ao abrir o editor por um clique duplo: a palavra clicada, procurada a partir da
+ * linha do bloco até o fim dele (linha em branco); sem ela, o começo da linha. Posições no texto inteiro.
+ */
+export function posicaoNoTexto(corpo: string, linha: number, palavra?: string): { de: number; ate: number } {
+  const linhas = corpo.split("\n");
+  const n = Math.max(0, Math.min(linha, linhas.length - 1));
+  let inicio = 0;
+  for (let i = 0; i < n; i++) inicio += linhas[i].length + 1;
+  const p = palavra?.trim();
+  if (p) {
+    const inteira = new RegExp(`(?<![\\p{L}\\p{N}_])${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "u");
+    let pos = inicio;
+    for (let i = n; i < linhas.length && (i === n || linhas[i].trim() !== ""); i++) {
+      const m = inteira.exec(linhas[i]) ?? (linhas[i].includes(p) ? { index: linhas[i].indexOf(p) } : null);
+      if (m) return { de: pos + m.index, ate: pos + m.index + p.length };
+      pos += linhas[i].length + 1;
+    }
+  }
+  return { de: inicio, ate: inicio };
+}

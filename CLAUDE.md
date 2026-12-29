@@ -21,6 +21,10 @@ para traduzir). Commits em pt-BR.
   mas a **leitura não os mostra**: cada nota tem a seção **Flashcards** (listar, criar, editar, apagar, sem
   precisar da sintaxe) e a contagem no cabeçalho. A aba **Cards é só para estudar** (Revisar; `?nota=` revisa
   uma nota). Não há mais a lista "Todos os cards".
+- **Leitura interativa (feito):** sem abrir o editor dá para marcar checkboxes, editar célula de tabela (clique duplo),
+  renomear pelo título do cabeçalho, copiar código/fórmula/link da seção, ampliar imagem, ver prévia de `[[link]]` e
+  nota de rodapé e ordenar tabela (só na tela). Clique duplo no texto abre o editor na palavra clicada. Toda escrita
+  reescreve a linha do `.md` (o servidor marca `data-linha` nos blocos) e confere a linha antes de gravar.
 - **Grafo:** três visões (`?visao=`): por **notas** (setas entre notas, cor = ilha), por **categorias**
   (categorias como anéis, seta da filha para a mãe; notas em cinza ligadas à pasta onde estão) e por
   **tags** (tags como anéis, notas em cinza ligadas a cada tag delas).
@@ -55,6 +59,7 @@ node scripts/e2e/smoke.mjs        # fumaça no navegador (Chrome headless), com 
 ANKO_URL=http://127.0.0.1:5173 node scripts/e2e/smoke.mjs  # o mesmo no Vite
 node scripts/e2e/editor.mjs       # editor (ALTERA o vault: depois scripts/dev.sh --limpar)
 ANKO_URL=… ANKO_VAULT_DIR=<cópia> node scripts/e2e/flashcards.mjs  # seção Flashcards (ALTERA o vault: só numa instância com cópia)
+ANKO_URL=… ANKO_VAULT_DIR=<cópia> node scripts/e2e/leitura.mjs     # leitura interativa (idem)
 node scripts/e2e/login.mjs        # login com senha: sobe a própria instância (:8097), não precisa do dev.sh
 ```
 - **Modo dev** (`ANKO_DEV=true`, ligado pelo `dev.sh`): uvicorn reinicia ao mudar `.py`; no React,

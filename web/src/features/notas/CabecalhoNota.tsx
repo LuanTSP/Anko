@@ -39,12 +39,23 @@ interface Props {
   tagsYaml: string[];
   tagsTexto: string[];
   aoMudarTags: (tags: string[]) => void;
+  /** Clicar no título renomeia a nota. */
+  aoRenomear?: () => void;
 }
 
-export function CabecalhoNota({ titulo, criada, modificada, links, backlinks, cards, pendentes, tarefas, tagsYaml, tagsTexto, aoMudarTags }: Props) {
+export function CabecalhoNota({ titulo, criada, modificada, links, backlinks, cards, pendentes, tarefas, tagsYaml, tagsTexto, aoMudarTags, aoRenomear }: Props) {
   return (
     <header className="nota-cabecalho" aria-label="Propriedades da nota">
-      <h1 className="nota-titulo">{titulo}</h1>
+      <h1 className="nota-titulo">
+        {aoRenomear ? (
+          <button type="button" className="nota-titulo-botao" title="Renomear a nota" onClick={aoRenomear}>
+            {titulo}
+            <Icone nome="renomear" />
+          </button>
+        ) : (
+          titulo
+        )}
+      </h1>
       <dl className="nota-props">
         <Propriedade icone="tag" rotulo="Tags">
           <EtiquetasTags yaml={tagsYaml} doTexto={tagsTexto} aoMudar={aoMudarTags} />
