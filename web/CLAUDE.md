@@ -142,6 +142,10 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   as 4 respostas com o intervalo). No computador (≥ 900px) é a mesma coluna centrada na altura, sem doca grudada.
   Dicas por aparelho: `.so-toque` / `.so-teclado` (`hover: hover` e `pointer: fine`; o Chrome headless não tem mouse
   nem emula, então os prints forçam por CSS). Espaço/Enter mostra, 1–4 respondem (com o número no botão).
+- `previaLatex.ts`: com o cursor numa fórmula (`$…$`, `$$…$$`, bloco `$$`), a fórmula desenhada pelo KaTeX aparece
+  logo abaixo (widget de bloco de um StateField; uma só, a do cursor). O código continua visível (nada de WYSIWYG).
+  Erro de LaTeX: "Fórmula com erro perto de “…”" (a mensagem do KaTeX é em inglês; usa só a posição). `formulaNoCursor`
+  é testada. Fórmula sem o `$` de fechar não é fórmula (nem na leitura): não há prévia.
 - `comandos.ts`: formatação como **funções puras** (texto + seleção → texto + seleção, com testes);
   `menu.ts` monta o menu de botão direito / botão "Aa" e os atalhos Ctrl+B/I/K, aplicando só o trecho
   que mudou. Comando novo: função em `comandos.ts` + teste + item em `itensDoMenu`.

@@ -6,7 +6,7 @@ import { abrir, sleep } from "./h.mjs";
 
 const VAULT = process.env.ANKO_VAULT_DIR || "dev/vault";
 const { send, ev, check, ir, foto, fim } = await abrir(9356);
-const CODIGOS = { Enter: 13, Escape: 27, End: 35, Home: 36 };
+const CODIGOS = { Enter: 13, Escape: 27, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38 };
 const tecla = async (key, mods = 0, code = key) => {
   for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code, modifiers: mods, windowsVirtualKeyCode: key.length === 1 ? key.toUpperCase().charCodeAt(0) : (CODIGOS[key] ?? 0) });
 };
@@ -257,6 +257,37 @@ await ev(`document.getElementById('centro').scrollTop = 0`); await sleep(400);
 check("edição: rolar ao topo volta o atual", (await atualNav()) === "Tipografia", await atualNav());
 await tecla("e", CTRL, "KeyE"); await sleep(1200);
 check("de volta à leitura, o painel segue funcionando", (await navTextos()).includes("Seção nova") && (await atualNav()) === "Tipografia", JSON.stringify(await navTextos()));
+
+// prévia do LaTeX: com o cursor numa fórmula, ela aparece desenhada embaixo; o código continua visível
+await tecla("e", CTRL, "KeyE"); await sleep(1200);
+await irParaFim();
+await tecla("Enter"); await tecla("Enter");
+await digitar("Seja $\\mathbb{N$"); // fechada, mas com erro (falta o })
+await tecla("ArrowLeft");
+await sleep(300);
+const previa = () => ev(`(() => { const p = document.querySelector('.cm-previa-latex'); return p ? { erro: p.classList.contains('erro'), bloco: p.classList.contains('bloco'), katex: !!p.querySelector('.katex'), texto: p.textContent } : null; })()`);
+check("fórmula com erro: a prévia mostra o erro", (await previa())?.erro === true, JSON.stringify(await previa()));
+await digitar("}");
+await sleep(200);
+check("corrigida, a prévia desenha", (await previa())?.katex === true, JSON.stringify(await previa()));
+await tecla("End"); await digitar(" o conjunto"); // sai da fórmula: a prévia some
+await sleep(200);
+check("cursor fora da fórmula: sem prévia", (await previa()) === null);
+await tecla("ArrowLeft"); for (let i = 0; i < 13; i++) await tecla("ArrowLeft");
+await sleep(200);
+check("cursor dentro: a prévia desenha a fórmula (inline)", (await previa())?.katex === true && !(await previa()).bloco, JSON.stringify(await previa()));
+check("o código continua visível no editor", (await ev(`document.querySelector('.cm-content').innerText`)).includes("$\\mathbb{N}$"));
+await irParaFim();
+await tecla("Enter"); await tecla("Enter");
+await digitar("$$\n\\int_0^1 x\\,dx\n$$");
+await tecla("ArrowUp");
+await sleep(200);
+check("bloco $$: prévia centrada, depois do $$ de fechar", (await previa())?.bloco === true && (await previa()).katex
+  && (await ev(`document.querySelector('.cm-previa-latex').previousElementSibling?.textContent`)) === "$$");
+await foto("editor-previa-latex");
+check("a prévia não entra no arquivo", await (async () => { await sleep(1500); return !arquivo("Tipografia").includes("katex"); })());
+await tecla("e", CTRL, "KeyE"); await sleep(800);
+
 await ev(`sessionStorage.clear()`);
 rmSync(`${VAULT}/notas/Tipografia.md`);
 
