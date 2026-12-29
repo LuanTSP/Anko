@@ -2,9 +2,10 @@
 // recarregam o que depende da árvore. Os erros aparecem no diálogo.
 import { api, dados } from "../../api/cliente";
 import { queryClient } from "../../api/consultas";
-import { abrirDoExplorador, abrirEmAba, abrirNovaAba, fecharUrls, renomearUrl, urlNota } from "../../app/navegacao";
+import { abrirDoExplorador, abrirEmAba, abrirNovaAba, fecharUrls, urlNota } from "../../app/navegacao";
 import { abrirDialogo, avisar } from "../../ui/dialogo";
 import type { ItemMenu } from "../../ui/menu";
+import { renomearNota } from "../notas/acoes";
 import { filtrarExplorador, useExplorador } from "./estado";
 
 const nomeDe = (cat: string) => (cat ? cat.split("/").pop()! : "");
@@ -54,20 +55,6 @@ export function apagar(origem: string, rotulo: string, nNotas: number | null): v
       const r = await dados(api.POST("/api/organizar/apagar", { body: { origem } }));
       fecharUrls(r.slugs.map(urlNota));
       await recarregar();
-    },
-  });
-}
-
-function renomearNota(path: string, slug: string): void {
-  abrirDialogo({
-    titulo: "Renomear nota",
-    valor: slug,
-    ok: "Renomear",
-    texto: "Os [[links]] para esta nota em todo o vault são atualizados para o nome novo.",
-    acao: async (nome) => {
-      const r = await dados(api.POST("/api/organizar/renomear-nota", { body: { path, nome } }));
-      await recarregar();
-      renomearUrl(urlNota(r.slug_antigo), urlNota(r.slug), r.slug);
     },
   });
 }

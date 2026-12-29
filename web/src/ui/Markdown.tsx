@@ -6,7 +6,7 @@ import katex from "katex";
 import { useLayoutEffect, useRef } from "react";
 import { ligarDobras } from "./dobras";
 
-function renderizarMatematica(raiz: HTMLElement): void {
+export function renderizarMatematica(raiz: HTMLElement): void {
   raiz.querySelectorAll<HTMLElement>(".math.inline, .math.block").forEach((el) => {
     if (el.dataset.katex) return;
     el.dataset.katex = "1";
@@ -18,13 +18,25 @@ function renderizarMatematica(raiz: HTMLElement): void {
   });
 }
 
-/** `dobras`: chave para lembrar as seções recolhidas (a nota); sem ela não há dobras (cards). */
-export function Markdown({ html, className = "", dobras }: { html: string; className?: string; dobras?: string }) {
+interface Props {
+  html: string;
+  className?: string;
+  /** Chave para lembrar as seções recolhidas (a nota); sem ela não há dobras (cards). */
+  dobras?: string;
+  /** Liga comportamentos extras sobre o HTML (a leitura interativa da nota); devolve quem desliga. Deve ser estável. */
+  ligar?: (raiz: HTMLElement) => () => void;
+}
+
+export function Markdown({ html, className = "", dobras, ligar }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (!ref.current) return;
-    renderizarMatematica(ref.current);
-    if (dobras) return ligarDobras(ref.current, dobras);
-  }, [html, dobras]);
+    const raiz = ref.current;
+    if (!raiz) return;
+    renderizarMatematica(raiz);
+    // o servidor manda as checkboxes habilitadas; só a leitura da nota (com `ligar`) sabe gravá-las
+    if (!ligar) raiz.querySelectorAll<HTMLInputElement>("input.task-list-item-checkbox").forEach((c) => (c.disabled = true));
+    const desligar = [dobras ? ligarDobras(raiz, dobras) : null, ligar ? ligar(raiz) : null];
+    return () => desligar.forEach((f) => f?.());
+  }, [html, dobras, ligar]);
   return <div ref={ref} className={"markdown" + (className ? " " + className : "")} dangerouslySetInnerHTML={{ __html: html }} />;
 }

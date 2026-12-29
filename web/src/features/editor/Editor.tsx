@@ -26,9 +26,11 @@ export interface PropsEditor {
   aoAlternarModo: () => void;
   /** Recebe a função que abre o menu de formatação em (x, y): o botão "Aa" da tela a usa. */
   menu?: { current: ((x: number, y: number) => void) | null };
+  /** Onde o cursor nasce (clique duplo na leitura): seleção no texto, centrada na tela. Só vale ao abrir. */
+  selecao?: { de: number; ate: number };
 }
 
-export default function Editor({ inicial, externo, aoMudar, aoSalvar, aoAlternarModo, menu }: PropsEditor) {
+export default function Editor({ inicial, externo, aoMudar, aoSalvar, aoAlternarModo, menu, selecao }: PropsEditor) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const nVisto = useRef(externo.n);
@@ -78,6 +80,14 @@ export default function Editor({ inicial, externo, aoMudar, aoSalvar, aoAlternar
     view.current = v;
     if (menu) menu.current = (x, y) => abrirMenuEditor(v, x, y);
     v.focus();
+    if (selecao) {
+      const fim = v.state.doc.length;
+      const de = Math.min(selecao.de, fim);
+      const ate = Math.min(selecao.ate, fim);
+      v.dispatch({ selection: { anchor: de, head: ate } });
+      // depois do primeiro layout: quem rola é o #centro, e o CodeMirror rola os ancestrais também
+      window.requestAnimationFrame(() => v.dispatch({ effects: EditorView.scrollIntoView(de, { y: "center" }) }));
+    }
     return () => {
       if (menu) menu.current = null;
       v.destroy();

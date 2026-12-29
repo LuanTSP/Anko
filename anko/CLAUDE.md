@@ -17,7 +17,7 @@ Organizado em **fatias por funcionalidade** (ver `docs/arquitetura.md`): cada pa
 | `core/parser.py` | frontmatter, links `[[X]]`, tags, flashcards (`Card.line`/`end`, `strip_cards` para a leitura), `card_id` (hash do texto da frente) |
 | `core/index.py` | índice SQLite **descartável** (`data/cache.db`): notas, links, tags, cards, FTS5; `version` muda a cada alteração. Esquema e `NoteRow` em `core/index_schema.py` (mudou o esquema? suba `SCHEMA_VERSION`) |
 | `core/watcher.py` | watchdog + varredura periódica que mantêm o índice em dia |
-| `core/render.py` | markdown-it → HTML: wikilinks, `#tags`, LaTeX, ids nos cabeçalhos (`render_note` devolve os tópicos) |
+| `core/render.py` | markdown-it → HTML: wikilinks, `#tags`, LaTeX, ids nos cabeçalhos (`render_note` devolve os tópicos e põe `data-linha` nos blocos, para a leitura editar a linha certa); checkboxes habilitadas |
 | `notas/` | abrir nota (ler + renderizar), criar pelo template com nome único no vault; `edicao.py`: texto do editor (ler/gravar, 409) |
 | `anexos/` | `/arquivo/*` e `/api/anexos` (listar e receber imagens) |
 | `core/frontmatter.py` | editar o YAML preservando comentários (tags e `atualizado`) |
