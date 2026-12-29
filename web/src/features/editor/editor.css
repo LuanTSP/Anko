@@ -45,3 +45,13 @@
 .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--accent-bg); color: var(--accent-fg); }
 .cm-tooltip .cm-completionDetail { opacity: 0.65; font-style: normal; margin-left: var(--s2); }
 .cm-tooltip .cm-completionMatchedText { text-decoration: none; font-weight: 700; }
+
+/* prévia do LaTeX (previaLatex.ts): a fórmula desenhada logo abaixo, enquanto o cursor está nela */
+.editor-nota .cm-previa-latex {
+  margin: 2px 0 6px; padding: var(--s1) var(--s3); border-radius: var(--r);
+  background: var(--cinza-1); border-left: 3px solid color-mix(in srgb, var(--accent-bg) 55%, transparent);
+  overflow-x: auto; overflow-y: hidden; cursor: text; line-height: 1.4;
+}
+.editor-nota .cm-previa-latex.bloco { text-align: center; }
+.editor-nota .cm-previa-latex.bloco .katex-display { margin: 0.2em 0; }
+.editor-nota .cm-previa-latex.erro { font-size: 90%; color: var(--destructive-text); border-left-color: var(--destructive); }

@@ -10,7 +10,7 @@ para traduzir). Commits em pt-BR.
 - **Sem Obsidian.** Nada no app depende dele (nem botões, nem links `obsidian://`, nem
   configuração). O vault markdown é a fonte da verdade.
 - **Editor próprio** (fase 6, feita): markdown **estilizado** no CodeMirror (o LaTeX e os sinais
-  ficam visíveis; nada de WYSIWYG) e leitura pelo HTML do servidor. O YAML fica fora do editor:
+  ficam visíveis; nada de WYSIWYG; com o cursor numa fórmula, a prévia desenhada aparece logo abaixo do código) e leitura pelo HTML do servidor. O YAML fica fora do editor:
   as tags são etiquetas no topo e o servidor regrava o cabeçalho. Gravação automática, com aviso
   de conflito (409) quando o arquivo muda por fora. Organizar continua pelo explorador.
 - **Sem hierarquia entre notas.** `[[X]]` é um link simples: não há nota pai/filha, raízes nem
