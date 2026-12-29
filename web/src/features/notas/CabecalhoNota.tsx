@@ -1,5 +1,5 @@
 // Cabeçalho da nota (nos dois modos): uma seção à parte, acima do texto, com o título e as
-// propriedades: tags (editáveis, gravam no YAML), criação, modificação, ligações e flashcards.
+// propriedades: tags (editáveis, gravam no YAML), criação, modificação, ligações, flashcards e tarefas.
 import type { ReactNode } from "react";
 import { Icone } from "../../ui/Icone";
 import { dataHora } from "../../ui/formatos";
@@ -34,15 +34,28 @@ interface Props {
   backlinks: number;
   cards: number;
   pendentes: number;
+  /** Tarefas (checkboxes) do texto; só aparece se houver alguma. */
+  tarefas?: { feitas: number; total: number } | null;
   tagsYaml: string[];
   tagsTexto: string[];
   aoMudarTags: (tags: string[]) => void;
+  /** Clicar no título renomeia a nota. */
+  aoRenomear?: () => void;
 }
 
-export function CabecalhoNota({ titulo, criada, modificada, links, backlinks, cards, pendentes, tagsYaml, tagsTexto, aoMudarTags }: Props) {
+export function CabecalhoNota({ titulo, criada, modificada, links, backlinks, cards, pendentes, tarefas, tagsYaml, tagsTexto, aoMudarTags, aoRenomear }: Props) {
   return (
     <header className="nota-cabecalho" aria-label="Propriedades da nota">
-      <h1 className="nota-titulo">{titulo}</h1>
+      <h1 className="nota-titulo">
+        {aoRenomear ? (
+          <button type="button" className="nota-titulo-botao" title="Renomear a nota" onClick={aoRenomear}>
+            {titulo}
+            <Icone nome="renomear" />
+          </button>
+        ) : (
+          titulo
+        )}
+      </h1>
       <dl className="nota-props">
         <Propriedade icone="tag" rotulo="Tags">
           <EtiquetasTags yaml={tagsYaml} doTexto={tagsTexto} aoMudar={aoMudarTags} />
@@ -66,6 +79,16 @@ export function CabecalhoNota({ titulo, criada, modificada, links, backlinks, ca
           </a>
           {pendentes > 0 && <span className="contagem atencao-4 nota-pendentes">{pendentes} para revisar</span>}
         </Propriedade>
+        {tarefas && tarefas.total > 0 && (
+          <Propriedade icone="tarefa" rotulo="Tarefas">
+            <span className="nota-tarefas">
+              {tarefas.feitas} de {tarefas.total} {tarefas.total === 1 ? "feita" : "feitas"}
+              <span className="nota-tarefas-barra" role="progressbar" aria-label="Tarefas feitas" aria-valuemin={0} aria-valuemax={tarefas.total} aria-valuenow={tarefas.feitas}>
+                <span style={{ width: (100 * tarefas.feitas) / tarefas.total + "%" }} />
+              </span>
+            </span>
+          </Propriedade>
+        )}
       </dl>
     </header>
   );

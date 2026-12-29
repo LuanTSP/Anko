@@ -148,3 +148,44 @@ a.ligacao:hover { background: var(--cinza-1); text-decoration: none; }
 .flashcard-form-acoes { display: flex; align-items: center; gap: var(--s1); }
 .flashcard-form-acoes > .sutil { margin-right: auto; }
 .nota-pendentes { margin-left: var(--s2); }
+.nota-tarefas { display: inline-flex; align-items: center; gap: var(--s2); }
+.nota-tarefas-barra { display: inline-block; width: 80px; height: 4px; border-radius: 2px; background: var(--cinza-2); overflow: hidden; }
+.nota-tarefas-barra > span { display: block; height: 100%; background: var(--accent-bg); transition: width 0.2s var(--curva); }
+
+/* leitura interativa (leituraDom.ts) */
+/* código: quem rola é o <code>, para o botão Copiar ficar parado no canto */
+.nota-corpo .markdown > pre { position: relative; overflow: visible; }
+.nota-corpo .markdown > pre > code { display: block; overflow-x: auto; }
+.copiar-codigo, .link-secao {
+  display: inline-grid; place-items: center; width: var(--h-mini); height: var(--h-mini); padding: 0; border: 0;
+  border-radius: var(--r-mini); background: none; color: inherit; cursor: pointer; opacity: 0; transition: opacity 0.12s;
+}
+.copiar-codigo .icone, .link-secao .icone { width: 14px; height: 14px; }
+.copiar-codigo { position: absolute; top: 4px; right: 4px; background: var(--cinza-1); }
+.markdown pre:hover > .copiar-codigo, .copiar-codigo:focus-visible { opacity: 0.7; }
+.link-secao { margin-left: var(--s1); vertical-align: middle; font-size: 14px; }
+.markdown :is(h1, h2, h3, h4, h5, h6):hover > .link-secao, .link-secao:focus-visible { opacity: 0.55; }
+.copiar-codigo:hover, .link-secao:hover { opacity: 1; background: var(--cinza-2); }
+.copiar-codigo:focus-visible, .link-secao:focus-visible { outline: 2px solid var(--accent-bg); }
+@media not ((hover: hover) and (pointer: fine)) { .copiar-codigo { opacity: 0.6; } } /* no toque não há hover */
+.nota-corpo .katex[title] { cursor: copy; }
+.nota-corpo .markdown img { cursor: zoom-in; }
+.nota-corpo .markdown a img { cursor: pointer; }
+.nota-corpo .markdown th[aria-sort] { cursor: pointer; user-select: none; }
+.nota-corpo .markdown th[aria-sort]:hover { background: var(--cinza-1); }
+.nota-corpo .markdown th[aria-sort="ascending"]::after { content: " ↑"; opacity: 0.6; }
+.nota-corpo .markdown th[aria-sort="descending"]::after { content: " ↓"; opacity: 0.6; }
+/* título do cabeçalho: clicar renomeia (o lápis aparece no hover) */
+.nota-titulo-botao {
+  display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit;
+  text-align: left; cursor: pointer; border-radius: var(--r-mini); overflow-wrap: anywhere;
+}
+.nota-titulo-botao .icone { display: inline-block; width: 16px; height: 16px; margin-left: var(--s2); vertical-align: middle; opacity: 0; transition: opacity 0.12s; }
+.nota-titulo-botao:hover .icone, .nota-titulo-botao:focus-visible .icone { opacity: 0.5; }
+.nota-titulo-botao:focus-visible { outline: 2px solid var(--accent-bg); outline-offset: 2px; }
+/* célula de tabela em edição (clique duplo) */
+.nota-corpo .markdown td.editando { padding: 2px; }
+.celula-campo {
+  width: 100%; min-width: 6em; height: calc(var(--h-botao) - 4px); padding: 0 var(--s2); font: inherit; color: inherit;
+  background: var(--view-bg); border: 1px solid var(--accent-bg); border-radius: var(--r-mini); outline: none;
+}

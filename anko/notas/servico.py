@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..core.index import Index, NoteRow
-from ..core.parser import ParsedNote, first_heading, mask_code, normalize_tag, parse_note, strip_cards
+from ..core.parser import ParsedNote, first_heading, mask_code, normalize_tag, parse_note, strip_cards_map
 from ..core.render import Outline, Renderer, Resolver
 from ..core.vault import Vault, VaultError
 
@@ -60,7 +60,8 @@ def abrir_nota(index: Index, vault: Vault, renderer: Renderer, resolve: Resolver
         return None
     texto = vault.read_text(note.path)
     parsed = parse_note(texto, note.slug)
-    corpo, topicos = renderer.render_note(strip_cards(parsed.body), resolve)
+    texto_leitura, linhas = strip_cards_map(parsed.body)
+    corpo, topicos = renderer.render_note(texto_leitura, resolve, linhas)
     return NotaAberta(
         note,
         parsed,

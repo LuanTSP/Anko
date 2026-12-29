@@ -157,6 +157,17 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   senão o interceptador de links trata como âncora) que rolam o editor e põem o cursor no título.
 - Leitura: `ui/dobras.ts` recolhe seções (títulos) e sublistas sobre o HTML do servidor; estado em
   `sessionStorage` `anko:dobras:<slug>`. O Shell manda `anko:revelar` antes de rolar até uma âncora.
+- **Leitura interativa** (`notas/leituraDom.ts`, ligado pelo `ligar` do `Markdown`; regras puras e testadas em
+  `notas/leitura.ts`): o servidor põe `data-linha` em cada bloco (linha no corpo sem frontmatter, já descontados os
+  cards); o que grava reescreve aquela linha pela sessão (`trocarCorpo`) e **confere a linha antes** (não confere:
+  avisa e não grava). Grava: checkboxes (`alternarTarefa`), célula de tabela (clique duplo, `trocarCelula`), título do
+  cabeçalho (clicar renomeia, `notas/acoes.ts`, o mesmo do explorador). Só na tela: Copiar nos blocos de código, clicar
+  na fórmula copia o LaTeX, ícone no título copia o link da seção (`ui/copiar.ts`, com recado `ui/recado.ts`; fora de
+  contexto seguro usa `execCommand`), clicar na imagem amplia, prévia ao parar o mouse num `[[link]]` ou nota de
+  rodapé (só `pointerType` mouse), clicar no `th` ordena (`compararCelulas`: pt-BR, `1.200` é milhar). Clique duplo no
+  texto abre o editor com a palavra clicada selecionada (`posicaoNoTexto` → `Editor selecao`). Cabeçalho: Tarefas
+  ("2 de 4 feitas", `contarTarefas`). Sem `ligar` (cards), as checkboxes ficam desabilitadas.
+- `scripts/e2e/leitura.mjs` ALTERA o vault (cria a nota Leitura e um anexo, grava e renomeia): só numa cópia.
 - `scripts/e2e/editor.mjs` ALTERA o vault (Receitas, anexos colados): depois rode `scripts/dev.sh --limpar`.
 
 ## Explorador e busca
@@ -178,6 +189,7 @@ As regras completas estão no comentário do topo de `estilos/tokens.css`. Em re
   pintura à caixa do bloco (`overflow-clip-margin` deixa as setas das dobras aparecerem) e não deixa as margens de dentro
   escaparem (as do primeiro/último item das listas são zeradas em `nota.css`). Algo novo que desenhe fora do bloco precisa caber
   nessa margem.
+- `npx tsc -p .` na raiz do `web/` não confere nada (o tsconfig só tem referências): use `npm run typecheck` (`tsc -b`).
 - `offsetLeft` é relativo ao `offsetParent`: contêineres medidos assim precisam de `position: relative`.
 - Uma `EventSource` aberta por página no cache de voltar/avançar segura uma conexão: por isso
   `eventos.ts` fecha no `pagehide`. O servidor também encerra cada fluxo (`DURACAO`).

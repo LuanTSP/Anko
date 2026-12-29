@@ -1,4 +1,4 @@
-from anko.core.parser import card_id, mask_code, parse_note, split_frontmatter, strip_cards
+from anko.core.parser import card_id, mask_code, parse_note, split_frontmatter, strip_cards, strip_cards_map
 
 
 def test_frontmatter_and_title():
@@ -74,3 +74,5 @@ def test_strip_cards_tira_so_os_cards():
     body = "# T\n\nIntro\n\n- P? :: R\n\nFrente\n?\nVerso\n\n```\na :: b\n```\nfim\n"
     assert strip_cards(body) == "# T\n\nIntro\n\n\n\n```\na :: b\n```\nfim\n"
     assert strip_cards("sem cards\n") == "sem cards\n"
+    texto, linhas = strip_cards_map(body)
+    assert texto == strip_cards(body) and linhas == [0, 1, 2, 3, 5, 9, 10, 11, 12, 13]

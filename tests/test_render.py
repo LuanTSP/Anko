@@ -15,7 +15,7 @@ def test_outline_ids_unique_and_ordered():
         (3, "Regra da cadeia", "regra-da-cadeia"),
         (2, "Derivada", "derivada-2"),
     ]
-    assert '<h1 id="cálculo">' in html and '<h2 id="derivada-2">' in html
+    assert '<h1 id="cálculo" data-linha="0">' in html and '<h2 id="derivada-2" data-linha="6">' in html
 
 
 def test_outline_uses_plain_text_of_inline_markup():
@@ -40,3 +40,19 @@ def test_imagem_online_sem_referrer_e_local_por_arquivo():
     html = Renderer().render("![a](https://exemplo.com/x.png) ![b](foto.png)")
     assert 'src="https://exemplo.com/x.png"' in html and 'referrerpolicy="no-referrer"' in html
     assert 'src="/arquivo/foto.png"' in html and html.count("referrerpolicy") == 1
+
+
+def test_data_linha_com_cards_tirados_e_listas_aninhadas():
+    from anko.core.parser import strip_cards_map
+
+    corpo = "# T\n\nP :: Q\n\n- [ ] um\n  - [x] dois\n\n| a |\n|---|\n| 1 |\n"
+    texto, linhas = strip_cards_map(corpo)
+    html, _ = Renderer().render_note(texto, None, linhas)
+    assert 'data-linha="4"><input class="task-list-item-checkbox"' in html  # "- [ ] um" é a linha 4 do corpo
+    assert 'data-linha="5"><input class="task-list-item-checkbox" checked' in html
+    assert '<tr data-linha="9">' in html
+    assert "disabled" not in html  # a leitura marca e desmarca
+
+
+def test_render_simples_nao_tem_data_linha():
+    assert "data-linha" not in Renderer().render("# T\n\ntexto\n")
